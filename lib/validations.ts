@@ -1,0 +1,214 @@
+import { z } from "zod";
+
+// Enums (miroir du schéma Prisma, sous forme de tuples pour z.enum)
+export const companyStatusEnum = z.enum([
+  "A_DECOUVRIR",
+  "EN_RECHERCHE",
+  "A_SURVEILLER",
+  "THESE_COMPLETE",
+  "REJETEE",
+  "EN_PORTEFEUILLE",
+]);
+
+export const convictionEnum = z.enum(["NON_DEFINIE", "FAIBLE", "MOYENNE", "FORTE"]);
+
+export const themeStatusEnum = z.enum(["IDEE", "EN_RECHERCHE", "ACTIF", "ARCHIVE"]);
+
+export const noteTypeEnum = z.enum([
+  "LIBRE",
+  "THESE",
+  "ANALYSE_SECTORIELLE",
+  "RESUME_SOURCE",
+  "RESULTAT_TRIMESTRIEL",
+  "IDEE",
+  "QUESTION",
+  "JOURNAL",
+]);
+
+export const sourceTypeEnum = z.enum([
+  "RAPPORT_ANNUEL",
+  "PRESENTATION_INVESTISSEURS",
+  "PUBLICATION_FINANCIERE",
+  "ARTICLE",
+  "VIDEO",
+  "PODCAST",
+  "RAPPORT_SECTORIEL",
+  "AUTRE",
+]);
+
+export const confidenceEnum = z.enum(["FAIBLE", "MOYENNE", "FORTE"]);
+export const riskLevelEnum = z.enum(["FAIBLE", "MOYEN", "FORT"]);
+export const riskStatusEnum = z.enum(["ACTIF", "RESOLU"]);
+export const nodeTypeEnum = z.enum([
+  "ENTREPRISE",
+  "THEME",
+  "SECTEUR",
+  "TENDANCE",
+  "ORGANISATION",
+  "SOURCE",
+]);
+export const relationTypeEnum = z.enum([
+  "FOURNIT",
+  "CLIENT_DE",
+  "CONCURRENT_DE",
+  "PARTENAIRE_DE",
+  "APPARTIENT_AU_SECTEUR",
+  "EXPOSE_A",
+  "BENEFICIE_DE",
+  "DEPEND_DE",
+  "MENTIONNE_DANS",
+  "LIE_A",
+]);
+export const relationStrengthEnum = z.enum(["DIRECTE", "INDIRECTE"]);
+
+// Champ texte optionnel : "" -> undefined
+const optionalText = z
+  .string()
+  .trim()
+  .transform((v) => (v === "" ? undefined : v))
+  .optional();
+
+const optionalUrl = z
+  .string()
+  .trim()
+  .transform((v) => (v === "" ? undefined : v))
+  .optional()
+  .refine((v) => v === undefined || /^https?:\/\//.test(v), {
+    message: "L'URL doit commencer par http:// ou https://",
+  });
+
+// Une date au format "YYYY-MM-DD" (champ <input type=date>) -> Date | undefined
+const optionalDate = z
+  .string()
+  .trim()
+  .transform((v) => (v === "" ? undefined : v))
+  .optional()
+  .refine((v) => v === undefined || !Number.isNaN(Date.parse(v)), {
+    message: "Date invalide",
+  })
+  .transform((v) => (v === undefined ? undefined : new Date(v)));
+
+// ---------------------------------------------------------------------------
+// Company
+// ---------------------------------------------------------------------------
+export const companySchema = z.object({
+  name: z.string().trim().min(1, "Le nom est requis"),
+  ticker: optionalText,
+  country: optionalText,
+  peaEligible: z
+    .string()
+    .optional()
+    .transform((value) => (value === "true" ? true : value === "false" ? false : undefined)),
+  sector: optionalText,
+  website: optionalUrl,
+  description: optionalText,
+  status: companyStatusEnum.default("A_DECOUVRIR"),
+  conviction: convictionEnum.default("NON_DEFINIE"),
+  businessOverview: optionalText,
+  productsAndServices: optionalText,
+  mainCustomers: optionalText,
+  mainSuppliers: optionalText,
+  competitors: optionalText,
+  competitiveAdvantage: optionalText,
+  reasonsToFollow: optionalText,
+  openQuestions: optionalText,
+  investmentThesis: optionalText,
+});
+export type CompanyInput = z.infer<typeof companySchema>;
+
+// ---------------------------------------------------------------------------
+// Theme
+// ---------------------------------------------------------------------------
+export const themeSchema = z.object({
+  name: z.string().trim().min(1, "Le nom est requis"),
+  description: optionalText,
+  status: themeStatusEnum.default("IDEE"),
+  mainHypothesis: optionalText,
+  whyItMatters: optionalText,
+  beneficiaries: optionalText,
+  losers: optionalText,
+  bottlenecks: optionalText,
+  bullArguments: optionalText,
+  bearArguments: optionalText,
+  openQuestions: optionalText,
+});
+export type ThemeInput = z.infer<typeof themeSchema>;
+
+// ---------------------------------------------------------------------------
+// Note
+// ---------------------------------------------------------------------------
+export const noteSchema = z.object({
+  title: z.string().trim().min(1, "Le titre est requis"),
+  type: noteTypeEnum.default("LIBRE"),
+  content: z.string().default(""),
+  companyId: optionalText,
+  themeId: optionalText,
+  tags: z.array(z.string().trim().min(1)).default([]),
+});
+export type NoteInput = z.infer<typeof noteSchema>;
+
+// ---------------------------------------------------------------------------
+// Source
+// ---------------------------------------------------------------------------
+export const sourceSchema = z.object({
+  title: z.string().trim().min(1, "Le titre est requis"),
+  url: optionalUrl,
+  type: sourceTypeEnum.default("AUTRE"),
+  author: optionalText,
+  publishedAt: optionalDate,
+  comment: optionalText,
+  confidence: confidenceEnum.default("MOYENNE"),
+  companyId: optionalText,
+  themeId: optionalText,
+  noteId: optionalText,
+});
+export type SourceInput = z.infer<typeof sourceSchema>;
+
+// ---------------------------------------------------------------------------
+// Risk
+// ---------------------------------------------------------------------------
+export const riskSchema = z.object({
+  title: z.string().trim().min(1, "Le titre est requis"),
+  description: optionalText,
+  probability: riskLevelEnum.default("MOYEN"),
+  impact: riskLevelEnum.default("MOYEN"),
+  watchIndicators: optionalText,
+  status: riskStatusEnum.default("ACTIF"),
+  companyId: z.string().trim().min(1, "Entreprise requise"),
+});
+export type RiskInput = z.infer<typeof riskSchema>;
+
+// ---------------------------------------------------------------------------
+// GraphNode (nœud libre)
+// ---------------------------------------------------------------------------
+export const nodeSchema = z.object({
+  label: z.string().trim().min(1, "Le libellé est requis"),
+  type: nodeTypeEnum.default("TENDANCE"),
+  description: optionalText,
+  positionX: z.number().default(0),
+  positionY: z.number().default(0),
+});
+export type NodeInput = z.infer<typeof nodeSchema>;
+
+export const nodePositionSchema = z.object({
+  id: z.string().min(1),
+  positionX: z.number(),
+  positionY: z.number(),
+});
+
+// ---------------------------------------------------------------------------
+// Relation
+// ---------------------------------------------------------------------------
+export const relationSchema = z
+  .object({
+    sourceNodeId: z.string().trim().min(1, "Nœud source requis"),
+    targetNodeId: z.string().trim().min(1, "Nœud cible requis"),
+    type: relationTypeEnum.default("LIE_A"),
+    strength: relationStrengthEnum.default("DIRECTE"),
+    description: optionalText,
+  })
+  .refine((v) => v.sourceNodeId !== v.targetNodeId, {
+    message: "Un nœud ne peut pas être relié à lui-même",
+    path: ["targetNodeId"],
+  });
+export type RelationInput = z.infer<typeof relationSchema>;

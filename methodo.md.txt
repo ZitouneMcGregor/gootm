@@ -1,0 +1,2686 @@
+# Stratégie complète de recherche d’entreprises cotées
+
+> Méthode manuelle pour identifier, analyser et suivre des entreprises susceptibles de constituer de bons investissements à long terme.
+
+---
+
+## Sommaire
+
+1. Objectif de la méthode
+2. Les principes fondamentaux
+3. Vue d’ensemble du processus
+4. Choisir un terrain de recherche
+5. Partir d’un changement réel
+6. Cartographier une industrie
+7. Comprendre qui fournit qui
+8. Repérer les goulots d’étranglement
+9. Construire une première liste d’entreprises
+10. Comprendre précisément une entreprise
+11. Étudier son avantage concurrentiel
+12. Analyser la croissance
+13. Analyser les marges et la rentabilité
+14. Analyser le cash-flow
+15. Étudier le bilan et la dette
+16. Analyser la dilution
+17. Évaluer la direction
+18. Étudier l’allocation du capital
+19. Comprendre les attentes du marché
+20. Analyser la valorisation
+21. Construire différents scénarios
+22. Identifier les catalyseurs
+23. Identifier les risques
+24. Écrire une thèse d’investissement
+25. Déterminer un prix d’achat
+26. Déterminer la taille de position
+27. Suivre l’entreprise après l’achat
+28. Savoir quand vendre
+29. Organiser sa recherche manuellement
+30. Système de notation
+31. Modèle complet de fiche entreprise
+32. Exemple de recherche sectorielle
+33. Programme de recherche sur trente jours
+34. Les erreurs les plus fréquentes
+35. Checklist finale avant achat
+
+---
+
+# 1. Objectif de la méthode
+
+L’objectif n’est pas de trouver une action qui va monter la semaine prochaine.
+
+L’objectif est de trouver une entreprise pour laquelle les éléments suivants sont réunis :
+
+1. une activité que tu comprends ;
+2. une demande réelle et durable ;
+3. une position intéressante dans sa chaîne de valeur ;
+4. un avantage concurrentiel identifiable ;
+5. une situation financière saine ;
+6. une capacité à générer du cash ;
+7. une direction raisonnablement compétente ;
+8. une valorisation qui ne suppose pas déjà un avenir parfait ;
+9. un rapport entre potentiel et risque suffisamment intéressant.
+
+Il faut toujours séparer trois idées.
+
+```text
+Bonne tendance ≠ bonne entreprise
+Bonne entreprise ≠ bonne action
+Bonne action ≠ bon achat à n’importe quel prix
+```
+
+Une industrie peut croître très vite tout en détruisant beaucoup de capital.
+
+Une excellente entreprise peut devenir un mauvais investissement lorsqu’elle est achetée trop cher.
+
+Une entreprise moyenne peut parfois être un bon investissement lorsqu’elle est extrêmement sous-évaluée, mais ce type de stratégie est souvent plus difficile à exécuter.
+
+Cette méthode privilégie principalement :
+
+* les entreprises de qualité ;
+* les situations où la croissance économique est compréhensible ;
+* les sociétés disposant d’un avantage durable ;
+* les prix d’achat raisonnables ;
+* les investissements conservables plusieurs années.
+
+---
+
+# 2. Les principes fondamentaux
+
+## 2.1 Comprendre avant d’acheter
+
+Tu dois être capable d’expliquer l’activité de l’entreprise en quelques phrases simples.
+
+Exemple :
+
+> L’entreprise fabrique des systèmes de refroidissement liquide destinés aux centres de données. Ses clients sont des opérateurs de centres de données et des constructeurs de serveurs. La croissance dépend principalement de l’augmentation de la densité énergétique des serveurs.
+
+Si tu ne peux pas expliquer simplement :
+
+* ce que vend l’entreprise ;
+* à qui elle le vend ;
+* pourquoi le client achète ;
+* pourquoi le client ne choisit pas un concurrent ;
+* comment l’entreprise gagne de l’argent ;
+
+alors tu ne comprends probablement pas encore suffisamment l’entreprise.
+
+---
+
+## 2.2 Chercher les causes, pas seulement les chiffres
+
+Une croissance de 25 % n’est pas une explication.
+
+Il faut comprendre sa cause.
+
+```text
+Croissance du chiffre d’affaires
+        ↓
+Plus de clients ?
+Plus de produits vendus ?
+Hausse des prix ?
+Acquisition ?
+Effet de change ?
+Nouveau contrat exceptionnel ?
+Marché structurellement en croissance ?
+```
+
+Une hausse du chiffre d’affaires causée par une acquisition financée par de la dette n’a pas la même qualité qu’une hausse organique causée par une augmentation durable de la demande.
+
+---
+
+## 2.3 Chercher ce qui peut durer
+
+Une entreprise peut bénéficier temporairement :
+
+* d’une pénurie ;
+* d’une hausse des prix ;
+* d’un contrat exceptionnel ;
+* d’un effet réglementaire ;
+* d’une mode ;
+* d’un problème chez un concurrent.
+
+La question n’est pas seulement :
+
+> Pourquoi l’entreprise va-t-elle bien aujourd’hui ?
+
+Il faut surtout demander :
+
+> Pourquoi pourrait-elle continuer à bien fonctionner dans cinq ou dix ans ?
+
+---
+
+## 2.4 Ne jamais commencer par le cours de l’action
+
+Le cours influence psychologiquement l’analyse.
+
+Une action qui a fortement monté paraît souvent plus attractive parce que l’entreprise semble « gagner ».
+
+Une action qui a fortement baissé paraît parfois bon marché alors que son activité se dégrade réellement.
+
+La meilleure méthode est :
+
+1. comprendre l’entreprise ;
+2. analyser ses chiffres ;
+3. estimer sa valeur ;
+4. regarder ensuite son prix de marché.
+
+---
+
+## 2.5 Toujours chercher ce qui pourrait prouver que tu as tort
+
+La recherche ne doit pas uniquement servir à confirmer ton idée initiale.
+
+Pour chaque thèse, tu dois activement rechercher :
+
+* les concurrents plus performants ;
+* les clients mécontents ;
+* les technologies de substitution ;
+* les risques réglementaires ;
+* les faiblesses du bilan ;
+* les problèmes de gouvernance ;
+* les éléments cachés derrière les indicateurs favorables.
+
+Une bonne recherche cherche autant à éliminer une entreprise qu’à justifier son achat.
+
+---
+
+# 3. Vue d’ensemble du processus
+
+La méthode complète peut être résumée ainsi :
+
+```text
+1. Observer un changement économique ou technologique
+2. Formuler une hypothèse
+3. Cartographier la chaîne de valeur
+4. Identifier les entreprises bénéficiaires
+5. Repérer les goulots d’étranglement
+6. Construire une liste d’entreprises
+7. Comprendre chaque modèle économique
+8. Analyser les chiffres
+9. Étudier l’avantage concurrentiel
+10. Analyser la direction
+11. Estimer la valorisation
+12. Construire plusieurs scénarios
+13. Rédiger la thèse
+14. Fixer un prix maximal
+15. Acheter progressivement si le rapport rendement/risque est intéressant
+16. Suivre les éléments fondamentaux
+17. Vendre si la thèse est invalidée ou si le prix devient excessif
+```
+
+Il est important de ne pas sauter directement de l’étape 1 à l’étape 14.
+
+Une grande partie des erreurs vient du raisonnement suivant :
+
+```text
+L’intelligence artificielle progresse
+        ↓
+Cette entreprise travaille dans l’intelligence artificielle
+        ↓
+J’achète
+```
+
+Le raisonnement correct est beaucoup plus détaillé :
+
+```text
+Quel usage progresse ?
+Qui paie ?
+Pourquoi paie-t-il ?
+Quelle partie de la chaîne capte les revenus ?
+Quelle partie capte les marges ?
+Quels acteurs sont remplaçables ?
+Quels acteurs contrôlent une ressource rare ?
+Quelle croissance est déjà anticipée par le cours ?
+```
+
+---
+
+# 4. Choisir un terrain de recherche
+
+Il vaut mieux étudier profondément quelques secteurs que superficiellement des centaines d’entreprises.
+
+Tu peux commencer avec trois à cinq domaines.
+
+Avec ton profil, les terrains probablement les plus naturels seraient :
+
+* cloud ;
+* infrastructures informatiques ;
+* centres de données ;
+* cybersécurité ;
+* logiciels B2B ;
+* assurance ;
+* fintech ;
+* traitement de données ;
+* services financiers ;
+* semi-conducteurs ;
+* infrastructure électrique ;
+* outils pour développeurs.
+
+L’intérêt de partir d’un secteur que tu connais est que tu peux plus facilement détecter :
+
+* une technologie réellement utile ;
+* un produit survendu ;
+* un problème opérationnel important ;
+* un fournisseur difficile à remplacer ;
+* un logiciel qui crée réellement de la valeur ;
+* un changement de standard technologique.
+
+Tu n’es pas obligé de te limiter définitivement à ces secteurs.
+
+L’objectif est simplement de commencer dans un domaine où tu disposes déjà d’un avantage de compréhension.
+
+---
+
+# 5. Partir d’un changement réel
+
+Une recherche intéressante commence généralement par un changement.
+
+## 5.1 Les différentes catégories de changements
+
+### Changement technologique
+
+Exemples :
+
+* développement de l’intelligence artificielle ;
+* transition vers le cloud ;
+* nouveaux types de puces ;
+* généralisation du refroidissement liquide ;
+* automatisation industrielle ;
+* cybersécurité intégrée aux infrastructures ;
+* nouvelles architectures de bases de données.
+
+### Changement réglementaire
+
+Exemples :
+
+* obligation de conformité ;
+* normes environnementales ;
+* nouvelles règles comptables ;
+* exigences de cybersécurité ;
+* obligations de traçabilité ;
+* restrictions commerciales ;
+* dépenses publiques obligatoires.
+
+### Changement démographique
+
+Exemples :
+
+* vieillissement de la population ;
+* urbanisation ;
+* pénurie de main-d’œuvre ;
+* augmentation du nombre de personnes dépendantes ;
+* croissance de la classe moyenne dans certaines régions.
+
+### Changement industriel
+
+Exemples :
+
+* relocalisation de la production ;
+* construction de nouvelles usines ;
+* augmentation des budgets militaires ;
+* modernisation des réseaux électriques ;
+* automatisation des entrepôts ;
+* électrification des transports.
+
+### Changement de comportement
+
+Exemples :
+
+* abonnements numériques ;
+* télétravail ;
+* paiement sans contact ;
+* commerce en ligne ;
+* consommation de vidéo ;
+* développement des jeux vidéo ;
+* demande de personnalisation.
+
+---
+
+## 5.2 Transformer une observation en hypothèse
+
+Une observation seule ne suffit pas.
+
+Exemple :
+
+> Les centres de données consomment de plus en plus d’électricité.
+
+Cette observation peut devenir plusieurs hypothèses :
+
+```text
+Hypothèse 1 :
+Les fabricants de systèmes de refroidissement vont bénéficier de la hausse de la densité énergétique.
+
+Hypothèse 2 :
+Les fabricants de transformateurs vont bénéficier des investissements dans le réseau électrique.
+
+Hypothèse 3 :
+Les producteurs d’électricité situés près des grands centres de données pourraient obtenir de nouveaux contrats.
+
+Hypothèse 4 :
+Les sociétés capables de construire rapidement des centres de données auront un avantage.
+
+Hypothèse 5 :
+Les logiciels d’optimisation énergétique deviendront plus importants.
+```
+
+Chaque hypothèse doit ensuite être testée.
+
+---
+
+## 5.3 Questions à poser dès le départ
+
+Pour chaque tendance :
+
+```text
+Pourquoi cette tendance existe-t-elle ?
+Depuis quand existe-t-elle ?
+Est-elle cyclique ou structurelle ?
+Qui paie réellement ?
+Quel problème est résolu ?
+Quelle est la taille du marché ?
+À quelle vitesse le marché progresse-t-il ?
+Quels acteurs semblent en profiter ?
+Quels acteurs pourraient au contraire être pénalisés ?
+Quels sont les goulots d’étranglement ?
+Qu’est-ce qui pourrait ralentir ou arrêter la tendance ?
+```
+
+---
+
+# 6. Cartographier une industrie
+
+La cartographie permet d’éviter de se concentrer uniquement sur les entreprises les plus connues.
+
+## 6.1 Construire la chaîne de valeur
+
+Pour chaque industrie, dessine une chaîne simple.
+
+Exemple générique :
+
+```text
+Matières premières
+        ↓
+Fabricants de composants
+        ↓
+Fabricants d’équipements
+        ↓
+Intégrateurs
+        ↓
+Distributeurs
+        ↓
+Clients finaux
+        ↓
+Maintenance et services
+```
+
+Une chaîne logicielle pourrait ressembler à ceci :
+
+```text
+Infrastructure cloud
+        ↓
+Base de données
+        ↓
+Plateforme logicielle
+        ↓
+Intégrateur
+        ↓
+Entreprise cliente
+        ↓
+Utilisateur final
+```
+
+Une chaîne de semi-conducteurs pourrait inclure :
+
+```text
+Logiciels de conception
+        ↓
+Architecture de puces
+        ↓
+Fabrication
+        ↓
+Équipements de fabrication
+        ↓
+Matériaux et produits chimiques
+        ↓
+Assemblage et test
+        ↓
+Serveurs et appareils
+```
+
+---
+
+## 6.2 Pour chaque niveau, identifier les acteurs
+
+Crée un tableau.
+
+| Niveau             | Entreprises | Produits | Clients | Pouvoir de négociation | Risque principal |
+| ------------------ | ----------- | -------- | ------- | ---------------------- | ---------------- |
+| Matières premières |             |          |         |                        |                  |
+| Composants         |             |          |         |                        |                  |
+| Équipements        |             |          |         |                        |                  |
+| Logiciels          |             |          |         |                        |                  |
+| Distribution       |             |          |         |                        |                  |
+| Client final       |             |          |         |                        |                  |
+
+L’objectif n’est pas d’être immédiatement exhaustif.
+
+La première version doit simplement donner une vision générale.
+
+---
+
+## 6.3 Déterminer où se trouvent les marges
+
+Une chaîne économique peut avoir une forte croissance sans que tous les acteurs en profitent.
+
+Certains acteurs captent l’essentiel de la valeur grâce à :
+
+* une technologie propriétaire ;
+* une marque ;
+* un monopole local ;
+* une forte concentration du marché ;
+* des coûts de changement élevés ;
+* une certification obligatoire ;
+* un réseau ;
+* une plateforme ;
+* une capacité rare.
+
+D’autres acteurs peuvent rester peu rentables car :
+
+* leurs produits sont standardisés ;
+* la concurrence est forte ;
+* les clients peuvent facilement négocier ;
+* ils doivent investir énormément ;
+* les coûts des matières premières sont instables ;
+* les produits deviennent rapidement obsolètes.
+
+---
+
+# 7. Comprendre qui fournit qui
+
+C’est une partie centrale de la méthode.
+
+L’objectif est de reconstruire les relations entre :
+
+* fournisseurs ;
+* clients ;
+* partenaires ;
+* distributeurs ;
+* intégrateurs ;
+* concurrents.
+
+## 7.1 Les sources à utiliser
+
+### Rapports annuels
+
+Cherche notamment les sections :
+
+* activité ;
+* segments ;
+* principaux clients ;
+* dépendance aux fournisseurs ;
+* facteurs de risque ;
+* concurrence ;
+* propriété intellectuelle ;
+* investissements ;
+* carnet de commandes ;
+* litiges ;
+* rémunération de la direction.
+
+### Présentations investisseurs
+
+Elles permettent de comprendre rapidement :
+
+* la manière dont l’entreprise se présente ;
+* les marchés visés ;
+* les objectifs ;
+* les indicateurs suivis ;
+* les acquisitions ;
+* les avantages supposés.
+
+Attention : une présentation investisseurs est un document commercial.
+
+Elle doit être vérifiée avec les comptes.
+
+### Résultats trimestriels
+
+Ils permettent de suivre :
+
+* les changements récents ;
+* les nouveaux contrats ;
+* les commandes ;
+* les marges ;
+* les investissements ;
+* les difficultés ;
+* la demande par région ;
+* la demande par produit.
+
+### Transcriptions des conférences de résultats
+
+Elles sont particulièrement utiles pour comprendre :
+
+* les questions posées par les analystes ;
+* les points sur lesquels la direction reste vague ;
+* les explications sur les marges ;
+* les problèmes de capacité ;
+* les changements de demande ;
+* les délais ;
+* les prix.
+
+### Rapports des concurrents
+
+Les concurrents expliquent parfois mieux une entreprise que l’entreprise elle-même.
+
+Ils peuvent révéler :
+
+* une guerre des prix ;
+* un changement technologique ;
+* un gain ou une perte de parts de marché ;
+* une baisse de la demande ;
+* une pénurie ;
+* une augmentation de capacité ;
+* une pression réglementaire.
+
+### Sites des clients
+
+Cherche :
+
+* les partenariats annoncés ;
+* les fournisseurs certifiés ;
+* les technologies utilisées ;
+* les appels d’offres ;
+* les études de cas ;
+* les communiqués.
+
+### Offres d’emploi
+
+Elles donnent parfois des indices sur :
+
+* les technologies utilisées ;
+* les projets en cours ;
+* les régions ciblées ;
+* les nouveaux produits ;
+* les recrutements commerciaux ;
+* les besoins d’intégration.
+
+### Salons professionnels
+
+Les conférences et salons permettent de voir :
+
+* les produits mis en avant ;
+* les nouveaux entrants ;
+* les thèmes dominants ;
+* les partenariats ;
+* les évolutions technologiques.
+
+---
+
+## 7.2 La recherche directe et la recherche inversée
+
+### Recherche directe
+
+Tu pars du client.
+
+```text
+Qui fournit cette entreprise ?
+Qui fabrique ses composants ?
+Quels logiciels utilise-t-elle ?
+Qui entretient ses équipements ?
+```
+
+### Recherche inversée
+
+Tu pars du fournisseur.
+
+```text
+Qui sont ses plus gros clients ?
+Un client représente-t-il une part importante du chiffre d’affaires ?
+Dans quels secteurs vend-il ?
+Quelles entreprises apparaissent dans ses études de cas ?
+```
+
+La recherche inversée est souvent plus efficace.
+
+Une grande entreprise peut ne pas vouloir citer ses petits fournisseurs.
+
+À l’inverse, un petit fournisseur est souvent fier d’annoncer un contrat avec un grand client.
+
+---
+
+## 7.3 Mots-clés utiles
+
+Pour les documents en anglais :
+
+```text
+major customer
+customer concentration
+supplier
+sole source
+single source
+strategic supplier
+design win
+qualification
+certification
+backlog
+order intake
+book-to-bill
+capacity
+lead time
+pricing
+market share
+purchase commitment
+long-term agreement
+framework agreement
+preferred supplier
+```
+
+Pour les documents en français :
+
+```text
+principal client
+concentration clients
+fournisseur stratégique
+fournisseur unique
+carnet de commandes
+prise de commandes
+capacité de production
+délai de livraison
+accord-cadre
+contrat pluriannuel
+part de marché
+hausse des prix
+investissements industriels
+```
+
+---
+
+# 8. Repérer les goulots d’étranglement
+
+Un goulot d’étranglement est une ressource ou une capacité qui limite toute la chaîne.
+
+Il peut s’agir :
+
+* d’une usine ;
+* d’un matériau ;
+* d’un composant ;
+* d’un brevet ;
+* d’une certification ;
+* d’un logiciel ;
+* d’une main-d’œuvre spécialisée ;
+* d’une connexion électrique ;
+* d’un permis ;
+* d’un savoir-faire ;
+* d’une capacité logistique.
+
+## 8.1 Questions à poser
+
+```text
+Quel élément bloque actuellement la croissance du secteur ?
+Quel produit a les délais de livraison les plus longs ?
+Quel composant est difficile à remplacer ?
+Quel fournisseur possède peu de concurrents ?
+Quelle capacité prend plusieurs années à construire ?
+Quel produit représente une faible part du coût final mais reste indispensable ?
+Quelle entreprise possède les certifications nécessaires ?
+Quel acteur contrôle une étape obligatoire ?
+```
+
+---
+
+## 8.2 Le produit petit mais indispensable
+
+Un produit peut représenter seulement 1 % du coût final tout en étant essentiel.
+
+Dans ce cas, le client peut accepter une hausse de prix importante si :
+
+* changer de fournisseur est risqué ;
+* une nouvelle certification est longue ;
+* une panne coûterait très cher ;
+* le produit influence la fiabilité de l’ensemble ;
+* il n’existe que peu d’alternatives.
+
+Cette situation peut créer un fort pouvoir de fixation des prix.
+
+---
+
+## 8.3 Vérifier que le goulot est durable
+
+Un goulot temporaire attire rapidement de nouveaux concurrents.
+
+Il faut donc demander :
+
+```text
+Combien de temps faut-il pour créer une nouvelle capacité ?
+Quel investissement est nécessaire ?
+Existe-t-il des barrières réglementaires ?
+Le savoir-faire est-il rare ?
+Les clients doivent-ils qualifier chaque nouveau fournisseur ?
+Le marché est-il assez grand pour attirer de nouveaux acteurs ?
+Les concurrents annoncent-ils déjà des extensions ?
+```
+
+---
+
+# 9. Construire une première liste d’entreprises
+
+Une fois la chaîne cartographiée, crée une liste large.
+
+Ne cherche pas immédiatement à acheter.
+
+## 9.1 Structure de la liste
+
+| Entreprise | Pays | Position dans la chaîne | Capitalisation | Croissance | Marge | Dette | Avantage supposé | À approfondir |
+| ---------- | ---- | ----------------------- | -------------: | ---------: | ----: | ----: | ---------------- | ------------- |
+|            |      |                         |                |            |       |       |                  |               |
+
+Tu peux commencer avec dix à trente entreprises.
+
+---
+
+## 9.2 Premier filtre qualitatif
+
+Élimine ou mets de côté les entreprises pour lesquelles :
+
+* tu ne comprends pas l’activité ;
+* les comptes sont trop opaques ;
+* la gouvernance paraît douteuse ;
+* la dilution est permanente ;
+* la dette paraît incontrôlable ;
+* la dépendance à un seul client est extrême ;
+* la croissance semble uniquement liée à des acquisitions ;
+* le secteur est totalement commoditisé ;
+* la valorisation paraît immédiatement absurde.
+
+Le but du premier filtre n’est pas de trouver la meilleure entreprise.
+
+Il sert à réduire la liste à cinq ou dix sociétés à étudier sérieusement.
+
+---
+
+# 10. Comprendre précisément une entreprise
+
+Pour chaque entreprise retenue, réponds aux questions suivantes.
+
+## 10.1 L’activité
+
+```text
+Que vend exactement l’entreprise ?
+S’agit-il d’un produit, d’un service, d’un abonnement ou d’une licence ?
+Qui est le client ?
+Qui utilise réellement le produit ?
+Pourquoi le client l’achète-t-il ?
+Quel problème est résolu ?
+Quel est le coût du produit pour le client ?
+Quel est le coût d’un échec ou d’une panne ?
+À quelle fréquence le client achète-t-il ?
+```
+
+---
+
+## 10.2 Le modèle économique
+
+Détermine comment les revenus sont générés.
+
+### Vente ponctuelle
+
+Exemples :
+
+* machine ;
+* véhicule ;
+* équipement ;
+* composant.
+
+Questions :
+
+* quelle est la fréquence de remplacement ?
+* existe-t-il des revenus après la vente ?
+* le marché dépend-il des investissements des clients ?
+* l’activité est-elle cyclique ?
+
+### Abonnement
+
+Exemples :
+
+* logiciel SaaS ;
+* données ;
+* services cloud ;
+* sécurité.
+
+Questions :
+
+* quel est le taux de rétention ?
+* les clients augmentent-ils leurs dépenses ?
+* la croissance vient-elle de nouveaux clients ou de clients existants ?
+* le coût de service augmente-t-il fortement avec le nombre de clients ?
+
+### Consommables
+
+Exemples :
+
+* cartouches ;
+* réactifs ;
+* pièces ;
+* produits chimiques ;
+* maintenance.
+
+Questions :
+
+* l’équipement initial crée-t-il une clientèle captive ?
+* les consommables sont-ils propriétaires ?
+* le client peut-il utiliser une alternative ?
+
+### Commission
+
+Exemples :
+
+* paiement ;
+* marketplace ;
+* courtage ;
+* publicité.
+
+Questions :
+
+* quelle est la valeur totale des transactions ?
+* quel pourcentage l’entreprise prélève-t-elle ?
+* les clients peuvent-ils contourner la plateforme ?
+* le volume dépend-il fortement de l’économie ?
+
+---
+
+## 10.3 Les segments
+
+Une entreprise peut regrouper plusieurs activités très différentes.
+
+Pour chaque segment :
+
+```text
+Part du chiffre d’affaires
+Croissance
+Marge
+Clients
+Concurrents
+Régions
+Cyclicité
+Besoins d’investissement
+```
+
+Une entreprise peut sembler attractive parce qu’un petit segment progresse rapidement, alors que la majorité du chiffre d’affaires stagne.
+
+---
+
+# 11. Étudier son avantage concurrentiel
+
+Un avantage concurrentiel permet à une entreprise de conserver de bonnes performances malgré la concurrence.
+
+## 11.1 Les principaux types d’avantages
+
+### Coûts de changement
+
+Le client hésite à changer car cela provoquerait :
+
+* une migration complexe ;
+* un risque opérationnel ;
+* une nouvelle formation ;
+* une interruption de service ;
+* une nouvelle certification ;
+* une perte de données ;
+* une modification des processus internes.
+
+### Effet de réseau
+
+Le produit devient plus utile lorsque le nombre d’utilisateurs augmente.
+
+Exemples :
+
+* marketplace ;
+* réseau de paiement ;
+* plateforme de communication ;
+* base de données collaborative.
+
+### Économies d’échelle
+
+L’entreprise répartit ses coûts sur un grand volume.
+
+Elle peut :
+
+* pratiquer des prix plus bas ;
+* investir davantage ;
+* négocier de meilleures conditions ;
+* développer plus rapidement ses produits.
+
+### Marque
+
+La marque peut permettre :
+
+* une préférence client ;
+* un prix supérieur ;
+* une confiance accrue ;
+* une distribution plus facile.
+
+### Technologie propriétaire
+
+Elle peut venir :
+
+* de brevets ;
+* d’algorithmes ;
+* d’un savoir-faire industriel ;
+* d’une architecture ;
+* de données propriétaires ;
+* de secrets de fabrication.
+
+### Réglementation ou certification
+
+Certains marchés exigent :
+
+* une autorisation ;
+* une certification ;
+* des audits ;
+* une longue procédure de qualification.
+
+Cela peut ralentir l’arrivée de nouveaux concurrents.
+
+### Distribution
+
+Une entreprise peut dominer grâce à :
+
+* un réseau commercial ;
+* une présence locale ;
+* des accords de distribution ;
+* des intégrations ;
+* une forte base installée.
+
+---
+
+## 11.2 Vérifier l’avantage dans les chiffres
+
+Un avantage concurrentiel doit généralement laisser des traces :
+
+* marges supérieures aux concurrents ;
+* rendements élevés sur le capital ;
+* croissance régulière ;
+* fidélité des clients ;
+* faible sensibilité aux prix ;
+* gains de parts de marché ;
+* capacité à augmenter les prix ;
+* faible intensité capitalistique.
+
+Une entreprise affirmant disposer d’une technologie exceptionnelle mais présentant :
+
+* des marges faibles ;
+* des pertes permanentes ;
+* une forte dilution ;
+* une clientèle instable ;
+
+n’a peut-être pas encore prouvé la valeur économique de sa technologie.
+
+---
+
+# 12. Analyser la croissance
+
+## 12.1 Décomposer la croissance
+
+```text
+Croissance du chiffre d’affaires =
+Croissance des volumes
++ hausse des prix
++ évolution du mix produit
++ acquisitions
++ effet de change
+```
+
+Il faut distinguer :
+
+* croissance organique ;
+* croissance acquise ;
+* croissance ponctuelle ;
+* croissance structurelle.
+
+---
+
+## 12.2 Questions à poser
+
+```text
+Depuis combien d’années l’entreprise croît-elle ?
+La croissance est-elle régulière ?
+Quels segments contribuent ?
+Quelles régions contribuent ?
+La croissance nécessite-t-elle beaucoup de capital ?
+La croissance améliore-t-elle les marges ?
+La croissance génère-t-elle du cash ?
+L’entreprise gagne-t-elle des parts de marché ?
+Le marché lui-même est-il en croissance ?
+```
+
+---
+
+## 12.3 Croissance de bonne qualité
+
+Une croissance de bonne qualité présente souvent plusieurs caractéristiques :
+
+* organique ;
+* diversifiée ;
+* financée par les flux internes ;
+* accompagnée d’une bonne rétention ;
+* accompagnée de marges stables ou croissantes ;
+* peu dépendante d’un seul client ;
+* peu dépendante d’un seul produit ;
+* peu dépendante d’un événement exceptionnel.
+
+---
+
+# 13. Analyser les marges et la rentabilité
+
+## 13.1 Marge brute
+
+```text
+Marge brute =
+Chiffre d’affaires - coût direct des ventes
+-------------------------------------------
+Chiffre d’affaires
+```
+
+La marge brute indique une partie du pouvoir économique de l’entreprise.
+
+Une marge brute élevée peut refléter :
+
+* une technologie ;
+* une marque ;
+* un logiciel peu coûteux à distribuer ;
+* un produit propriétaire ;
+* une faible concurrence.
+
+Mais une marge brute élevée ne suffit pas si les dépenses commerciales et de développement absorbent tout le revenu.
+
+---
+
+## 13.2 Marge opérationnelle
+
+```text
+Marge opérationnelle =
+Résultat opérationnel
+---------------------
+Chiffre d’affaires
+```
+
+Elle permet d’observer la rentabilité après :
+
+* les salaires ;
+* le marketing ;
+* la recherche ;
+* les frais administratifs ;
+* les coûts opérationnels.
+
+---
+
+## 13.3 Évolution des marges
+
+Regarde les marges sur cinq à dix ans.
+
+Questions :
+
+```text
+Les marges progressent-elles avec la croissance ?
+Sont-elles très cycliques ?
+La direction promet-elle constamment une amélioration qui n’arrive jamais ?
+L’entreprise augmente-t-elle ses prix ?
+Les coûts sont-ils maîtrisés ?
+Les acquisitions détériorent-elles les marges ?
+```
+
+---
+
+## 13.4 ROIC
+
+Le rendement sur le capital investi cherche à mesurer la rentabilité économique du capital nécessaire à l’activité.
+
+Formule simplifiée :
+
+```text
+ROIC =
+Résultat opérationnel après impôts
+----------------------------------
+Capital investi
+```
+
+Une entreprise qui peut réinvestir durablement à un rendement élevé crée beaucoup de valeur.
+
+La combinaison idéale est :
+
+```text
+ROIC élevé
++
+Possibilités de réinvestissement importantes
++
+Longue durée
+```
+
+Un ROIC élevé sans possibilité de croissance peut rester intéressant, mais l’entreprise devra probablement redistribuer davantage de cash.
+
+---
+
+# 14. Analyser le cash-flow
+
+Le bénéfice comptable n’est pas toujours équivalent au cash réellement généré.
+
+## 14.1 Free cash-flow
+
+Formule simplifiée :
+
+```text
+Free cash-flow =
+Flux de trésorerie opérationnel
+- dépenses d’investissement
+```
+
+Le free cash-flow peut être utilisé pour :
+
+* rembourser la dette ;
+* racheter des actions ;
+* payer un dividende ;
+* financer des acquisitions ;
+* investir dans la croissance.
+
+---
+
+## 14.2 Conversion du bénéfice en cash
+
+Compare :
+
+```text
+Free cash-flow
+Résultat net
+Résultat opérationnel
+```
+
+Sur plusieurs années, une bonne entreprise doit généralement convertir une part importante de ses bénéfices en cash.
+
+Une mauvaise conversion peut venir :
+
+* d’une forte augmentation des stocks ;
+* de clients qui paient lentement ;
+* de dépenses d’investissement élevées ;
+* de revenus comptabilisés trop tôt ;
+* d’une activité très capitalistique.
+
+---
+
+## 14.3 Besoin en fonds de roulement
+
+Observe :
+
+* les stocks ;
+* les créances clients ;
+* les dettes fournisseurs.
+
+Signaux d’alerte :
+
+```text
+Les créances progressent beaucoup plus vite que le chiffre d’affaires
+Les stocks augmentent alors que la demande ralentit
+Les clients paient de plus en plus tard
+L’entreprise dépend fortement du crédit fournisseur
+```
+
+---
+
+## 14.4 Dépenses d’investissement
+
+Il faut distinguer :
+
+* les investissements de maintenance ;
+* les investissements de croissance.
+
+Une entreprise peut présenter un cash-flow opérationnel élevé mais devoir investir constamment pour simplement maintenir son activité.
+
+---
+
+# 15. Étudier le bilan et la dette
+
+## 15.1 Principaux éléments
+
+Regarde :
+
+* trésorerie ;
+* dette court terme ;
+* dette long terme ;
+* taux d’intérêt ;
+* échéances ;
+* engagements hors bilan ;
+* provisions ;
+* goodwill ;
+* actifs incorporels.
+
+---
+
+## 15.2 Questions importantes
+
+```text
+L’entreprise peut-elle rembourser sa dette avec son cash-flow ?
+Quand la dette arrive-t-elle à échéance ?
+Les taux sont-ils fixes ou variables ?
+La dette finance-t-elle la croissance ou les pertes ?
+L’entreprise doit-elle régulièrement refinancer ?
+Existe-t-il des clauses financières ?
+```
+
+---
+
+## 15.3 Dette nette
+
+```text
+Dette nette =
+Dette totale - trésorerie
+```
+
+Le ratio dette nette sur EBITDA peut donner une première indication, mais il ne faut pas l’utiliser seul.
+
+L’EBITDA peut être trompeur lorsqu’une entreprise nécessite beaucoup d’investissements.
+
+---
+
+## 15.4 Le goodwill
+
+Le goodwill apparaît principalement après des acquisitions.
+
+Un goodwill très important peut indiquer que l’entreprise a payé cher ses acquisitions.
+
+Il faut surveiller :
+
+* les dépréciations ;
+* les acquisitions répétées ;
+* l’écart entre le prix payé et les actifs acquis ;
+* les résultats réellement obtenus.
+
+---
+
+# 16. Analyser la dilution
+
+La dilution réduit la part de chaque actionnaire.
+
+## 16.1 Vérifier le nombre d’actions
+
+Observe l’évolution du nombre d’actions sur cinq à dix ans.
+
+```text
+Nombre d’actions année N
+Nombre d’actions année N-1
+Nombre d’actions année N-5
+```
+
+Une entreprise peut afficher une croissance de 20 % du bénéfice total alors que le bénéfice par action progresse beaucoup moins à cause de la dilution.
+
+---
+
+## 16.2 Stock-based compensation
+
+La rémunération en actions est une dépense économique.
+
+Même si elle est retraitée dans certains indicateurs, elle transfère de la valeur des actionnaires vers les salariés et dirigeants.
+
+Questions :
+
+```text
+Quel pourcentage du chiffre d’affaires représente-t-elle ?
+Compense-t-elle une partie des salaires ?
+L’entreprise rachète-t-elle des actions uniquement pour neutraliser la dilution ?
+Le nombre d’actions continue-t-il malgré tout d’augmenter ?
+```
+
+---
+
+# 17. Évaluer la direction
+
+Une bonne entreprise peut être détériorée par une mauvaise allocation du capital.
+
+## 17.1 Critères à examiner
+
+### Transparence
+
+La direction reconnaît-elle les erreurs ?
+
+Explique-t-elle clairement les problèmes ?
+
+Change-t-elle constamment les indicateurs suivis ?
+
+### Cohérence
+
+Les objectifs précédents ont-ils été atteints ?
+
+La stratégie change-t-elle chaque année ?
+
+### Incitations
+
+La rémunération dépend-elle :
+
+* du chiffre d’affaires ;
+* de l’EBITDA ;
+* du bénéfice par action ;
+* du ROIC ;
+* du cash-flow ;
+* du cours de l’action ?
+
+Des incitations centrées uniquement sur la croissance du chiffre d’affaires peuvent pousser à réaliser de mauvaises acquisitions.
+
+### Participation au capital
+
+Les dirigeants détiennent-ils des actions ?
+
+Ont-ils acheté avec leur propre argent ?
+
+Leur patrimoine dépend-il réellement de la réussite de l’entreprise ?
+
+---
+
+## 17.2 Comparer les promesses et les résultats
+
+Crée un tableau.
+
+| Année | Promesse de la direction | Résultat réel | Commentaire |
+| ----- | ------------------------ | ------------- | ----------- |
+|       |                          |               |             |
+
+Cela permet d’identifier les dirigeants qui :
+
+* promettent trop ;
+* changent de discours ;
+* expliquent toujours les échecs par des facteurs externes ;
+* utilisent des objectifs réalistes.
+
+---
+
+# 18. Étudier l’allocation du capital
+
+Une entreprise peut utiliser son cash de cinq manières principales :
+
+1. investir dans son activité ;
+2. réaliser des acquisitions ;
+3. rembourser la dette ;
+4. racheter ses actions ;
+5. verser des dividendes.
+
+## 18.1 Réinvestissement interne
+
+C’est généralement le meilleur usage lorsque l’entreprise peut obtenir un rendement élevé.
+
+Exemples :
+
+* ouvrir de nouvelles capacités ;
+* développer un nouveau produit ;
+* recruter des commerciaux ;
+* entrer dans une nouvelle région ;
+* améliorer l’infrastructure.
+
+---
+
+## 18.2 Acquisitions
+
+Une acquisition peut être intéressante si :
+
+* le prix est raisonnable ;
+* les synergies sont réalistes ;
+* l’entreprise acquise complète réellement l’activité ;
+* la direction possède un bon historique ;
+* la dette reste maîtrisée.
+
+Signaux d’alerte :
+
+* acquisitions permanentes ;
+* objectifs d’EBITDA ajusté ;
+* goodwill croissant ;
+* dilution ;
+* changements fréquents de périmètre ;
+* difficulté à mesurer la croissance organique.
+
+---
+
+## 18.3 Rachats d’actions
+
+Les rachats créent de la valeur lorsque les actions sont sous-évaluées.
+
+Ils détruisent de la valeur lorsqu’ils sont réalisés à des prix excessifs.
+
+Il faut vérifier si le nombre d’actions diminue réellement.
+
+---
+
+## 18.4 Dividendes
+
+Un dividende n’est ni bon ni mauvais en soi.
+
+Il est logique lorsque l’entreprise :
+
+* génère beaucoup de cash ;
+* dispose de peu d’opportunités de réinvestissement ;
+* possède un bilan solide.
+
+---
+
+# 19. Comprendre les attentes du marché
+
+Une entreprise peut publier d’excellents résultats et voir son action baisser.
+
+La raison est que le marché compare les résultats aux attentes, pas seulement à l’année précédente.
+
+## 19.1 La question centrale
+
+> Qu’est-ce que le cours actuel semble déjà anticiper ?
+
+Le marché peut déjà anticiper :
+
+* plusieurs années de forte croissance ;
+* une hausse des marges ;
+* un nouveau produit réussi ;
+* une domination du secteur ;
+* une baisse des taux ;
+* une reprise économique.
+
+---
+
+## 19.2 La perception différente
+
+Une opportunité apparaît lorsque ton analyse diffère raisonnablement des attentes.
+
+Exemples :
+
+```text
+Le marché pense que la croissance est temporaire
+Tu penses qu’elle est structurelle
+
+Le marché pense que les marges ont atteint leur maximum
+Tu penses qu’elles peuvent encore progresser
+
+Le marché pense que l’entreprise perd son avantage
+Tu penses que les coûts de changement restent élevés
+
+Le marché anticipe une croissance parfaite
+Tu penses que les attentes sont trop élevées
+```
+
+Le but n’est pas d’être systématiquement contraire au marché.
+
+Le but est d’identifier précisément ton désaccord.
+
+---
+
+# 20. Analyser la valorisation
+
+La valorisation relie la qualité de l’entreprise à son prix.
+
+## 20.1 Capitalisation et valeur d’entreprise
+
+```text
+Capitalisation =
+Cours de l’action × nombre d’actions
+
+Valeur d’entreprise =
+Capitalisation
++ dette
+- trésorerie
+```
+
+La valeur d’entreprise est souvent plus pertinente pour comparer des sociétés ayant des structures financières différentes.
+
+---
+
+## 20.2 Principaux multiples
+
+### Price-to-earnings
+
+```text
+P/E =
+Capitalisation
+--------------
+Résultat net
+```
+
+À utiliser avec prudence pour :
+
+* les entreprises cycliques ;
+* les entreprises très endettées ;
+* les entreprises en forte croissance ;
+* les entreprises avec beaucoup d’éléments exceptionnels.
+
+### EV/EBIT
+
+```text
+EV/EBIT =
+Valeur d’entreprise
+-------------------
+Résultat opérationnel
+```
+
+### EV/EBITDA
+
+Utile dans certains secteurs, mais il ignore :
+
+* les dépenses d’investissement ;
+* le besoin en fonds de roulement ;
+* certains coûts réels.
+
+### Free cash-flow yield
+
+```text
+FCF yield =
+Free cash-flow
+--------------
+Capitalisation
+```
+
+Un rendement de free cash-flow élevé peut indiquer une sous-évaluation, mais aussi un risque important ou un déclin attendu.
+
+### Price-to-sales
+
+À utiliser principalement pour comparer des entreprises encore peu rentables.
+
+Il ne faut jamais oublier qu’un euro de chiffre d’affaires n’a pas la même valeur selon la marge.
+
+---
+
+## 20.3 Ne jamais utiliser un multiple isolément
+
+Un P/E de 15 peut être cher pour une entreprise en déclin.
+
+Un P/E de 35 peut être raisonnable pour une entreprise très rentable capable de croître longtemps.
+
+Il faut relier :
+
+```text
+Multiple
+Croissance
+Marges
+ROIC
+Risque
+Durée de l’avantage
+Dette
+```
+
+---
+
+# 21. Construire différents scénarios
+
+Il est préférable d’utiliser plusieurs scénarios plutôt qu’une prévision unique.
+
+## 21.1 Scénario pessimiste
+
+Hypothèses possibles :
+
+* ralentissement de la croissance ;
+* baisse des marges ;
+* perte d’un client ;
+* concurrence plus forte ;
+* hausse des investissements ;
+* multiple de valorisation plus faible.
+
+## 21.2 Scénario central
+
+Hypothèses raisonnables basées sur :
+
+* l’historique ;
+* les tendances du secteur ;
+* les capacités ;
+* les objectifs crédibles ;
+* la position concurrentielle.
+
+## 21.3 Scénario optimiste
+
+Hypothèses possibles :
+
+* forte demande ;
+* gains de parts de marché ;
+* amélioration des marges ;
+* nouveau produit réussi ;
+* meilleure allocation du capital.
+
+---
+
+## 21.4 Tableau de scénarios
+
+| Hypothèse            | Pessimiste | Central | Optimiste |
+| -------------------- | ---------: | ------: | --------: |
+| Croissance annuelle  |            |         |           |
+| Marge opérationnelle |            |         |           |
+| Free cash-flow       |            |         |           |
+| Dette nette          |            |         |           |
+| Multiple final       |            |         |           |
+| Valeur estimée       |            |         |           |
+
+Le scénario pessimiste doit rester plausible.
+
+Il ne doit pas être volontairement catastrophique pour justifier n’importe quel achat.
+
+---
+
+# 22. Identifier les catalyseurs
+
+Un catalyseur est un événement pouvant faire évoluer la perception ou les résultats.
+
+Exemples :
+
+* nouveau contrat ;
+* lancement de produit ;
+* amélioration des marges ;
+* réduction des coûts ;
+* remboursement de la dette ;
+* séparation d’une activité ;
+* rachat d’actions ;
+* nouvelle réglementation ;
+* sortie d’un concurrent ;
+* augmentation de capacité ;
+* reprise cyclique.
+
+Un investissement de qualité n’a pas obligatoirement besoin d’un catalyseur immédiat.
+
+Mais il faut comprendre ce qui pourrait progressivement révéler la valeur.
+
+---
+
+# 23. Identifier les risques
+
+Les risques doivent être spécifiques.
+
+Écrire « concurrence » ne suffit pas.
+
+Il faut expliquer :
+
+```text
+Quel concurrent ?
+Avec quel produit ?
+Pourquoi pourrait-il gagner ?
+Quel impact sur les prix ?
+Quel impact sur les parts de marché ?
+```
+
+## 23.1 Catégories de risques
+
+### Risques opérationnels
+
+* retard ;
+* défaut de qualité ;
+* panne ;
+* hausse des coûts ;
+* incapacité à produire.
+
+### Risques commerciaux
+
+* perte de client ;
+* baisse de prix ;
+* concentration ;
+* dépendance à un distributeur.
+
+### Risques technologiques
+
+* substitution ;
+* obsolescence ;
+* nouveau standard ;
+* produit concurrent supérieur.
+
+### Risques financiers
+
+* dette ;
+* refinancement ;
+* dilution ;
+* manque de cash ;
+* acquisition trop chère.
+
+### Risques réglementaires
+
+* interdiction ;
+* nouvelle taxe ;
+* conformité ;
+* autorisations ;
+* contrôle des exportations.
+
+### Risques géopolitiques
+
+* dépendance à une région ;
+* sanctions ;
+* guerre commerciale ;
+* restriction logistique.
+
+---
+
+## 23.2 Matrice des risques
+
+| Risque | Probabilité          | Impact            | Signaux à surveiller | Réponse possible |
+| ------ | -------------------- | ----------------- | -------------------- | ---------------- |
+|        | Faible/Moyenne/Forte | Faible/Moyen/Fort |                      |                  |
+
+---
+
+# 24. Écrire une thèse d’investissement
+
+Une thèse doit être courte, claire et falsifiable.
+
+## 24.1 Structure
+
+```text
+L’entreprise bénéficie de...
+Elle possède un avantage lié à...
+Le marché semble sous-estimer...
+La croissance pourrait durer parce que...
+La valorisation reste acceptable si...
+La thèse serait invalidée si...
+```
+
+---
+
+## 24.2 Exemple de structure complète
+
+> L’entreprise fournit un composant essentiel aux centres de données. La hausse de la densité énergétique augmente la demande pour ce produit. Les clients doivent qualifier les fournisseurs, ce qui limite les changements rapides. L’entreprise possède déjà une base installée importante et augmente ses capacités. Le marché semble considérer la hausse actuelle des commandes comme temporaire. La thèse suppose que la demande reste élevée plusieurs années et que les nouvelles capacités sont rentables. Elle serait invalidée par une forte baisse des commandes, une guerre des prix ou une technologie remplaçant le produit.
+
+---
+
+## 24.3 Ce qui invalide la thèse
+
+Avant tout achat, écris au moins trois éléments qui prouveraient que tu as tort.
+
+Exemple :
+
+```text
+1. Le taux de rétention tombe sous X %
+2. Le carnet de commandes baisse pendant deux trimestres
+3. La marge brute baisse malgré la hausse des volumes
+4. Un concurrent obtient une certification équivalente
+5. La dette dépasse un niveau prédéfini
+```
+
+---
+
+# 25. Déterminer un prix d’achat
+
+Tu ne dois pas seulement décider si l’entreprise est bonne.
+
+Tu dois déterminer à quel prix elle devient intéressante.
+
+## 25.1 Marge de sécurité
+
+La marge de sécurité est l’écart entre :
+
+* la valeur estimée ;
+* le prix payé.
+
+Plus l’entreprise est :
+
+* cyclique ;
+* endettée ;
+* difficile à prévoir ;
+* concentrée ;
+* jeune ;
+
+plus la marge de sécurité nécessaire doit être importante.
+
+---
+
+## 25.2 Zone d’achat
+
+Au lieu de définir un prix parfaitement précis, utilise une zone.
+
+```text
+Prix très attractif :
+Position significative possible
+
+Prix attractif :
+Achats progressifs
+
+Prix correct :
+Petite position ou surveillance
+
+Prix élevé :
+Pas d’achat
+
+Prix excessif :
+Réduction possible
+```
+
+---
+
+# 26. Déterminer la taille de position
+
+La taille d’une position doit dépendre :
+
+* de la qualité de l’entreprise ;
+* du niveau de conviction ;
+* de la valorisation ;
+* de la dette ;
+* de la volatilité ;
+* de la concentration clients ;
+* du risque technologique ;
+* de la diversification du portefeuille.
+
+## 26.1 Exemple de logique
+
+```text
+Position exploratoire : 1 à 2 %
+Entreprise intéressante mais recherche incomplète
+
+Position normale : 3 à 5 %
+Thèse solide et valorisation acceptable
+
+Position importante : 6 à 10 %
+Très forte conviction, entreprise de qualité, risques compris
+
+Position supérieure :
+À réserver aux situations exceptionnelles
+```
+
+Ces pourcentages ne sont pas des règles universelles.
+
+Ils servent à éviter qu’une idée séduisante devienne immédiatement une position trop importante.
+
+---
+
+## 26.2 Acheter progressivement
+
+Un achat progressif peut ressembler à ceci :
+
+```text
+Premier achat :
+Petite position lorsque l’entreprise devient attractive
+
+Deuxième achat :
+Après confirmation ou baisse sans invalidation
+
+Troisième achat :
+Lorsque le rapport rendement/risque devient particulièrement favorable
+```
+
+Il ne faut pas renforcer automatiquement parce que le cours baisse.
+
+Il faut renforcer uniquement si :
+
+* la thèse reste intacte ;
+* la valorisation devient plus attractive ;
+* les risques n’ont pas augmenté de façon disproportionnée.
+
+---
+
+# 27. Suivre l’entreprise après l’achat
+
+Après l’achat, le suivi doit porter sur les fondamentaux.
+
+## 27.1 Tableau de suivi
+
+| Indicateur           | Valeur initiale | Dernière valeur | Tendance | Commentaire |
+| -------------------- | --------------: | --------------: | -------- | ----------- |
+| Croissance organique |                 |                 |          |             |
+| Marge brute          |                 |                 |          |             |
+| Marge opérationnelle |                 |                 |          |             |
+| Free cash-flow       |                 |                 |          |             |
+| Dette nette          |                 |                 |          |             |
+| Nombre d’actions     |                 |                 |          |             |
+| Carnet de commandes  |                 |                 |          |             |
+| Principal client     |                 |                 |          |             |
+
+---
+
+## 27.2 Questions à chaque publication
+
+```text
+La thèse progresse-t-elle ?
+Le chiffre d’affaires progresse-t-il pour les bonnes raisons ?
+Les marges évoluent-elles comme prévu ?
+Le cash-flow confirme-t-il les bénéfices ?
+La dette reste-t-elle maîtrisée ?
+La direction respecte-t-elle ses engagements ?
+Les concurrents gagnent-ils du terrain ?
+La valorisation reste-t-elle raisonnable ?
+```
+
+---
+
+## 27.3 Séparer le bruit du signal
+
+Le bruit :
+
+* variation quotidienne du cours ;
+* rumeur non confirmée ;
+* objectif de cours d’un analyste ;
+* commentaire sur un réseau social ;
+* titre alarmiste.
+
+Le signal :
+
+* perte d’un client ;
+* baisse durable des commandes ;
+* réduction des marges ;
+* augmentation de la dette ;
+* changement technologique ;
+* dilution importante ;
+* modification de la stratégie.
+
+---
+
+# 28. Savoir quand vendre
+
+Une vente peut être justifiée dans plusieurs cas.
+
+## 28.1 Thèse invalidée
+
+Exemples :
+
+* perte de l’avantage concurrentiel ;
+* changement technologique ;
+* problème de gouvernance ;
+* dette devenue dangereuse ;
+* destruction de valeur par acquisition ;
+* perte durable de clients.
+
+## 28.2 Valorisation excessive
+
+Une entreprise exceptionnelle peut devenir tellement chère que les rendements futurs deviennent faibles.
+
+Il faut néanmoins éviter de vendre uniquement parce que l’action a monté.
+
+La question est :
+
+> Quel rendement raisonnable puis-je encore espérer à partir du prix actuel ?
+
+## 28.3 Meilleure opportunité
+
+Une vente peut être envisagée lorsqu’une autre opportunité présente :
+
+* un meilleur potentiel ;
+* un risque plus faible ;
+* une meilleure qualité ;
+* une valorisation plus attractive.
+
+## 28.4 Erreur initiale
+
+Il faut accepter rapidement une erreur d’analyse.
+
+Le prix d’achat ne doit pas influencer la décision.
+
+Le marché ne sait pas à quel prix tu as acheté.
+
+---
+
+# 29. Organiser sa recherche manuellement
+
+L’objectif est de créer un système simple que tu peux maintenir.
+
+## 29.1 Structure de dossiers
+
+```text
+/recherche-investissement
+    /secteurs
+        /centres-de-donnees
+        /cybersecurite
+        /electricite
+    /entreprises
+        /entreprise-a
+        /entreprise-b
+    /watchlist
+    /theses
+    /publications
+    /journal
+```
+
+---
+
+## 29.2 Fichiers recommandés
+
+```text
+secteur.md
+chaine-valeur.md
+entreprises.md
+fiche-entreprise.md
+thèse.md
+risques.md
+valorisation.xlsx
+journal.md
+```
+
+---
+
+## 29.3 Outils simples
+
+Tu peux commencer avec :
+
+* fichiers Markdown ;
+* Excel ou Google Sheets ;
+* navigateur ;
+* favoris ;
+* lecteur PDF ;
+* alertes ;
+* calendrier ;
+* outil de prise de notes.
+
+Tu n’as pas besoin d’une plateforme complexe.
+
+Le système doit être suffisamment simple pour que tu l’utilises réellement.
+
+---
+
+## 29.4 Journal de recherche
+
+Pour chaque session :
+
+```text
+Date :
+Secteur :
+Entreprise :
+Source consultée :
+Informations importantes :
+Nouvelle hypothèse :
+Élément négatif :
+Question non résolue :
+Prochaine étape :
+```
+
+Le journal permet de comprendre comment ta thèse a évolué.
+
+---
+
+# 30. Système de notation
+
+Un score ne remplace pas le jugement, mais il permet de comparer les entreprises.
+
+## 30.1 Exemple sur 100 points
+
+### Compréhension de l’activité : 10 points
+
+* activité simple ;
+* clients identifiables ;
+* revenus compréhensibles.
+
+### Qualité économique : 20 points
+
+* marges ;
+* ROIC ;
+* génération de cash ;
+* récurrence.
+
+### Avantage concurrentiel : 20 points
+
+* coûts de changement ;
+* marque ;
+* technologie ;
+* réseau ;
+* certification.
+
+### Croissance : 15 points
+
+* organique ;
+* durable ;
+* financée sainement ;
+* marché porteur.
+
+### Situation financière : 10 points
+
+* dette ;
+* liquidité ;
+* dilution ;
+* bilan.
+
+### Direction : 10 points
+
+* historique ;
+* communication ;
+* allocation du capital ;
+* incitations.
+
+### Valorisation : 15 points
+
+* multiples ;
+* marge de sécurité ;
+* potentiel ;
+* scénario pessimiste.
+
+---
+
+## 30.2 Tableau
+
+| Catégorie              | Note maximale | Note |
+| ---------------------- | ------------: | ---: |
+| Compréhension          |            10 |      |
+| Qualité économique     |            20 |      |
+| Avantage concurrentiel |            20 |      |
+| Croissance             |            15 |      |
+| Situation financière   |            10 |      |
+| Direction              |            10 |      |
+| Valorisation           |            15 |      |
+| **Total**              |       **100** |      |
+
+Un score élevé ne signifie pas automatiquement qu’il faut acheter.
+
+Une excellente entreprise peut obtenir un très mauvais score de valorisation.
+
+---
+
+# 31. Modèle complet de fiche entreprise
+
+## Identité
+
+```text
+Nom :
+Ticker :
+Pays :
+Secteur :
+Capitalisation :
+Cours actuel :
+Date de l’analyse :
+```
+
+## Résumé
+
+```text
+Activité en une phrase :
+
+Pourquoi l’entreprise est intéressante :
+
+Pourquoi maintenant :
+```
+
+## Produits et clients
+
+```text
+Produits principaux :
+Clients principaux :
+Utilisateurs :
+Principales régions :
+Part de revenus récurrents :
+```
+
+## Chaîne de valeur
+
+```text
+Fournisseurs :
+Clients :
+Partenaires :
+Distributeurs :
+Concurrents :
+Produits de substitution :
+```
+
+## Avantage concurrentiel
+
+```text
+Avantage principal :
+Preuves :
+Durée probable :
+Menaces :
+```
+
+## Croissance
+
+```text
+Croissance du chiffre d’affaires :
+Croissance organique :
+Croissance des volumes :
+Hausse des prix :
+Acquisitions :
+Marché adressable :
+```
+
+## Rentabilité
+
+```text
+Marge brute :
+Marge opérationnelle :
+Marge nette :
+ROIC :
+Évolution sur cinq ans :
+```
+
+## Cash-flow
+
+```text
+Cash-flow opérationnel :
+Dépenses d’investissement :
+Free cash-flow :
+Conversion du bénéfice en cash :
+```
+
+## Bilan
+
+```text
+Trésorerie :
+Dette :
+Dette nette :
+Échéances :
+Taux :
+Goodwill :
+```
+
+## Actionnaires
+
+```text
+Nombre d’actions :
+Évolution du nombre d’actions :
+Stock-based compensation :
+Rachats d’actions :
+Dividendes :
+```
+
+## Direction
+
+```text
+Dirigeants :
+Ancienneté :
+Participation au capital :
+Historique :
+Rémunération :
+Qualité de la communication :
+```
+
+## Valorisation
+
+```text
+P/E :
+EV/EBIT :
+EV/EBITDA :
+FCF yield :
+Valorisation historique :
+Valorisation des concurrents :
+```
+
+## Scénarios
+
+```text
+Scénario pessimiste :
+Scénario central :
+Scénario optimiste :
+```
+
+## Risques
+
+```text
+Risque 1 :
+Risque 2 :
+Risque 3 :
+Risque 4 :
+Risque 5 :
+```
+
+## Thèse
+
+```text
+Le marché pense :
+
+Je pense :
+
+La différence vient de :
+
+La thèse serait invalidée si :
+```
+
+## Décision
+
+```text
+Prix très attractif :
+Prix attractif :
+Prix raisonnable :
+Prix trop élevé :
+
+Taille maximale de position :
+Prochaine étape :
+```
+
+---
+
+# 32. Exemple de recherche sectorielle : centres de données
+
+Cet exemple ne constitue pas une recommandation d’investissement.
+
+Il montre simplement comment appliquer la méthode.
+
+## 32.1 Observation initiale
+
+Les besoins informatiques augmentent et certains centres de données nécessitent davantage :
+
+* de puissance électrique ;
+* de refroidissement ;
+* de serveurs ;
+* de réseau ;
+* de terrain ;
+* de systèmes de secours.
+
+---
+
+## 32.2 Première cartographie
+
+```text
+Producteurs d’électricité
+        ↓
+Réseaux électriques
+        ↓
+Transformateurs et câbles
+        ↓
+Constructeurs de centres de données
+        ↓
+Systèmes d’alimentation et de refroidissement
+        ↓
+Serveurs
+        ↓
+Puces, mémoire et réseau
+        ↓
+Logiciels cloud
+        ↓
+Clients finaux
+```
+
+---
+
+## 32.3 Questions sectorielles
+
+```text
+Quelle étape manque actuellement de capacité ?
+Quels équipements ont les délais les plus longs ?
+Quels composants sont difficiles à remplacer ?
+Qui possède les terrains et connexions électriques ?
+Qui fournit les systèmes de refroidissement ?
+Qui gagne sur l’augmentation de la densité énergétique ?
+Qui doit investir le plus ?
+Qui possède les meilleures marges ?
+```
+
+---
+
+## 32.4 Entreprises à identifier
+
+Pour chaque niveau :
+
+```text
+Leaders mondiaux
+Acteurs régionaux
+Petits fournisseurs spécialisés
+Entreprises cotées
+Entreprises non cotées importantes
+Clients
+Concurrents
+```
+
+---
+
+## 32.5 Hypothèses à tester
+
+```text
+Hypothèse A :
+Les fabricants de transformateurs bénéficient d’une demande durable.
+
+Hypothèse B :
+Le refroidissement liquide devient une technologie nécessaire.
+
+Hypothèse C :
+La construction de centres de données est limitée par l’accès à l’électricité.
+
+Hypothèse D :
+Les fabricants de serveurs subissent une forte pression concurrentielle.
+
+Hypothèse E :
+Certains fournisseurs de composants captent davantage de marge que les opérateurs finaux.
+```
+
+Pour chaque hypothèse :
+
+```text
+Arguments favorables
+Arguments défavorables
+Sources
+Entreprises bénéficiaires
+Entreprises pénalisées
+Risques
+Valorisation
+```
+
+---
+
+# 33. Programme de recherche sur trente jours
+
+## Semaine 1 : comprendre le secteur
+
+### Jour 1
+
+Choisir un seul secteur.
+
+Écrire :
+
+```text
+Pourquoi ce secteur m’intéresse ?
+Quel changement semble important ?
+Qu’est-ce que je comprends déjà ?
+Qu’est-ce que je ne comprends pas ?
+```
+
+### Jour 2
+
+Construire une première chaîne de valeur.
+
+### Jour 3
+
+Identifier vingt entreprises.
+
+### Jour 4
+
+Lire deux rapports sectoriels et les présentations des principales entreprises.
+
+### Jour 5
+
+Identifier :
+
+* clients ;
+* fournisseurs ;
+* concurrents ;
+* goulots.
+
+### Week-end
+
+Écrire une synthèse sectorielle de deux pages.
+
+---
+
+## Semaine 2 : filtrer les entreprises
+
+Pour chaque entreprise :
+
+* activité ;
+* croissance ;
+* marges ;
+* dette ;
+* capitalisation ;
+* avantage supposé ;
+* risque principal.
+
+Réduire la liste à cinq entreprises.
+
+---
+
+## Semaine 3 : analyse approfondie
+
+Pour chaque entreprise retenue :
+
+1. lire le dernier rapport annuel ;
+2. lire les deux dernières publications ;
+3. analyser cinq années de chiffres ;
+4. étudier les concurrents ;
+5. construire une thèse ;
+6. identifier les risques ;
+7. remplir la fiche complète.
+
+---
+
+## Semaine 4 : valorisation et décision
+
+Pour les deux ou trois meilleures entreprises :
+
+* construire trois scénarios ;
+* définir une valeur estimée ;
+* définir une zone d’achat ;
+* comparer avec le prix actuel ;
+* écrire ce qui invaliderait la thèse ;
+* décider entre achat, surveillance ou rejet.
+
+---
+
+# 34. Les erreurs les plus fréquentes
+
+## Acheter uniquement une histoire
+
+Une belle histoire n’est pas un modèle économique.
+
+## Confondre marché en croissance et entreprise rentable
+
+Une industrie peut croître tout en attirant trop de concurrents.
+
+## Ignorer la valorisation
+
+Une entreprise peut réussir parfaitement et produire un rendement médiocre si le prix payé était trop élevé.
+
+## Se concentrer uniquement sur le chiffre d’affaires
+
+La croissance doit être convertie en :
+
+* marges ;
+* bénéfices ;
+* cash-flow ;
+* rendement du capital.
+
+## Utiliser uniquement les documents de l’entreprise
+
+Il faut lire :
+
+* les concurrents ;
+* les clients ;
+* les fournisseurs ;
+* les régulateurs ;
+* les publications sectorielles.
+
+## Sous-estimer la dilution
+
+Une entreprise peut progresser tout en diluant fortement ses actionnaires.
+
+## Croire les indicateurs ajustés sans vérification
+
+Toujours comparer :
+
+* résultat ajusté ;
+* résultat comptable ;
+* cash-flow ;
+* nombre d’actions.
+
+## Moyenniser automatiquement à la baisse
+
+Une baisse du cours n’est pas nécessairement une opportunité.
+
+Elle peut refléter une détérioration réelle.
+
+## Acheter trop tôt
+
+Tu n’es pas obligé d’acheter dès que tu trouves une bonne entreprise.
+
+Une watchlist bien construite permet d’attendre une meilleure valorisation.
+
+## Trop diversifier les recherches
+
+Étudier cinquante secteurs superficiellement est généralement moins utile qu’en comprendre deux profondément.
+
+---
+
+# 35. Checklist finale avant achat
+
+## Compréhension
+
+* [ ] Je peux expliquer l’activité en moins d’une minute.
+* [ ] Je sais qui paie.
+* [ ] Je sais pourquoi le client achète.
+* [ ] Je sais qui sont les concurrents.
+* [ ] Je comprends la chaîne de valeur.
+
+## Avantage concurrentiel
+
+* [ ] L’avantage est identifiable.
+* [ ] Il est visible dans les chiffres.
+* [ ] Il peut probablement durer.
+* [ ] Les clients ne peuvent pas facilement changer.
+* [ ] Les concurrents ne peuvent pas facilement copier.
+
+## Croissance
+
+* [ ] La croissance est principalement organique.
+* [ ] Le marché dispose encore de potentiel.
+* [ ] La croissance produit du cash.
+* [ ] La croissance ne dépend pas uniquement d’un client.
+* [ ] Les capacités peuvent suivre la demande.
+
+## Finances
+
+* [ ] Les marges sont satisfaisantes.
+* [ ] Le ROIC est correct.
+* [ ] Le free cash-flow est réel.
+* [ ] La dette est maîtrisée.
+* [ ] La dilution est acceptable.
+* [ ] Les acquisitions ne masquent pas les performances.
+
+## Direction
+
+* [ ] La direction communique clairement.
+* [ ] Elle reconnaît ses erreurs.
+* [ ] Son historique est acceptable.
+* [ ] Ses incitations sont cohérentes.
+* [ ] L’allocation du capital est raisonnable.
+
+## Valorisation
+
+* [ ] J’ai construit plusieurs scénarios.
+* [ ] Je comprends les attentes déjà intégrées dans le prix.
+* [ ] Le scénario central offre un rendement intéressant.
+* [ ] Le scénario pessimiste reste supportable.
+* [ ] J’ai une marge de sécurité.
+* [ ] J’ai défini un prix maximal.
+
+## Risques
+
+* [ ] J’ai identifié les principaux risques.
+* [ ] J’ai cherché des arguments contraires.
+* [ ] Je sais ce qui invaliderait la thèse.
+* [ ] La taille de position tient compte des risques.
+* [ ] Je n’achète pas uniquement par peur de rater la hausse.
+
+---
+
+# Conclusion
+
+La recherche d’entreprises ne consiste pas à prédire parfaitement l’avenir.
+
+Elle consiste à construire une décision raisonnable à partir :
+
+* d’une compréhension économique ;
+* de preuves ;
+* de chiffres ;
+* d’hypothèses explicites ;
+* d’un prix d’achat cohérent ;
+* d’une gestion disciplinée du risque.
+
+La meilleure démarche n’est pas de chercher immédiatement « la prochaine action qui va exploser ».
+
+Il faut chercher :
+
+```text
+Une entreprise compréhensible
++
+Une position avantageuse dans sa chaîne
++
+Une demande durable
++
+Une bonne génération de cash
++
+Une direction correcte
++
+Un prix raisonnable
+```
+
+Le travail manuel est lent au départ, mais il crée progressivement une base de connaissances.
+
+Après plusieurs mois, tu connaîtras :
+
+* les principaux acteurs ;
+* les relations fournisseurs-clients ;
+* les niveaux habituels de marges ;
+* les valorisations normales ;
+* les risques récurrents ;
+* les entreprises réellement supérieures.
+
+C’est à ce moment que les opportunités deviennent plus faciles à reconnaître.
+
+Tu ne chercheras plus une action au hasard.
+
+Tu attendras qu’une entreprise que tu comprends devienne disponible à un prix intéressant.

@@ -1,0 +1,288 @@
+// gootm — schéma Prisma
+// Base de données SQLite locale, usage personnel mono-utilisateur.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum CompanyStatus {
+  A_DECOUVRIR
+  EN_RECHERCHE
+  A_SURVEILLER
+  THESE_COMPLETE
+  REJETEE
+  EN_PORTEFEUILLE
+}
+
+enum Conviction {
+  NON_DEFINIE
+  FAIBLE
+  MOYENNE
+  FORTE
+}
+
+enum ThemeStatus {
+  IDEE
+  EN_RECHERCHE
+  ACTIF
+  ARCHIVE
+}
+
+enum NoteType {
+  LIBRE
+  THESE
+  ANALYSE_SECTORIELLE
+  RESUME_SOURCE
+  RESULTAT_TRIMESTRIEL
+  IDEE
+  QUESTION
+  JOURNAL
+}
+
+enum SourceType {
+  RAPPORT_ANNUEL
+  PRESENTATION_INVESTISSEURS
+  PUBLICATION_FINANCIERE
+  ARTICLE
+  VIDEO
+  PODCAST
+  RAPPORT_SECTORIEL
+  AUTRE
+}
+
+enum Confidence {
+  FAIBLE
+  MOYENNE
+  FORTE
+}
+
+enum RiskLevel {
+  FAIBLE
+  MOYEN
+  FORT
+}
+
+enum RiskStatus {
+  ACTIF
+  RESOLU
+}
+
+enum NodeType {
+  ENTREPRISE
+  THEME
+  SECTEUR
+  TENDANCE
+  ORGANISATION
+  SOURCE
+}
+
+enum RelationType {
+  FOURNIT
+  CLIENT_DE
+  CONCURRENT_DE
+  PARTENAIRE_DE
+  APPARTIENT_AU_SECTEUR
+  EXPOSE_A
+  BENEFICIE_DE
+  DEPEND_DE
+  MENTIONNE_DANS
+  LIE_A
+}
+
+enum RelationStrength {
+  DIRECTE
+  INDIRECTE
+}
+
+// ---------------------------------------------------------------------------
+// Modèles
+// ---------------------------------------------------------------------------
+
+model Company {
+  id                  String        @id @default(cuid())
+  name                String
+  ticker              String?
+  country             String?
+  peaEligible         Boolean?
+  sector              String?
+  website             String?
+  description         String?
+  status              CompanyStatus @default(A_DECOUVRIR)
+  conviction          Conviction    @default(NON_DEFINIE)
+
+  // Champs Markdown (onglet Synthèse + Thèse)
+  businessOverview    String?
+  productsAndServices String?
+  mainCustomers       String?
+  mainSuppliers       String?
+  competitors         String?
+  competitiveAdvantage String?
+  reasonsToFollow     String?
+  openQuestions       String?
+  investmentThesis    String?
+
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  notes               Note[]
+  sources             Source[]
+  risks               Risk[]
+  graphNodes          GraphNode[]
+
+  @@index([name])
+  @@index([ticker])
+}
+
+model Theme {
+  id             String      @id @default(cuid())
+  name           String
+  slug           String      @unique
+  description    String?
+  status         ThemeStatus @default(IDEE)
+
+  // Champs Markdown
+  mainHypothesis String?
+  whyItMatters   String?
+  beneficiaries  String?
+  losers         String?
+  bottlenecks    String?
+  bullArguments  String?
+  bearArguments  String?
+  openQuestions  String?
+
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  notes          Note[]
+  sources        Source[]
+  graphNodes     GraphNode[]
+
+  @@index([name])
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  title     String
+  type      NoteType @default(LIBRE)
+  content   String   @default("")
+
+  companyId String?
+  company   Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+
+  themeId   String?
+  theme     Theme?   @relation(fields: [themeId], references: [id], onDelete: SetNull)
+
+  tags      Tag[]
+  sources   Source[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([title])
+  @@index([companyId])
+  @@index([themeId])
+}
+
+model Tag {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+
+  notes     Note[]
+}
+
+model Source {
+  id          String     @id @default(cuid())
+  title       String
+  url         String?
+  type        SourceType @default(AUTRE)
+  author      String?
+  publishedAt DateTime?
+  accessedAt  DateTime   @default(now())
+  comment     String?
+  confidence  Confidence @default(MOYENNE)
+
+  companyId   String?
+  company     Company?   @relation(fields: [companyId], references: [id], onDelete: SetNull)
+
+  themeId     String?
+  theme       Theme?     @relation(fields: [themeId], references: [id], onDelete: SetNull)
+
+  noteId      String?
+  note        Note?      @relation(fields: [noteId], references: [id], onDelete: SetNull)
+
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([companyId])
+  @@index([themeId])
+}
+
+model Risk {
+  id              String     @id @default(cuid())
+  title           String
+  description     String?
+  probability     RiskLevel  @default(MOYEN)
+  impact          RiskLevel  @default(MOYEN)
+  watchIndicators String?
+  status          RiskStatus @default(ACTIF)
+
+  companyId       String
+  company         Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  @@index([companyId])
+}
+
+model GraphNode {
+  id          String   @id @default(cuid())
+  label       String
+  type        NodeType
+  description String?
+  positionX   Float    @default(0)
+  positionY   Float    @default(0)
+
+  companyId   String?
+  company     Company? @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  themeId     String?
+  theme       Theme?   @relation(fields: [themeId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  outgoing    Relation[] @relation("SourceNode")
+  incoming    Relation[] @relation("TargetNode")
+
+  @@index([type])
+}
+
+model Relation {
+  id           String            @id @default(cuid())
+  type         RelationType
+  strength     RelationStrength  @default(DIRECTE)
+  description  String?
+
+  sourceNodeId String
+  sourceNode   GraphNode         @relation("SourceNode", fields: [sourceNodeId], references: [id], onDelete: Cascade)
+
+  targetNodeId String
+  targetNode   GraphNode         @relation("TargetNode", fields: [targetNodeId], references: [id], onDelete: Cascade)
+
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@index([sourceNodeId])
+  @@index([targetNodeId])
+}
