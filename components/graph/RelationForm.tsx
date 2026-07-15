@@ -9,8 +9,14 @@ import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
-import { RELATION_TYPE_LABELS, RELATION_STRENGTH_LABELS, NODE_TYPE_LABELS, toOptions } from "@/lib/labels";
 import type { ActionResult } from "@/lib/action-result";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
+import {
+  labelFor,
+  nodeTypeLabels,
+  relationStrengthLabels,
+  relationTypeLabels,
+} from "@/components/i18n/domainLabels";
 
 export interface NodeOption {
   id: string;
@@ -31,6 +37,42 @@ export function RelationForm({
 }) {
   const router = useRouter();
   const { toast } = useToast();
+  const { locale } = useLanguage();
+  const copy = {
+    fr: {
+      created: "Relation créée.",
+      source: "Nœud source",
+      relation: "Relation",
+      target: "Nœud cible",
+      choose: "Choisir…",
+      strength: "Intensité",
+      description: "Description (optionnel)",
+      descriptionPlaceholder: "Précise la nature du lien…",
+      create: "Créer la relation",
+    },
+    en: {
+      created: "Relationship created.",
+      source: "Source node",
+      relation: "Relationship",
+      target: "Target node",
+      choose: "Choose…",
+      strength: "Strength",
+      description: "Description (optional)",
+      descriptionPlaceholder: "Describe the nature of the link…",
+      create: "Create relationship",
+    },
+    de: {
+      created: "Beziehung erstellt.",
+      source: "Quellknoten",
+      relation: "Beziehung",
+      target: "Zielknoten",
+      choose: "Auswählen…",
+      strength: "Intensität",
+      description: "Beschreibung (optional)",
+      descriptionPlaceholder: "Beschreibe die Art der Verbindung…",
+      create: "Beziehung erstellen",
+    },
+  }[locale];
   const [state, formAction, pending] = useActionState<
     ActionResult<{ id: string }> | null,
     FormData
@@ -38,7 +80,7 @@ export function RelationForm({
 
   React.useEffect(() => {
     if (state?.ok) {
-      toast("Relation créée.");
+      toast(copy.created);
       onDone?.();
       router.refresh();
     } else if (state && !state.ok) {
@@ -50,46 +92,62 @@ export function RelationForm({
   const fe = state && !state.ok ? state.fieldErrors : undefined;
   const nodeOptions = nodes.map((n) => ({
     value: n.id,
-    label: `${n.label} · ${NODE_TYPE_LABELS[n.type] ?? n.type}`,
+    label: `${n.label} · ${labelFor(nodeTypeLabels, locale, n.type)}`,
   }));
 
   return (
     <form action={formAction} className="space-y-4">
-      <Field label="Nœud source" htmlFor="rel-source" required error={fe?.sourceNodeId}>
+      <Field label={copy.source} htmlFor="rel-source" required error={fe?.sourceNodeId}>
         <Select
           id="rel-source"
           name="sourceNodeId"
           defaultValue={defaultSourceNodeId ?? ""}
           options={nodeOptions}
-          placeholder="Choisir…"
+          placeholder={copy.choose}
         />
       </Field>
-      <Field label="Relation" htmlFor="rel-type">
-        <Select id="rel-type" name="type" defaultValue="LIE_A" options={toOptions(RELATION_TYPE_LABELS)} />
+      <Field label={copy.relation} htmlFor="rel-type">
+        <Select
+          id="rel-type"
+          name="type"
+          defaultValue="LIE_A"
+          options={Object.entries(relationTypeLabels[locale]).map(([value, label]) => ({
+            value,
+            label,
+          }))}
+        />
       </Field>
-      <Field label="Nœud cible" htmlFor="rel-target" required error={fe?.targetNodeId}>
+      <Field label={copy.target} htmlFor="rel-target" required error={fe?.targetNodeId}>
         <Select
           id="rel-target"
           name="targetNodeId"
           defaultValue={defaultTargetNodeId ?? ""}
           options={nodeOptions}
-          placeholder="Choisir…"
+          placeholder={copy.choose}
         />
       </Field>
-      <Field label="Intensité" htmlFor="rel-strength">
+      <Field label={copy.strength} htmlFor="rel-strength">
         <Select
           id="rel-strength"
           name="strength"
           defaultValue="DIRECTE"
-          options={toOptions(RELATION_STRENGTH_LABELS)}
+          options={Object.entries(relationStrengthLabels[locale]).map(([value, label]) => ({
+            value,
+            label,
+          }))}
         />
       </Field>
-      <Field label="Description (optionnel)" htmlFor="rel-desc" error={fe?.description}>
-        <Textarea id="rel-desc" name="description" rows={2} placeholder="Précise la nature du lien…" />
+      <Field label={copy.description} htmlFor="rel-desc" error={fe?.description}>
+        <Textarea
+          id="rel-desc"
+          name="description"
+          rows={2}
+          placeholder={copy.descriptionPlaceholder}
+        />
       </Field>
       <div className="flex justify-end gap-2">
         <Button type="submit" variant="primary" disabled={pending}>
-          {pending ? "…" : "Créer la relation"}
+          {pending ? "…" : copy.create}
         </Button>
       </div>
     </form>

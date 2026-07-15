@@ -4,14 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Pencil, Share2, Plus, Trash2, Globe } from "lucide-react";
-import type {
-  Company,
-  Note,
-  Source,
-  Risk,
-  PortfolioPosition,
-  WatchlistItem,
-} from "@prisma/client";
+import type { Company, Note, Source, Risk, PortfolioPosition, WatchlistItem } from "@prisma/client";
 import { updateCompanyField, deleteCompany } from "@/app/actions/company";
 import type { RelationView } from "@/lib/queries";
 import { Button } from "@/components/ui/Button";
@@ -29,7 +22,6 @@ import { CompanyForm } from "./CompanyForm";
 import { RelationForm, type NodeOption } from "@/components/graph/RelationForm";
 import { CompanyMarketPanel } from "./CompanyMarketPanel";
 import { useToast } from "@/components/ui/Toast";
-import { cn } from "@/lib/utils";
 
 type FullCompany = Company & {
   notes: Note[];
@@ -82,7 +74,7 @@ export function CompanyDetail({
   const [deleteOpen, setDeleteOpen] = React.useState(false);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5 p-6">
+    <div className="mx-auto w-full max-w-[1920px] space-y-5 p-6">
       {/* En-tête */}
       <div className="space-y-3">
         <Link href="/companies" className="text-xs text-text-faint hover:text-text">
@@ -105,22 +97,11 @@ export function CompanyDetail({
               {company.country && (
                 <span className="text-sm text-text-faint">· {company.country}</span>
               )}
-              <span
-                className={cn(
-                  "rounded-full border px-2 py-0.5 text-[11px] font-medium",
-                  company.peaEligible === true
-                    ? "border-positive/40 bg-positive-soft text-positive"
-                    : company.peaEligible === false
-                      ? "border-border bg-surface-2 text-text-faint"
-                      : "border-border bg-transparent text-text-faint"
-                )}
-              >
-                {company.peaEligible === true
-                  ? "PEA"
-                  : company.peaEligible === false
-                    ? "Non PEA"
-                    : "PEA à renseigner"}
-              </span>
+              {company.peaEligible === true && (
+                <span className="rounded-full border border-positive/40 bg-positive-soft px-2 py-0.5 text-[11px] font-medium text-positive">
+                  PEA
+                </span>
+              )}
               {company.website && (
                 <a
                   href={company.website}

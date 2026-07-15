@@ -18,7 +18,10 @@ export async function getOverview() {
         where: { status: { in: ["ACTIF", "EN_RECHERCHE"] } },
         orderBy: { updatedAt: "desc" },
         take: 6,
-        include: { _count: { select: { notes: true } } },
+        include: {
+          _count: { select: { notes: true } },
+          graphNodes: { select: { id: true } },
+        },
       }),
       prisma.company.findMany({
         where: {
@@ -67,26 +70,44 @@ export async function getOverview() {
     .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
     .slice(0, 5);
 
-  // Compte des entreprises liées par thème (via graphe : thème -> nœud -> relations)
-  const themesWithCompanyCounts = await Promise.all(
-    activeThemes.map(async (t) => {
-      const node = await prisma.graphNode.findFirst({ where: { themeId: t.id } });
-      let companyCount = 0;
-      if (node) {
-        const rels = await prisma.relation.findMany({
-          where: { OR: [{ sourceNodeId: node.id }, { targetNodeId: node.id }] },
-          include: { sourceNode: true, targetNode: true },
-        });
-        const companyIds = new Set<string>();
-        for (const r of rels) {
-          const other = r.sourceNodeId === node.id ? r.targetNode : r.sourceNode;
-          if (other.companyId) companyIds.add(other.companyId);
-        }
-        companyCount = companyIds.size;
-      }
-      return { ...t, companyCount };
-    })
-  );
+  // Compte des entreprises liées par thème en une seule requête. L'ancienne
+  // version faisait deux allers-retours SQL supplémentaires par thème.
+  const themeIdByNodeId = new Map<string, string>();
+  for (const theme of activeThemes) {
+    for (const node of theme.graphNodes) themeIdByNodeId.set(node.id, theme.id);
+  }
+  const themeNodeIds = [...themeIdByNodeId.keys()];
+  const themeRelations = themeNodeIds.length
+    ? await prisma.relation.findMany({
+        where: {
+          OR: [{ sourceNodeId: { in: themeNodeIds } }, { targetNodeId: { in: themeNodeIds } }],
+        },
+        select: {
+          sourceNodeId: true,
+          targetNodeId: true,
+          sourceNode: { select: { companyId: true } },
+          targetNode: { select: { companyId: true } },
+        },
+      })
+    : [];
+  const companyIdsByThemeId = new Map(activeThemes.map((theme) => [theme.id, new Set<string>()]));
+  for (const relation of themeRelations) {
+    const sourceThemeId = themeIdByNodeId.get(relation.sourceNodeId);
+    if (sourceThemeId && relation.targetNode.companyId) {
+      companyIdsByThemeId.get(sourceThemeId)?.add(relation.targetNode.companyId);
+    }
+    const targetThemeId = themeIdByNodeId.get(relation.targetNodeId);
+    if (targetThemeId && relation.sourceNode.companyId) {
+      companyIdsByThemeId.get(targetThemeId)?.add(relation.sourceNode.companyId);
+    }
+  }
+  const themesWithCompanyCounts = activeThemes.map(({ graphNodes, ...theme }) => {
+    void graphNodes;
+    return {
+      ...theme,
+      companyCount: companyIdsByThemeId.get(theme.id)?.size ?? 0,
+    };
+  });
 
   return { recent, activeThemes: themesWithCompanyCounts, followedCompanies, recentNotes };
 }

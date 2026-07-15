@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "@xyflow/react/dist/style.css";
+import "flag-icons/css/flag-icons.min.css";
 import { ToastProvider } from "@/components/ui/Toast";
 import { AppShell } from "@/components/layout/AppShell";
+import { LanguageProvider } from "@/components/i18n/LanguageProvider";
 
 export const metadata: Metadata = {
   title: "gootm",
@@ -15,14 +17,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try { document.documentElement.dataset.theme = localStorage.getItem("gootm-theme") === "light" ? "light" : "dark"; } catch { document.documentElement.dataset.theme = "dark"; }`,
+            __html: `try { document.documentElement.dataset.theme = localStorage.getItem("gootm-theme") === "light" ? "light" : "dark"; const language = localStorage.getItem("gootm-language"); if (["fr", "en", "de"].includes(language)) document.documentElement.lang = language; } catch { document.documentElement.dataset.theme = "dark"; }`,
           }}
         />
       </head>
       <body>
-        <ToastProvider>
-          <AppShell>{children}</AppShell>
-        </ToastProvider>
+        <LanguageProvider>
+          <ToastProvider>
+            <AppShell>{children}</AppShell>
+          </ToastProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

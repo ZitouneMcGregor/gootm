@@ -85,6 +85,7 @@ export const NODE_TYPE_LABELS: Record<string, string> = {
   TENDANCE: "Tendance",
   ORGANISATION: "Personne / Organisation",
   SOURCE: "Source",
+  BLOC: "Bloc",
 };
 
 export const RELATION_TYPE_LABELS: Record<string, string> = {

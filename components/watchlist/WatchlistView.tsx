@@ -17,7 +17,9 @@ import { changeClass } from "@/components/portfolio/PortfolioView";
 import type { CompanyOption } from "@/components/portfolio/PositionForm";
 import { WatchlistForm } from "./WatchlistForm";
 import { formatMoney, formatPercent } from "@/lib/format";
-import { cn, relativeDate } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { formatRelativeDate } from "@/components/i18n/LocalizedText";
 
 export type WatchlistRow = WatchlistItem & {
   company: { id: string; name: string } | null;
@@ -32,6 +34,84 @@ export function WatchlistView({
 }) {
   const router = useRouter();
   const { toast } = useToast();
+  const { locale } = useLanguage();
+  const copy = {
+    fr: {
+      updating: "Mise à jour des cours…",
+      updated: "Cours mis à jour",
+      refresh: "Actualiser",
+      add: "Ajouter une valeur",
+      emptyTitle: "Aucune valeur suivie",
+      emptyDescription:
+        "Ajoute les valeurs que tu veux garder à l'œil : cours en direct, variation depuis l'ajout et distance à ton objectif.",
+      security: "Valeur",
+      price: "Cours",
+      day: "Jour",
+      sinceAdd: "Depuis l'ajout",
+      target: "Objectif",
+      potential: "Potentiel",
+      note: "Note",
+      edit: "Modifier",
+      remove: "Retirer",
+      follow: "Suivre une valeur",
+      editWatch: "Modifier le suivi",
+      stopFollowing: "Ne plus suivre « {name} » ?",
+      removeDescription:
+        "La valeur sera retirée de la liste de suivi. La fiche entreprise n'est pas modifiée.",
+      removeConfirm: "Retirer",
+      removed: "Valeur retirée du suivi.",
+    },
+    en: {
+      updating: "Updating prices…",
+      updated: "Prices updated",
+      refresh: "Refresh",
+      add: "Add security",
+      emptyTitle: "No securities followed",
+      emptyDescription:
+        "Add securities to monitor live prices, change since adding, and distance to your target.",
+      security: "Security",
+      price: "Price",
+      day: "Day",
+      sinceAdd: "Since added",
+      target: "Target",
+      potential: "Potential",
+      note: "Note",
+      edit: "Edit",
+      remove: "Remove",
+      follow: "Follow a security",
+      editWatch: "Edit watchlist item",
+      stopFollowing: "Stop following “{name}”?",
+      removeDescription:
+        "The security will be removed from the watchlist. The company record will not change.",
+      removeConfirm: "Remove",
+      removed: "Security removed from watchlist.",
+    },
+    de: {
+      updating: "Kurse werden aktualisiert…",
+      updated: "Kurse aktualisiert",
+      refresh: "Aktualisieren",
+      add: "Wert hinzufügen",
+      emptyTitle: "Keine beobachteten Werte",
+      emptyDescription:
+        "Füge Werte hinzu, um Kurse, Veränderungen seit dem Hinzufügen und den Abstand zum Kursziel zu verfolgen.",
+      security: "Wert",
+      price: "Kurs",
+      day: "Tag",
+      sinceAdd: "Seit Hinzufügen",
+      target: "Ziel",
+      potential: "Potenzial",
+      note: "Notiz",
+      edit: "Bearbeiten",
+      remove: "Entfernen",
+      follow: "Wert beobachten",
+      editWatch: "Beobachtung bearbeiten",
+      stopFollowing: "„{name}“ nicht mehr beobachten?",
+      removeDescription:
+        "Der Wert wird von der Beobachtungsliste entfernt. Der Unternehmenseintrag bleibt unverändert.",
+      removeConfirm: "Entfernen",
+      removed: "Wert von der Beobachtungsliste entfernt.",
+    },
+  }[locale];
   const symbols = React.useMemo(() => items.map((i) => i.symbol), [items]);
   const { quotes, loading, updatedAt, refresh } = useQuotes(symbols);
 
@@ -44,17 +124,17 @@ export function WatchlistView({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="text-xs text-text-faint">
           {loading
-            ? "Mise à jour des cours…"
+            ? copy.updating
             : updatedAt
-              ? `Cours mis à jour ${relativeDate(updatedAt)} · Yahoo Finance`
+              ? `${copy.updated} ${formatRelativeDate(updatedAt, locale)} · Yahoo Finance`
               : ""}
         </div>
         <div className="flex items-center gap-2">
           <Button size="sm" variant="ghost" onClick={refresh} disabled={loading}>
-            <RefreshCw size={14} className={loading ? "animate-spin" : undefined} /> Actualiser
+            <RefreshCw size={14} className={loading ? "animate-spin" : undefined} /> {copy.refresh}
           </Button>
           <Button size="sm" variant="primary" onClick={() => setAddOpen(true)}>
-            <Plus size={14} /> Ajouter une valeur
+            <Plus size={14} /> {copy.add}
           </Button>
         </div>
       </div>
@@ -62,11 +142,11 @@ export function WatchlistView({
       {items.length === 0 ? (
         <EmptyState
           icon={Eye}
-          title="Aucune valeur suivie"
-          description="Ajoute les valeurs que tu veux garder à l'œil : cours en direct, variation depuis l'ajout et distance à ton objectif."
+          title={copy.emptyTitle}
+          description={copy.emptyDescription}
           action={
             <Button variant="primary" onClick={() => setAddOpen(true)}>
-              <Plus size={14} /> Ajouter une valeur
+              <Plus size={14} /> {copy.add}
             </Button>
           }
         />
@@ -76,13 +156,13 @@ export function WatchlistView({
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-text-faint">
-                  <th className="px-4 py-2.5 font-medium">Valeur</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Cours</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Jour</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Depuis l&apos;ajout</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Objectif</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Potentiel</th>
-                  <th className="px-4 py-2.5 font-medium">Note</th>
+                  <th className="px-4 py-2.5 font-medium">{copy.security}</th>
+                  <th className="px-4 py-2.5 text-right font-medium">{copy.price}</th>
+                  <th className="px-4 py-2.5 text-right font-medium">{copy.day}</th>
+                  <th className="px-4 py-2.5 text-right font-medium">{copy.sinceAdd}</th>
+                  <th className="px-4 py-2.5 text-right font-medium">{copy.target}</th>
+                  <th className="px-4 py-2.5 text-right font-medium">{copy.potential}</th>
+                  <th className="px-4 py-2.5 font-medium">{copy.note}</th>
                   <th className="px-4 py-2.5" />
                 </tr>
               </thead>
@@ -133,10 +213,15 @@ export function WatchlistView({
                       <td className="px-4 py-2.5 text-right tabular-nums text-text-muted">
                         {formatMoney(item.targetPrice, currency)}
                       </td>
-                      <td className={cn("px-4 py-2.5 text-right tabular-nums", changeClass(upside))}>
+                      <td
+                        className={cn("px-4 py-2.5 text-right tabular-nums", changeClass(upside))}
+                      >
                         {formatPercent(upside)}
                       </td>
-                      <td className="max-w-52 truncate px-4 py-2.5 text-text-muted" title={item.note ?? undefined}>
+                      <td
+                        className="max-w-52 truncate px-4 py-2.5 text-text-muted"
+                        title={item.note ?? undefined}
+                      >
                         {item.note ?? "—"}
                       </td>
                       <td className="px-4 py-2.5">
@@ -144,14 +229,14 @@ export function WatchlistView({
                           <button
                             className="rounded p-1 text-text-faint hover:bg-border/60 hover:text-text"
                             onClick={() => setEditing(item)}
-                            aria-label={`Modifier ${item.name}`}
+                            aria-label={`${copy.edit} ${item.name}`}
                           >
                             <Pencil size={14} />
                           </button>
                           <button
                             className="rounded p-1 text-text-faint hover:bg-negative-soft hover:text-negative"
                             onClick={() => setDeleting(item)}
-                            aria-label={`Retirer ${item.name}`}
+                            aria-label={`${copy.remove} ${item.name}`}
                           >
                             <Trash2 size={14} />
                           </button>
@@ -169,7 +254,7 @@ export function WatchlistView({
       <Dialog
         open={addOpen}
         onClose={() => setAddOpen(false)}
-        title="Suivre une valeur"
+        title={copy.follow}
         className="max-w-2xl"
       >
         <WatchlistForm companies={companies} onDone={() => setAddOpen(false)} />
@@ -178,7 +263,7 @@ export function WatchlistView({
       <Dialog
         open={!!editing}
         onClose={() => setEditing(null)}
-        title="Modifier le suivi"
+        title={copy.editWatch}
         className="max-w-2xl"
       >
         {editing && (
@@ -189,15 +274,15 @@ export function WatchlistView({
       <ConfirmDialog
         open={!!deleting}
         onClose={() => setDeleting(null)}
-        title={deleting ? `Ne plus suivre « ${deleting.name} » ?` : ""}
-        description="La valeur sera retirée de la liste de suivi. La fiche entreprise n'est pas modifiée."
-        confirmLabel="Retirer"
+        title={deleting ? copy.stopFollowing.replace("{name}", deleting.name) : ""}
+        description={copy.removeDescription}
+        confirmLabel={copy.removeConfirm}
         onConfirm={async () => {
           if (!deleting) return;
           const res = await deleteWatchlistItem(deleting.id);
           if (!res.ok) toast(res.error, "error");
           else {
-            toast("Valeur retirée du suivi.");
+            toast(copy.removed);
             router.refresh();
           }
         }}

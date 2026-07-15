@@ -6,16 +6,22 @@ import { Search, Building2, Layers, StickyNote, CornerDownLeft } from "lucide-re
 import { searchAction } from "@/app/actions/search";
 import type { SearchResult } from "@/lib/queries";
 import { cn } from "@/lib/utils";
+import { useLanguage, type TranslationKey } from "@/components/i18n/LanguageProvider";
 
 const kindIcon = {
   company: Building2,
   theme: Layers,
   note: StickyNote,
 };
-const kindLabel = { company: "Entreprise", theme: "Thème", note: "Note" };
+const kindLabelKey: Record<SearchResult["kind"], TranslationKey> = {
+  company: "company",
+  theme: "theme",
+  note: "note",
+};
 
 export function GlobalSearch({ open, onClose }: { open: boolean; onClose: () => void }) {
   const router = useRouter();
+  const { t } = useLanguage();
   const [query, setQuery] = React.useState("");
   const [results, setResults] = React.useState<SearchResult[]>([]);
   const [active, setActive] = React.useState(0);
@@ -91,7 +97,7 @@ export function GlobalSearch({ open, onClose }: { open: boolean; onClose: () => 
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Recherche globale"
+        aria-label={t("globalSearch")}
         className="w-full max-w-xl overflow-hidden rounded-lg border border-border-strong bg-surface shadow-2xl"
       >
         <div className="flex items-center gap-3 border-b border-border px-4">
@@ -100,23 +106,21 @@ export function GlobalSearch({ open, onClose }: { open: boolean; onClose: () => 
             ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Rechercher une entreprise, un thème, une note…"
+            placeholder={t("searchPlaceholder")}
             className="h-12 w-full bg-transparent text-sm text-text placeholder:text-text-faint focus:outline-none"
-            aria-label="Rechercher"
+            aria-label={t("searchLabel")}
           />
           <kbd className="hidden rounded border border-border px-1.5 py-0.5 text-[10px] text-text-faint sm:block">
-            Échap
+            {t("escape")}
           </kbd>
         </div>
 
         <div className="max-h-[50vh] overflow-y-auto p-2">
           {query.trim().length === 0 && (
-            <p className="px-3 py-6 text-center text-sm text-text-faint">
-              Commence à taper pour rechercher.
-            </p>
+            <p className="px-3 py-6 text-center text-sm text-text-faint">{t("startTyping")}</p>
           )}
           {query.trim().length > 0 && !loading && results.length === 0 && (
-            <p className="px-3 py-6 text-center text-sm text-text-faint">Aucun résultat.</p>
+            <p className="px-3 py-6 text-center text-sm text-text-faint">{t("noResults")}</p>
           )}
           {results.map((r, i) => {
             const Icon = kindIcon[r.kind];
@@ -138,7 +142,7 @@ export function GlobalSearch({ open, onClose }: { open: boolean; onClose: () => 
                   )}
                 </span>
                 <span className="text-[10px] uppercase tracking-wide text-text-faint">
-                  {kindLabel[r.kind]}
+                  {t(kindLabelKey[r.kind])}
                 </span>
                 {i === active && (
                   <CornerDownLeft size={13} className="text-text-faint" aria-hidden="true" />

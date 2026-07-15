@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { StickyNote } from "lucide-react";
-import { NOTE_TYPE_LABELS } from "@/lib/labels";
 import { EmptyState } from "@/components/shared/EmptyState";
-import { formatDate } from "@/lib/utils";
+import { LocalizedDate, LocalizedText } from "@/components/i18n/LocalizedText";
+import { LocalizedNoteType } from "@/components/i18n/DomainLabel";
 
 interface MiniNote {
   id: string;
@@ -16,8 +16,24 @@ export function NotesMiniList({ notes }: { notes: MiniNote[] }) {
     return (
       <EmptyState
         icon={StickyNote}
-        title="Aucune note liée"
-        description="Rédige une note pour consigner tes observations."
+        title={
+          <LocalizedText
+            copy={{
+              fr: "Aucune note liée",
+              en: "No linked notes",
+              de: "Keine verknüpften Notizen",
+            }}
+          />
+        }
+        description={
+          <LocalizedText
+            copy={{
+              fr: "Rédige une note pour consigner tes observations.",
+              en: "Write a note to capture your observations.",
+              de: "Schreibe eine Notiz, um deine Beobachtungen festzuhalten.",
+            }}
+          />
+        }
       />
     );
   }
@@ -31,8 +47,12 @@ export function NotesMiniList({ notes }: { notes: MiniNote[] }) {
           >
             <StickyNote size={15} className="flex-shrink-0 text-text-faint" aria-hidden="true" />
             <span className="min-w-0 flex-1 truncate font-medium text-text">{n.title}</span>
-            <span className="text-xs text-text-faint">{NOTE_TYPE_LABELS[n.type] ?? n.type}</span>
-            <span className="text-xs text-text-faint">{formatDate(n.updatedAt)}</span>
+            <span className="text-xs text-text-faint">
+              <LocalizedNoteType value={n.type} />
+            </span>
+            <span className="text-xs text-text-faint">
+              <LocalizedDate value={n.updatedAt} />
+            </span>
           </Link>
         </li>
       ))}

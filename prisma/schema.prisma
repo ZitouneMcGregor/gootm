@@ -83,6 +83,7 @@ enum NodeType {
   TENDANCE
   ORGANISATION
   SOURCE
+  BLOC
 }
 
 enum RelationType {
@@ -295,6 +296,8 @@ model GraphNode {
   description String?
   positionX   Float    @default(0)
   positionY   Float    @default(0)
+  width       Float?
+  height      Float?
 
   companyId String?
   company   Company? @relation(fields: [companyId], references: [id], onDelete: Cascade)

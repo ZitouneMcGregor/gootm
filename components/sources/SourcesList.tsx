@@ -4,7 +4,6 @@ import * as React from "react";
 import { ExternalLink, Trash2, Pencil, Plus, Link2 } from "lucide-react";
 import type { Source } from "@prisma/client";
 import { deleteSource } from "@/app/actions/source";
-import { SOURCE_TYPE_LABELS, CONFIDENCE_LABELS } from "@/lib/labels";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
@@ -13,7 +12,9 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { SourceForm } from "./SourceForm";
 import { useToast } from "@/components/ui/Toast";
 import { useRouter } from "next/navigation";
-import { formatDate } from "@/lib/utils";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { LocalizedDate } from "@/components/i18n/LocalizedText";
+import { confidenceLabels, labelFor, sourceTypeLabels } from "@/components/i18n/domainLabels";
 
 export function SourcesList({
   sources,
@@ -28,6 +29,51 @@ export function SourcesList({
 }) {
   const router = useRouter();
   const { toast } = useToast();
+  const { locale } = useLanguage();
+  const copy = {
+    fr: {
+      add: "Ajouter une source",
+      emptyTitle: "Aucune source",
+      emptyDescription: "Enregistre les documents et articles qui nourrissent ta recherche.",
+      confidence: "Confiance",
+      published: "Publié le",
+      accessed: "Consulté le",
+      editAria: "Modifier la source",
+      deleteAria: "Supprimer la source",
+      newSource: "Nouvelle source",
+      editSource: "Modifier la source",
+      deleteTitle: "Supprimer la source ?",
+      deleted: "Source supprimée.",
+    },
+    en: {
+      add: "Add source",
+      emptyTitle: "No sources",
+      emptyDescription: "Save the documents and articles that support your research.",
+      confidence: "Confidence",
+      published: "Published",
+      accessed: "Accessed",
+      editAria: "Edit source",
+      deleteAria: "Delete source",
+      newSource: "New source",
+      editSource: "Edit source",
+      deleteTitle: "Delete source?",
+      deleted: "Source deleted.",
+    },
+    de: {
+      add: "Quelle hinzufügen",
+      emptyTitle: "Keine Quellen",
+      emptyDescription: "Speichere Dokumente und Artikel, die deine Recherche unterstützen.",
+      confidence: "Vertrauen",
+      published: "Veröffentlicht am",
+      accessed: "Abgerufen am",
+      editAria: "Quelle bearbeiten",
+      deleteAria: "Quelle löschen",
+      newSource: "Neue Quelle",
+      editSource: "Quelle bearbeiten",
+      deleteTitle: "Quelle löschen?",
+      deleted: "Quelle gelöscht.",
+    },
+  }[locale];
   const [adding, setAdding] = React.useState(false);
   const [editing, setEditing] = React.useState<Source | null>(null);
   const [toDelete, setToDelete] = React.useState<string | null>(null);
@@ -36,18 +82,18 @@ export function SourcesList({
     <div className="space-y-3">
       <div className="flex justify-end">
         <Button size="sm" variant="secondary" onClick={() => setAdding(true)}>
-          <Plus size={14} /> Ajouter une source
+          <Plus size={14} /> {copy.add}
         </Button>
       </div>
 
       {sources.length === 0 ? (
         <EmptyState
           icon={Link2}
-          title="Aucune source"
-          description="Enregistre les documents et articles qui nourrissent ta recherche."
+          title={copy.emptyTitle}
+          description={copy.emptyDescription}
           action={
             <Button size="sm" variant="secondary" onClick={() => setAdding(true)}>
-              <Plus size={14} /> Ajouter une source
+              <Plus size={14} /> {copy.add}
             </Button>
           }
         />
@@ -71,15 +117,21 @@ export function SourcesList({
                     ) : (
                       <span className="font-medium text-text">{s.title}</span>
                     )}
-                    <Badge tone="neutral">{SOURCE_TYPE_LABELS[s.type] ?? s.type}</Badge>
+                    <Badge tone="neutral">{labelFor(sourceTypeLabels, locale, s.type)}</Badge>
                     <Badge tone={s.confidence === "FORTE" ? "positive" : "neutral"}>
-                      Confiance : {CONFIDENCE_LABELS[s.confidence] ?? s.confidence}
+                      {copy.confidence}: {labelFor(confidenceLabels, locale, s.confidence)}
                     </Badge>
                   </div>
                   <div className="mt-1 flex flex-wrap gap-x-3 text-xs text-text-faint">
                     {s.author && <span>{s.author}</span>}
-                    {s.publishedAt && <span>Publié le {formatDate(s.publishedAt)}</span>}
-                    <span>Consulté le {formatDate(s.accessedAt)}</span>
+                    {s.publishedAt && (
+                      <span>
+                        {copy.published} <LocalizedDate value={s.publishedAt} />
+                      </span>
+                    )}
+                    <span>
+                      {copy.accessed} <LocalizedDate value={s.accessedAt} />
+                    </span>
                   </div>
                   {s.comment && <p className="mt-1.5 text-sm text-text-muted">{s.comment}</p>}
                 </div>
@@ -87,14 +139,14 @@ export function SourcesList({
                   <button
                     onClick={() => setEditing(s)}
                     className="rounded p-1 text-text-faint hover:text-text"
-                    aria-label="Modifier la source"
+                    aria-label={copy.editAria}
                   >
                     <Pencil size={14} />
                   </button>
                   <button
                     onClick={() => setToDelete(s.id)}
                     className="rounded p-1 text-text-faint hover:text-negative"
-                    aria-label="Supprimer la source"
+                    aria-label={copy.deleteAria}
                   >
                     <Trash2 size={14} />
                   </button>
@@ -108,7 +160,7 @@ export function SourcesList({
       <Dialog
         open={adding}
         onClose={() => setAdding(false)}
-        title="Nouvelle source"
+        title={copy.newSource}
         className="max-w-2xl"
       >
         <SourceForm
@@ -122,7 +174,7 @@ export function SourcesList({
       <Dialog
         open={!!editing}
         onClose={() => setEditing(null)}
-        title="Modifier la source"
+        title={copy.editSource}
         className="max-w-2xl"
       >
         {editing && (
@@ -139,12 +191,12 @@ export function SourcesList({
       <ConfirmDialog
         open={!!toDelete}
         onClose={() => setToDelete(null)}
-        title="Supprimer la source ?"
+        title={copy.deleteTitle}
         onConfirm={async () => {
           if (!toDelete) return;
           const res = await deleteSource(toDelete);
           if (res.ok) {
-            toast("Source supprimée.");
+            toast(copy.deleted);
             router.refresh();
           } else {
             toast(res.error, "error");

@@ -11,12 +11,52 @@ import { Textarea } from "@/components/ui/Textarea";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
-import { THEME_STATUS_LABELS, toOptions } from "@/lib/labels";
 import type { ActionResult } from "@/lib/action-result";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { themeStatusLabels } from "@/components/i18n/domainLabels";
 
 export function ThemeForm({ theme, onDone }: { theme?: Theme; onDone?: (id: string) => void }) {
   const router = useRouter();
   const { toast } = useToast();
+  const { locale } = useLanguage();
+  const copy = {
+    fr: {
+      updated: "Thème mis à jour.",
+      created: "Thème créé.",
+      name: "Nom",
+      example: "Intelligence artificielle",
+      description: "Description courte",
+      descriptionPlaceholder: "De quoi parle ce thème de recherche ?",
+      status: "Statut",
+      saving: "Enregistrement…",
+      save: "Enregistrer",
+      create: "Créer le thème",
+    },
+    en: {
+      updated: "Theme updated.",
+      created: "Theme created.",
+      name: "Name",
+      example: "Artificial intelligence",
+      description: "Short description",
+      descriptionPlaceholder: "What is this research theme about?",
+      status: "Status",
+      saving: "Saving…",
+      save: "Save",
+      create: "Create theme",
+    },
+    de: {
+      updated: "Thema aktualisiert.",
+      created: "Thema erstellt.",
+      name: "Name",
+      example: "Künstliche Intelligenz",
+      description: "Kurzbeschreibung",
+      descriptionPlaceholder: "Worum geht es in diesem Recherchethema?",
+      status: "Status",
+      saving: "Wird gespeichert…",
+      save: "Speichern",
+      create: "Thema erstellen",
+    },
+  }[locale];
   const isEdit = !!theme;
 
   const action = isEdit
@@ -33,7 +73,7 @@ export function ThemeForm({ theme, onDone }: { theme?: Theme; onDone?: (id: stri
 
   React.useEffect(() => {
     if (state?.ok) {
-      toast(isEdit ? "Thème mis à jour." : "Thème créé.");
+      toast(isEdit ? copy.updated : copy.created);
       if (onDone) onDone(state.data.id);
       else router.push(`/themes/${state.data.id}`);
       router.refresh();
@@ -47,29 +87,38 @@ export function ThemeForm({ theme, onDone }: { theme?: Theme; onDone?: (id: stri
 
   return (
     <form action={formAction} className="space-y-4">
-      <Field label="Nom" htmlFor="name" required error={fieldErrors?.name}>
-        <Input id="name" name="name" defaultValue={theme?.name} autoFocus placeholder="Intelligence artificielle" />
+      <Field label={copy.name} htmlFor="name" required error={fieldErrors?.name}>
+        <Input
+          id="name"
+          name="name"
+          defaultValue={theme?.name}
+          autoFocus
+          placeholder={copy.example}
+        />
       </Field>
-      <Field label="Description courte" htmlFor="description" error={fieldErrors?.description}>
+      <Field label={copy.description} htmlFor="description" error={fieldErrors?.description}>
         <Textarea
           id="description"
           name="description"
           defaultValue={theme?.description ?? ""}
           rows={2}
-          placeholder="De quoi parle ce thème de recherche ?"
+          placeholder={copy.descriptionPlaceholder}
         />
       </Field>
-      <Field label="Statut" htmlFor="status">
+      <Field label={copy.status} htmlFor="status">
         <Select
           id="status"
           name="status"
           defaultValue={theme?.status ?? "IDEE"}
-          options={toOptions(THEME_STATUS_LABELS)}
+          options={Object.entries(themeStatusLabels[locale]).map(([value, label]) => ({
+            value,
+            label,
+          }))}
         />
       </Field>
       <div className="flex justify-end gap-2 pt-1">
         <Button type="submit" variant="primary" disabled={pending}>
-          {pending ? "Enregistrement…" : isEdit ? "Enregistrer" : "Créer le thème"}
+          {pending ? copy.saving : isEdit ? copy.save : copy.create}
         </Button>
       </div>
     </form>

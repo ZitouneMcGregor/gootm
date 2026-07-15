@@ -8,6 +8,7 @@ import { changeClass, type PositionRow } from "@/components/portfolio/PortfolioV
 import type { WatchlistRow } from "@/components/watchlist/WatchlistView";
 import { formatMoney, formatPercent, formatSignedMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 /** Encart compact « Portefeuille + Liste de suivi » pour la vue d'ensemble. */
 export function MarketSnapshot({
@@ -17,6 +18,45 @@ export function MarketSnapshot({
   positions: PositionRow[];
   watchlist: WatchlistRow[];
 }) {
+  const { locale } = useLanguage();
+  const copy = {
+    fr: {
+      portfolio: "Portefeuille",
+      viewPortfolio: "Voir le portefeuille",
+      noPosition: "Aucune position.",
+      addFirst: "Ajoute ta première ligne.",
+      today: "auj.",
+      unrealized: "latent",
+      watchlist: "Liste de suivi",
+      fullList: "Toute la liste",
+      noWatch: "Aucune valeur suivie.",
+      addWatch: "Ajoute une valeur à suivre.",
+    },
+    en: {
+      portfolio: "Portfolio",
+      viewPortfolio: "View portfolio",
+      noPosition: "No positions.",
+      addFirst: "Add your first position.",
+      today: "today",
+      unrealized: "unrealized",
+      watchlist: "Watchlist",
+      fullList: "View all",
+      noWatch: "No securities followed.",
+      addWatch: "Add a security to follow.",
+    },
+    de: {
+      portfolio: "Portfolio",
+      viewPortfolio: "Portfolio öffnen",
+      noPosition: "Keine Positionen.",
+      addFirst: "Füge deine erste Position hinzu.",
+      today: "heute",
+      unrealized: "nicht realisiert",
+      watchlist: "Beobachtungsliste",
+      fullList: "Alle anzeigen",
+      noWatch: "Keine beobachteten Werte.",
+      addWatch: "Füge einen Wert zur Beobachtung hinzu.",
+    },
+  }[locale];
   const symbols = React.useMemo(
     () => [...positions.map((p) => p.symbol), ...watchlist.map((w) => w.symbol)],
     [positions, watchlist]
@@ -27,8 +67,7 @@ export function MarketSnapshot({
     const quote = quotes[p.symbol] ?? null;
     const currency = quote?.currency ?? p.currency ?? null;
     const rate = currency ? (fx[currency] ?? null) : null;
-    const valueEur =
-      quote?.price != null && rate !== null ? p.quantity * quote.price * rate : null;
+    const valueEur = quote?.price != null && rate !== null ? p.quantity * quote.price * rate : null;
     const costEur = rate !== null ? p.quantity * p.buyPrice * rate : null;
     const dayEur = quote?.change != null && rate !== null ? p.quantity * quote.change * rate : null;
     return { p, quote, valueEur, costEur, dayEur };
@@ -48,17 +87,17 @@ export function MarketSnapshot({
       {/* Portefeuille */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-text-muted">Portefeuille</h2>
+          <h2 className="text-sm font-semibold text-text-muted">{copy.portfolio}</h2>
           <Link href="/portfolio" className="text-xs text-accent hover:underline">
-            Voir le portefeuille
+            {copy.viewPortfolio}
           </Link>
         </div>
         <Card>
           {positions.length === 0 ? (
             <div className="px-4 py-6 text-sm text-text-faint">
-              Aucune position.{" "}
+              {copy.noPosition}{" "}
               <Link href="/portfolio" className="text-accent hover:underline">
-                Ajoute ta première ligne.
+                {copy.addFirst}
               </Link>
             </div>
           ) : (
@@ -70,10 +109,10 @@ export function MarketSnapshot({
                 {hasData && (
                   <>
                     <span className={cn("text-sm tabular-nums", changeClass(totalDay))}>
-                      {formatSignedMoney(totalDay, "EUR")} auj.
+                      {formatSignedMoney(totalDay, "EUR")} {copy.today}
                     </span>
                     <span className={cn("text-sm tabular-nums", changeClass(totalPl))}>
-                      {formatSignedMoney(totalPl, "EUR")} latent
+                      {formatSignedMoney(totalPl, "EUR")} {copy.unrealized}
                     </span>
                   </>
                 )}
@@ -116,17 +155,17 @@ export function MarketSnapshot({
       {/* Liste de suivi */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-text-muted">Liste de suivi</h2>
+          <h2 className="text-sm font-semibold text-text-muted">{copy.watchlist}</h2>
           <Link href="/watchlist" className="text-xs text-accent hover:underline">
-            Toute la liste
+            {copy.fullList}
           </Link>
         </div>
         <Card>
           {watchlist.length === 0 ? (
             <div className="px-4 py-6 text-sm text-text-faint">
-              Aucune valeur suivie.{" "}
+              {copy.noWatch}{" "}
               <Link href="/watchlist" className="text-accent hover:underline">
-                Ajoute une valeur à suivre.
+                {copy.addWatch}
               </Link>
             </div>
           ) : (

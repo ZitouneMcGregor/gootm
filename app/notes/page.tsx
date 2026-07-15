@@ -14,9 +14,34 @@ import { Badge } from "@/components/ui/Badge";
 import { NoteTypeBadge } from "@/components/shared/Badges";
 import { NotesFilters } from "@/components/notes/NotesFilters";
 import { NewNoteButton } from "@/components/notes/NewNoteButton";
-import { formatDate } from "@/lib/utils";
+import { LocalizedDate, LocalizedText, type LocalizedCopy } from "@/components/i18n/LocalizedText";
 
 export const dynamic = "force-dynamic";
+
+const copy = {
+  title: { fr: "Notes", en: "Notes", de: "Notizen" },
+  subtitle: {
+    fr: "Toutes tes notes de recherche en Markdown.",
+    en: "All your research notes in Markdown.",
+    de: "Alle deine Recherchenotizen in Markdown.",
+  },
+  noMatch: { fr: "Aucune note ne correspond", en: "No notes match", de: "Keine passenden Notizen" },
+  adjustFilters: {
+    fr: "Ajuste les filtres.",
+    en: "Adjust the filters.",
+    de: "Passe die Filter an.",
+  },
+  noneYet: { fr: "Aucune note pour le moment", en: "No notes yet", de: "Noch keine Notizen" },
+  writeFirst: {
+    fr: "Rédige ta première note pour consigner tes recherches.",
+    en: "Write your first note to capture your research.",
+    de: "Schreibe deine erste Notiz, um deine Recherche festzuhalten.",
+  },
+} satisfies Record<string, LocalizedCopy>;
+
+function T({ id }: { id: keyof typeof copy }) {
+  return <LocalizedText copy={copy[id]} />;
+}
 
 export default async function NotesPage({
   searchParams,
@@ -40,10 +65,10 @@ export default async function NotesPage({
   const hasFilters = !!(sp.q || sp.type || sp.companyId || sp.themeId || sp.tag);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5 p-6">
+    <div className="mx-auto w-full max-w-[1920px] space-y-5 p-6">
       <PageHeader
-        title="Notes"
-        subtitle="Toutes tes notes de recherche en Markdown."
+        title={<T id="title" />}
+        subtitle={<T id="subtitle" />}
         actions={<NewNoteButton />}
       />
 
@@ -51,12 +76,16 @@ export default async function NotesPage({
 
       {notes.length === 0 ? (
         hasFilters ? (
-          <EmptyState icon={StickyNote} title="Aucune note ne correspond" description="Ajuste les filtres." />
+          <EmptyState
+            icon={StickyNote}
+            title={<T id="noMatch" />}
+            description={<T id="adjustFilters" />}
+          />
         ) : (
           <EmptyState
             icon={StickyNote}
-            title="Aucune note pour le moment"
-            description="Rédige ta première note pour consigner tes recherches."
+            title={<T id="noneYet" />}
+            description={<T id="writeFirst" />}
             action={<NewNoteButton />}
           />
         )
@@ -69,7 +98,11 @@ export default async function NotesPage({
                   href={`/notes/${n.id}`}
                   className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-surface-2"
                 >
-                  <StickyNote size={15} className="flex-shrink-0 text-text-faint" aria-hidden="true" />
+                  <StickyNote
+                    size={15}
+                    className="flex-shrink-0 text-text-faint"
+                    aria-hidden="true"
+                  />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="truncate font-medium text-text">{n.title}</span>
@@ -86,7 +119,7 @@ export default async function NotesPage({
                     </div>
                   </div>
                   <span className="flex-shrink-0 text-xs text-text-faint">
-                    {formatDate(n.updatedAt)}
+                    <LocalizedDate value={n.updatedAt} />
                   </span>
                 </Link>
               </li>

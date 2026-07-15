@@ -5,6 +5,7 @@ import {
   TrendingUp,
   Users,
   FileText,
+  SquareDashed,
   type LucideIcon,
 } from "lucide-react";
 
@@ -20,6 +21,7 @@ export const NODE_KIND_META: Record<string, NodeKindMeta> = {
   TENDANCE: { icon: TrendingUp, color: "#b59a5f" },
   ORGANISATION: { icon: Users, color: "#a0a7b4" },
   SOURCE: { icon: FileText, color: "#7f9bb0" },
+  BLOC: { icon: SquareDashed, color: "#7d8ca3" },
 };
 
 export const NODE_KINDS = Object.keys(NODE_KIND_META);

@@ -1,16 +1,22 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { AppSidebar } from "./AppSidebar";
 import { TopBar } from "./TopBar";
 import { GlobalSearch } from "./GlobalSearch";
 import { quickCreateNote } from "@/app/actions/note";
+import { LogoLoader } from "@/components/shared/LogoLoader";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const { t } = useLanguage();
   const [collapsed, setCollapsed] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [lightMode, setLightMode] = React.useState(false);
-  const [, startTransition] = React.useTransition();
+  const [isCreatingNote, startCreateNote] = React.useTransition();
+  const [isNavigating, startNavigation] = React.useTransition();
 
   React.useEffect(() => {
     const savedTheme = window.localStorage.getItem("gootm-theme");
@@ -38,7 +44,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       if (mod && e.key.toLowerCase() === "n") {
         // Évite de capturer les champs de saisie n'ayant pas besoin du raccourci.
         e.preventDefault();
-        startTransition(() => {
+        startCreateNote(() => {
           quickCreateNote();
         });
       }
@@ -55,11 +61,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           onToggle={() => setCollapsed((v) => !v)}
           lightMode={lightMode}
           onToggleTheme={toggleTheme}
+          onNavigate={(href) => {
+            startNavigation(() => router.push(href));
+          }}
         />
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar onOpenSearch={() => setSearchOpen(true)} />
-        <main className="flex-1 overflow-y-auto">{children}</main>
+        <div className="relative min-h-0 flex-1">
+          <main className="h-full overflow-y-auto">{children}</main>
+          {(isNavigating || isCreatingNote) && <LogoLoader label={t("loadingPage")} overlay />}
+        </div>
       </div>
       <GlobalSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
     </div>

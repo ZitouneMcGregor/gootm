@@ -15,6 +15,7 @@ import { TickerSearch } from "@/components/shared/TickerSearch";
 import type { CompanyOption } from "@/components/portfolio/PositionForm";
 import { symbolsMatch } from "@/lib/symbols";
 import type { ActionResult } from "@/lib/action-result";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 export function WatchlistForm({
   item,
@@ -29,6 +30,60 @@ export function WatchlistForm({
 }) {
   const router = useRouter();
   const { toast } = useToast();
+  const { locale } = useLanguage();
+  const copy = {
+    fr: {
+      updated: "Élément mis à jour.",
+      created: "Ajouté à la liste de suivi.",
+      symbol: "Symbole",
+      symbolHint: "Symbole Yahoo Finance — recherche par nom possible.",
+      name: "Nom",
+      target: "Objectif de cours",
+      targetHint: "Optionnel, dans la devise de cotation.",
+      linkedCompany: "Fiche entreprise liée",
+      linkedHint: "Liée automatiquement si le ticker correspond.",
+      none: "Aucune",
+      note: "Note",
+      notePlaceholder: "Pourquoi cette valeur est à suivre, niveau d'achat visé…",
+      saving: "Enregistrement…",
+      save: "Enregistrer",
+      add: "Ajouter au suivi",
+    },
+    en: {
+      updated: "Item updated.",
+      created: "Added to watchlist.",
+      symbol: "Symbol",
+      symbolHint: "Yahoo Finance symbol — you can search by name.",
+      name: "Name",
+      target: "Target price",
+      targetHint: "Optional, in the quoted currency.",
+      linkedCompany: "Linked company record",
+      linkedHint: "Linked automatically when the ticker matches.",
+      none: "None",
+      note: "Note",
+      notePlaceholder: "Why this security is worth watching, desired entry level…",
+      saving: "Saving…",
+      save: "Save",
+      add: "Add to watchlist",
+    },
+    de: {
+      updated: "Eintrag aktualisiert.",
+      created: "Zur Beobachtungsliste hinzugefügt.",
+      symbol: "Symbol",
+      symbolHint: "Yahoo-Finance-Symbol — Suche nach Name möglich.",
+      name: "Name",
+      target: "Kursziel",
+      targetHint: "Optional, in der Handelswährung.",
+      linkedCompany: "Verknüpftes Unternehmen",
+      linkedHint: "Wird bei passendem Ticker automatisch verknüpft.",
+      none: "Keine",
+      note: "Notiz",
+      notePlaceholder: "Warum dieser Wert beobachtet wird, gewünschter Einstiegskurs…",
+      saving: "Wird gespeichert…",
+      save: "Speichern",
+      add: "Zur Beobachtung hinzufügen",
+    },
+  }[locale];
   const isEdit = !!item;
 
   const [name, setName] = React.useState(item?.name ?? defaults?.name ?? "");
@@ -48,7 +103,7 @@ export function WatchlistForm({
 
   React.useEffect(() => {
     if (state?.ok) {
-      toast(isEdit ? "Élément mis à jour." : "Ajouté à la liste de suivi.");
+      toast(isEdit ? copy.updated : copy.created);
       onDone?.();
       router.refresh();
     } else if (state && !state.ok) {
@@ -63,11 +118,11 @@ export function WatchlistForm({
     <form action={formAction} className="space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field
-          label="Symbole"
+          label={copy.symbol}
           htmlFor="wl-symbol"
           required
           error={fe?.symbol}
-          hint="Symbole Yahoo Finance — recherche par nom possible."
+          hint={copy.symbolHint}
         >
           <TickerSearch
             id="wl-symbol"
@@ -84,7 +139,7 @@ export function WatchlistForm({
             }}
           />
         </Field>
-        <Field label="Nom" htmlFor="wl-name" required error={fe?.name}>
+        <Field label={copy.name} htmlFor="wl-name" required error={fe?.name}>
           <Input
             id="wl-name"
             name="name"
@@ -94,10 +149,10 @@ export function WatchlistForm({
           />
         </Field>
         <Field
-          label="Objectif de cours"
+          label={copy.target}
           htmlFor="wl-target"
           error={fe?.targetPrice}
-          hint="Optionnel, dans la devise de cotation."
+          hint={copy.targetHint}
         >
           <Input
             id="wl-target"
@@ -107,33 +162,29 @@ export function WatchlistForm({
             placeholder="150"
           />
         </Field>
-        <Field
-          label="Fiche entreprise liée"
-          htmlFor="wl-company"
-          hint="Liée automatiquement si le ticker correspond."
-        >
+        <Field label={copy.linkedCompany} htmlFor="wl-company" hint={copy.linkedHint}>
           <Select
             id="wl-company"
             name="companyId"
             value={companyId}
             onChange={(e) => setCompanyId(e.target.value)}
-            placeholder="Aucune"
+            placeholder={copy.none}
             options={companies.map(({ value, label }) => ({ value, label }))}
           />
         </Field>
       </div>
-      <Field label="Note" htmlFor="wl-note" error={fe?.note}>
+      <Field label={copy.note} htmlFor="wl-note" error={fe?.note}>
         <Textarea
           id="wl-note"
           name="note"
           defaultValue={item?.note ?? ""}
           rows={2}
-          placeholder="Pourquoi cette valeur est à suivre, niveau d'achat visé…"
+          placeholder={copy.notePlaceholder}
         />
       </Field>
       <div className="flex justify-end gap-2 pt-1">
         <Button type="submit" variant="primary" disabled={pending}>
-          {pending ? "Enregistrement…" : isEdit ? "Enregistrer" : "Ajouter au suivi"}
+          {pending ? copy.saving : isEdit ? copy.save : copy.add}
         </Button>
       </div>
     </form>

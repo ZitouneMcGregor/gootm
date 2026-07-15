@@ -3,7 +3,9 @@
 import { memo } from "react";
 import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { NODE_KIND_META } from "./graph-meta";
-import { NODE_TYPE_LABELS } from "@/lib/labels";
+import { countryFlagCodes } from "@/lib/flags";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { labelFor, nodeTypeLabels } from "@/components/i18n/domainLabels";
 
 export interface GraphNodeData {
   label: string;
@@ -17,6 +19,7 @@ export interface GraphNodeData {
 }
 
 function GraphNodeCardInner({ data, selected }: NodeProps) {
+  const { locale } = useLanguage();
   const d = data as GraphNodeData;
   const meta = NODE_KIND_META[d.kind] ?? NODE_KIND_META.TENDANCE;
   const Icon = meta.icon;
@@ -57,24 +60,40 @@ function GraphNodeCardInner({ data, selected }: NodeProps) {
         <div className="truncate text-sm font-semibold tracking-[-0.01em] text-text">{d.label}</div>
         {d.kind === "ENTREPRISE" ? (
           <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[10px] uppercase tracking-wide">
-            <span className="max-w-[92px] truncate text-text-faint">
-              {d.country ?? "Pays à renseigner"}
-            </span>
-            <span
-              className={
-                d.peaEligible === true
-                  ? "rounded bg-positive-soft px-1.5 py-0.5 font-semibold text-positive"
-                  : d.peaEligible === false
-                    ? "rounded bg-surface-2 px-1.5 py-0.5 font-semibold text-text-faint"
-                    : "rounded border border-border px-1.5 py-0.5 font-semibold text-text-faint"
-              }
-            >
-              {d.peaEligible === true ? "PEA" : d.peaEligible === false ? "Non PEA" : "PEA ?"}
-            </span>
+            {(() => {
+              const flagCodes = countryFlagCodes(d.country);
+              return flagCodes.length ? (
+                <span
+                  className="flex items-center gap-0.5 text-[13px] leading-none"
+                  title={d.country ?? undefined}
+                  aria-label={d.country ?? undefined}
+                >
+                  {flagCodes.map((code, index) => (
+                    <span
+                      key={`${code}-${index}`}
+                      className={`fi fi-${code} overflow-hidden rounded-[2px] shadow-[0_0_0_1px_var(--color-border)]`}
+                      aria-hidden="true"
+                    />
+                  ))}
+                </span>
+              ) : (
+                <span className="max-w-[92px] truncate text-text-faint">
+                  {d.country ??
+                    { fr: "Pays à renseigner", en: "Country not set", de: "Land nicht angegeben" }[
+                      locale
+                    ]}
+                </span>
+              );
+            })()}
+            {d.peaEligible === true && (
+              <span className="rounded bg-positive-soft px-1.5 py-0.5 font-semibold text-positive">
+                PEA
+              </span>
+            )}
           </div>
         ) : (
           <div className="truncate text-[10px] uppercase tracking-wide text-text-faint">
-            {d.subLabel ?? NODE_TYPE_LABELS[d.kind] ?? d.kind}
+            {d.subLabel ?? labelFor(nodeTypeLabels, locale, d.kind)}
           </div>
         )}
       </div>

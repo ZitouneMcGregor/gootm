@@ -7,9 +7,11 @@ import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { CompanyForm } from "@/components/companies/CompanyForm";
 import { quickCreateNote } from "@/app/actions/note";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 export function TopBar({ onOpenSearch }: { onOpenSearch: () => void }) {
   const router = useRouter();
+  const { t } = useLanguage();
   const [companyOpen, setCompanyOpen] = React.useState(false);
   const [, startTransition] = React.useTransition();
 
@@ -18,10 +20,10 @@ export function TopBar({ onOpenSearch }: { onOpenSearch: () => void }) {
       <button
         onClick={onOpenSearch}
         className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md border border-border bg-surface-2 px-3 text-sm text-text-faint transition-colors hover:border-border-strong sm:max-w-sm"
-        aria-label="Ouvrir la recherche globale"
+        aria-label={t("openSearch")}
       >
         <Search size={15} aria-hidden="true" />
-        <span className="truncate">Rechercher…</span>
+        <span className="truncate">{t("search")}</span>
         <kbd className="ml-auto hidden rounded border border-border px-1.5 py-0.5 text-[10px] sm:block">
           ⌘K
         </kbd>
@@ -32,10 +34,10 @@ export function TopBar({ onOpenSearch }: { onOpenSearch: () => void }) {
           variant="secondary"
           size="sm"
           onClick={() => setCompanyOpen(true)}
-          title="Créer une entreprise"
+          title={t("createCompany")}
         >
           <Building2 size={15} />
-          <span className="hidden md:inline">Entreprise</span>
+          <span className="hidden md:inline">{t("company")}</span>
         </Button>
         <Button
           variant="primary"
@@ -43,15 +45,15 @@ export function TopBar({ onOpenSearch }: { onOpenSearch: () => void }) {
           onClick={() => startTransition(() => quickCreateNote())}
         >
           <Plus size={15} />
-          <span className="hidden sm:inline">Nouvelle note</span>
+          <span className="hidden sm:inline">{t("newNote")}</span>
         </Button>
       </div>
 
       <Dialog
         open={companyOpen}
         onClose={() => setCompanyOpen(false)}
-        title="Nouvelle entreprise"
-        description="Ajoute une entreprise à ta carte de recherche."
+        title={t("newCompany")}
+        description={t("newCompanyDescription")}
         className="max-w-2xl"
       >
         <CompanyForm

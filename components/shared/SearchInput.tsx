@@ -4,20 +4,26 @@ import * as React from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/Input";
+import { type LocalizedCopy, useLocalizedText } from "@/components/i18n/LocalizedText";
 
 export function SearchInput({
   paramKey = "q",
   placeholder = "Rechercher…",
+  localizedPlaceholder,
   className,
 }: {
   paramKey?: string;
   placeholder?: string;
+  localizedPlaceholder?: LocalizedCopy;
   className?: string;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const [value, setValue] = React.useState(params.get(paramKey) ?? "");
+  const translatedPlaceholder = useLocalizedText(
+    localizedPlaceholder ?? { fr: placeholder, en: placeholder, de: placeholder }
+  );
 
   React.useEffect(() => {
     const h = setTimeout(() => {
@@ -40,9 +46,9 @@ export function SearchInput({
       <Input
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        placeholder={placeholder}
+        placeholder={translatedPlaceholder}
         className={`pl-9 ${className ?? ""}`}
-        aria-label={placeholder}
+        aria-label={translatedPlaceholder}
       />
     </div>
   );

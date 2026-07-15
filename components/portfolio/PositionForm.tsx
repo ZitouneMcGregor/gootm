@@ -14,6 +14,7 @@ import { useToast } from "@/components/ui/Toast";
 import { TickerSearch } from "@/components/shared/TickerSearch";
 import { symbolsMatch } from "@/lib/symbols";
 import type { ActionResult } from "@/lib/action-result";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 export interface CompanyOption {
   value: string;
@@ -34,6 +35,66 @@ export function PositionForm({
 }) {
   const router = useRouter();
   const { toast } = useToast();
+  const { locale } = useLanguage();
+  const copy = {
+    fr: {
+      updated: "Position mise à jour.",
+      created: "Position ajoutée au portefeuille.",
+      symbol: "Symbole",
+      symbolHint: "Symbole Yahoo Finance — recherche par nom possible.",
+      name: "Nom",
+      quantity: "Quantité",
+      averagePrice: "PRU",
+      averagePriceHint: "Prix de revient unitaire, dans la devise de cotation.",
+      buyDate: "Date d'achat",
+      linkedCompany: "Fiche entreprise liée",
+      linkedHint: "Liée automatiquement si le ticker correspond.",
+      none: "Aucune",
+      note: "Note",
+      notePlaceholder: "Contexte de l'achat, renforcements prévus…",
+      saving: "Enregistrement…",
+      save: "Enregistrer",
+      add: "Ajouter la position",
+    },
+    en: {
+      updated: "Position updated.",
+      created: "Position added to portfolio.",
+      symbol: "Symbol",
+      symbolHint: "Yahoo Finance symbol — you can search by name.",
+      name: "Name",
+      quantity: "Quantity",
+      averagePrice: "Average price",
+      averagePriceHint: "Unit cost in the quoted currency.",
+      buyDate: "Purchase date",
+      linkedCompany: "Linked company record",
+      linkedHint: "Linked automatically when the ticker matches.",
+      none: "None",
+      note: "Note",
+      notePlaceholder: "Purchase context, planned additions…",
+      saving: "Saving…",
+      save: "Save",
+      add: "Add position",
+    },
+    de: {
+      updated: "Position aktualisiert.",
+      created: "Position zum Portfolio hinzugefügt.",
+      symbol: "Symbol",
+      symbolHint: "Yahoo-Finance-Symbol — Suche nach Name möglich.",
+      name: "Name",
+      quantity: "Anzahl",
+      averagePrice: "Einstandskurs",
+      averagePriceHint: "Stückpreis in der Handelswährung.",
+      buyDate: "Kaufdatum",
+      linkedCompany: "Verknüpftes Unternehmen",
+      linkedHint: "Wird bei passendem Ticker automatisch verknüpft.",
+      none: "Keine",
+      note: "Notiz",
+      notePlaceholder: "Kaufkontext, geplante Aufstockungen…",
+      saving: "Wird gespeichert…",
+      save: "Speichern",
+      add: "Position hinzufügen",
+    },
+  }[locale];
   const isEdit = !!position;
 
   const [name, setName] = React.useState(position?.name ?? defaults?.name ?? "");
@@ -55,7 +116,7 @@ export function PositionForm({
 
   React.useEffect(() => {
     if (state?.ok) {
-      toast(isEdit ? "Position mise à jour." : "Position ajoutée au portefeuille.");
+      toast(isEdit ? copy.updated : copy.created);
       onDone?.();
       router.refresh();
     } else if (state && !state.ok) {
@@ -70,11 +131,11 @@ export function PositionForm({
     <form action={formAction} className="space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field
-          label="Symbole"
+          label={copy.symbol}
           htmlFor="pos-symbol"
           required
           error={fe?.symbol}
-          hint="Symbole Yahoo Finance — recherche par nom possible."
+          hint={copy.symbolHint}
         >
           <TickerSearch
             id="pos-symbol"
@@ -91,7 +152,7 @@ export function PositionForm({
             }}
           />
         </Field>
-        <Field label="Nom" htmlFor="pos-name" required error={fe?.name}>
+        <Field label={copy.name} htmlFor="pos-name" required error={fe?.name}>
           <Input
             id="pos-name"
             name="name"
@@ -100,7 +161,7 @@ export function PositionForm({
             placeholder="Airbus SE"
           />
         </Field>
-        <Field label="Quantité" htmlFor="pos-qty" required error={fe?.quantity}>
+        <Field label={copy.quantity} htmlFor="pos-qty" required error={fe?.quantity}>
           <Input
             id="pos-qty"
             name="quantity"
@@ -110,11 +171,11 @@ export function PositionForm({
           />
         </Field>
         <Field
-          label="PRU"
+          label={copy.averagePrice}
           htmlFor="pos-price"
           required
           error={fe?.buyPrice}
-          hint="Prix de revient unitaire, dans la devise de cotation."
+          hint={copy.averagePriceHint}
         >
           <Input
             id="pos-price"
@@ -124,7 +185,7 @@ export function PositionForm({
             placeholder="142,50"
           />
         </Field>
-        <Field label="Date d'achat" htmlFor="pos-date" error={fe?.buyDate}>
+        <Field label={copy.buyDate} htmlFor="pos-date" error={fe?.buyDate}>
           <Input
             id="pos-date"
             name="buyDate"
@@ -134,33 +195,29 @@ export function PositionForm({
             }
           />
         </Field>
-        <Field
-          label="Fiche entreprise liée"
-          htmlFor="pos-company"
-          hint="Liée automatiquement si le ticker correspond."
-        >
+        <Field label={copy.linkedCompany} htmlFor="pos-company" hint={copy.linkedHint}>
           <Select
             id="pos-company"
             name="companyId"
             value={companyId}
             onChange={(e) => setCompanyId(e.target.value)}
-            placeholder="Aucune"
+            placeholder={copy.none}
             options={companies.map(({ value, label }) => ({ value, label }))}
           />
         </Field>
       </div>
-      <Field label="Note" htmlFor="pos-note" error={fe?.note}>
+      <Field label={copy.note} htmlFor="pos-note" error={fe?.note}>
         <Textarea
           id="pos-note"
           name="note"
           defaultValue={position?.note ?? ""}
           rows={2}
-          placeholder="Contexte de l'achat, renforcements prévus…"
+          placeholder={copy.notePlaceholder}
         />
       </Field>
       <div className="flex justify-end gap-2 pt-1">
         <Button type="submit" variant="primary" disabled={pending}>
-          {pending ? "Enregistrement…" : isEdit ? "Enregistrer" : "Ajouter la position"}
+          {pending ? copy.saving : isEdit ? copy.save : copy.add}
         </Button>
       </div>
     </form>

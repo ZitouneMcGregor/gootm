@@ -3,8 +3,8 @@ import type { LucideIcon } from "lucide-react";
 
 export interface EmptyStateProps {
   icon?: LucideIcon;
-  title: string;
-  description?: string;
+  title: React.ReactNode;
+  description?: React.ReactNode;
   action?: React.ReactNode;
 }
 
@@ -17,9 +17,7 @@ export function EmptyState({ icon: Icon, title, description, action }: EmptyStat
         </div>
       )}
       <h3 className="text-sm font-semibold text-text">{title}</h3>
-      {description && (
-        <p className="mt-1.5 max-w-sm text-sm text-text-muted">{description}</p>
-      )}
+      {description && <p className="mt-1.5 max-w-sm text-sm text-text-muted">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   );

@@ -7,9 +7,51 @@ import { Card } from "@/components/ui/Card";
 import { ThemeStatusBadge } from "@/components/shared/Badges";
 import { NewThemeButton } from "@/components/themes/NewThemeButton";
 import { SearchInput } from "@/components/shared/SearchInput";
-import { formatDate } from "@/lib/utils";
+import { LocalizedDate, LocalizedText, type LocalizedCopy } from "@/components/i18n/LocalizedText";
 
 export const dynamic = "force-dynamic";
+
+const copy = {
+  title: { fr: "Thèmes", en: "Themes", de: "Themen" },
+  subtitle: {
+    fr: "Les tendances et sujets qui structurent ta recherche.",
+    en: "The trends and topics that shape your research.",
+    de: "Trends und Themen, die deine Recherche strukturieren.",
+  },
+  search: { fr: "Rechercher un thème…", en: "Search themes…", de: "Themen suchen…" },
+  noMatch: { fr: "Aucun thème ne correspond", en: "No themes match", de: "Keine passenden Themen" },
+  tryAnother: {
+    fr: "Essaie un autre terme.",
+    en: "Try another search term.",
+    de: "Versuche einen anderen Suchbegriff.",
+  },
+  noneYet: { fr: "Aucun thème pour le moment", en: "No themes yet", de: "Noch keine Themen" },
+  createFirst: {
+    fr: "Crée ton premier thème pour regrouper tes recherches par tendance.",
+    en: "Create your first theme to group research by trend.",
+    de: "Erstelle dein erstes Thema, um Recherchen nach Trends zu gruppieren.",
+  },
+  modifiedOn: { fr: "Modifié le", en: "Modified", de: "Geändert am" },
+} satisfies Record<string, LocalizedCopy>;
+
+function T({ id, values }: { id: keyof typeof copy; values?: Record<string, React.ReactNode> }) {
+  return <LocalizedText copy={copy[id]} values={values} />;
+}
+
+function NoteCount({ count }: { count: number }) {
+  return (
+    <>
+      {count}{" "}
+      <LocalizedText
+        copy={{
+          fr: count === 1 ? "note" : "notes",
+          en: count === 1 ? "note" : "notes",
+          de: count === 1 ? "Notiz" : "Notizen",
+        }}
+      />
+    </>
+  );
+}
 
 export default async function ThemesPage({
   searchParams,
@@ -20,23 +62,27 @@ export default async function ThemesPage({
   const themes = await listThemes(sp.q);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5 p-6">
+    <div className="mx-auto w-full max-w-[1920px] space-y-5 p-6">
       <PageHeader
-        title="Thèmes"
-        subtitle="Les tendances et sujets qui structurent ta recherche."
+        title={<T id="title" />}
+        subtitle={<T id="subtitle" />}
         actions={<NewThemeButton />}
       />
 
-      <SearchInput placeholder="Rechercher un thème…" />
+      <SearchInput localizedPlaceholder={copy.search} />
 
       {themes.length === 0 ? (
         sp.q ? (
-          <EmptyState icon={Layers} title="Aucun thème ne correspond" description="Essaie un autre terme." />
+          <EmptyState
+            icon={Layers}
+            title={<T id="noMatch" />}
+            description={<T id="tryAnother" />}
+          />
         ) : (
           <EmptyState
             icon={Layers}
-            title="Aucun thème pour le moment"
-            description="Crée ton premier thème pour regrouper tes recherches par tendance."
+            title={<T id="noneYet" />}
+            description={<T id="createFirst" />}
             action={<NewThemeButton />}
           />
         )
@@ -53,8 +99,12 @@ export default async function ThemesPage({
                   <p className="mt-1 line-clamp-2 text-sm text-text-muted">{t.description}</p>
                 )}
                 <div className="mt-3 flex items-center gap-3 text-xs text-text-faint">
-                  <span>{t._count.notes} note(s)</span>
-                  <span>Modifié le {formatDate(t.updatedAt)}</span>
+                  <span>
+                    <NoteCount count={t._count.notes} />
+                  </span>
+                  <span>
+                    <T id="modifiedOn" /> <LocalizedDate value={t.updatedAt} />
+                  </span>
                 </div>
               </Card>
             </Link>

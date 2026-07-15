@@ -46,6 +46,7 @@ export const nodeTypeEnum = z.enum([
   "TENDANCE",
   "ORGANISATION",
   "SOURCE",
+  "BLOC",
 ]);
 export const relationTypeEnum = z.enum([
   "FOURNIT",

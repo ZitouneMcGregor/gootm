@@ -76,6 +76,80 @@ export async function createNode(
   }
 }
 
+const graphBlockInput = z.object({
+  graphId: z.string().min(1),
+  label: z.string().trim().min(1, "Le libellé est requis").max(80, "Libellé trop long"),
+  description: z.string().trim().max(500, "Description trop longue").optional(),
+  positionX: z.number().finite(),
+  positionY: z.number().finite(),
+  width: z.number().finite().min(120).max(10000),
+  height: z.number().finite().min(80).max(10000),
+});
+
+/** Crée un bloc rectangulaire connectable à l'endroit dessiné dans le graphe. */
+export async function createGraphBlock(input: {
+  graphId: string;
+  label: string;
+  description?: string;
+  positionX: number;
+  positionY: number;
+  width: number;
+  height: number;
+}): Promise<ActionResult<{ id: string }>> {
+  const parsed = graphBlockInput.safeParse(input);
+  if (!parsed.success) return fail("Vérifie le libellé et la taille du bloc.");
+
+  try {
+    const [graph, defaultGraph] = await Promise.all([
+      prisma.researchGraph.findUnique({ where: { id: parsed.data.graphId } }),
+      prisma.researchGraph.findFirst({
+        where: { isDefault: true },
+        include: { _count: { select: { nodes: true } } },
+      }),
+    ]);
+    if (!graph) return fail("Graphe introuvable.");
+
+    const node = await prisma.$transaction(async (tx) => {
+      const created = await tx.graphNode.create({
+        data: {
+          label: parsed.data.label,
+          type: "BLOC",
+          description: parsed.data.description || undefined,
+          positionX: parsed.data.positionX,
+          positionY: parsed.data.positionY,
+          width: parsed.data.width,
+          height: parsed.data.height,
+        },
+      });
+
+      const memberships = [
+        {
+          graphId: graph.id,
+          nodeId: created.id,
+          positionX: parsed.data.positionX,
+          positionY: parsed.data.positionY,
+        },
+      ];
+      if (defaultGraph && defaultGraph.id !== graph.id) {
+        const fallback = nodePositionAt(defaultGraph._count.nodes);
+        memberships.push({
+          graphId: defaultGraph.id,
+          nodeId: created.id,
+          positionX: fallback.x,
+          positionY: fallback.y,
+        });
+      }
+      await tx.researchGraphNode.createMany({ data: memberships });
+      return created;
+    });
+
+    revalidatePath("/graph");
+    return ok({ id: node.id });
+  } catch {
+    return fail("Impossible de créer le bloc.");
+  }
+}
+
 const researchGraphInput = z.object({
   name: z.string().trim().min(1, "Le nom est requis").max(80, "Nom trop long"),
   nodeIds: z.array(z.string().min(1)).max(500).default([]),

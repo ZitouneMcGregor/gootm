@@ -3,10 +3,11 @@
 import * as React from "react";
 import Link from "next/link";
 import { X, ArrowRight, ArrowLeft, ExternalLink, Plus, Trash2, StickyNote } from "lucide-react";
-import { NODE_TYPE_LABELS, RELATION_TYPE_LABELS } from "@/lib/labels";
 import { NODE_KIND_META, relFamilyOf } from "./graph-meta";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { labelFor, nodeTypeLabels, relationTypeLabels } from "@/components/i18n/domainLabels";
 
 export interface PanelNode {
   id: string;
@@ -45,6 +46,39 @@ export function GraphDetailsPanel({
   onSelectNode: (id: string) => void;
   onAddNote: () => void;
 }) {
+  const { locale } = useLanguage();
+  const copy = {
+    fr: {
+      countryMissing: "Pays à renseigner",
+      close: "Fermer le panneau",
+      directRelations: "Relations directes",
+      noRelation: "Aucune relation.",
+      openRecord: "Ouvrir la fiche",
+      relation: "Relation",
+      note: "Note",
+      deleteNode: "Supprimer le nœud",
+    },
+    en: {
+      countryMissing: "Country not set",
+      close: "Close panel",
+      directRelations: "Direct relationships",
+      noRelation: "No relationships.",
+      openRecord: "Open record",
+      relation: "Relationship",
+      note: "Note",
+      deleteNode: "Delete node",
+    },
+    de: {
+      countryMissing: "Land nicht angegeben",
+      close: "Panel schließen",
+      directRelations: "Direkte Beziehungen",
+      noRelation: "Keine Beziehungen.",
+      openRecord: "Eintrag öffnen",
+      relation: "Beziehung",
+      note: "Notiz",
+      deleteNode: "Knoten löschen",
+    },
+  }[locale];
   const meta = NODE_KIND_META[node.kind] ?? NODE_KIND_META.TENDANCE;
   const Icon = meta.icon;
   const isEntity = !!(node.companyId || node.themeId);
@@ -67,24 +101,15 @@ export function GraphDetailsPanel({
           <div className="min-w-0">
             <h3 className="truncate font-medium text-text">{node.label}</h3>
             <div className="flex flex-wrap items-center gap-1.5 text-xs text-text-faint">
-              <span>{NODE_TYPE_LABELS[node.kind] ?? node.kind}</span>
+              <span>{labelFor(nodeTypeLabels, locale, node.kind)}</span>
               {node.kind === "ENTREPRISE" && (
                 <>
-                  <span>· {node.country ?? "Pays à renseigner"}</span>
-                  <span
-                    className={cn(
-                      "rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase",
-                      node.peaEligible === true
-                        ? "bg-positive-soft text-positive"
-                        : "bg-surface-2 text-text-faint"
-                    )}
-                  >
-                    {node.peaEligible === true
-                      ? "PEA"
-                      : node.peaEligible === false
-                        ? "Non PEA"
-                        : "PEA ?"}
-                  </span>
+                  <span>· {node.country ?? copy.countryMissing}</span>
+                  {node.peaEligible === true && (
+                    <span className="rounded bg-positive-soft px-1.5 py-0.5 text-[10px] font-semibold uppercase text-positive">
+                      PEA
+                    </span>
+                  )}
                 </>
               )}
             </div>
@@ -93,7 +118,7 @@ export function GraphDetailsPanel({
         <button
           onClick={onClose}
           className="rounded p-1 text-text-faint hover:text-text"
-          aria-label="Fermer le panneau"
+          aria-label={copy.close}
         >
           <X size={16} />
         </button>
@@ -104,10 +129,10 @@ export function GraphDetailsPanel({
 
         <div>
           <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-faint">
-            Relations directes ({relations.length})
+            {copy.directRelations} ({relations.length})
           </h4>
           {relations.length === 0 ? (
-            <p className="text-sm text-text-faint">Aucune relation.</p>
+            <p className="text-sm text-text-faint">{copy.noRelation}</p>
           ) : (
             <ul className="space-y-1">
               {relations.map((r) => (
@@ -133,7 +158,7 @@ export function GraphDetailsPanel({
                       className="text-xs font-medium"
                       style={{ color: relFamilyOf(r.type).bright }}
                     >
-                      {RELATION_TYPE_LABELS[r.type] ?? r.type}
+                      {labelFor(relationTypeLabels, locale, r.type)}
                     </span>
                     <span className="min-w-0 flex-1 truncate text-text">{r.otherLabel}</span>
                     <span
@@ -152,7 +177,7 @@ export function GraphDetailsPanel({
         {href && (
           <Link href={href} className="block">
             <Button variant="secondary" size="sm" className={cn("w-full justify-center")}>
-              <ExternalLink size={14} /> Ouvrir la fiche
+              <ExternalLink size={14} /> {copy.openRecord}
             </Button>
           </Link>
         )}
@@ -163,7 +188,7 @@ export function GraphDetailsPanel({
             className="flex-1 justify-center"
             onClick={onAddRelation}
           >
-            <Plus size={14} /> Relation
+            <Plus size={14} /> {copy.relation}
           </Button>
           {isEntity && (
             <Button
@@ -172,7 +197,7 @@ export function GraphDetailsPanel({
               className="flex-1 justify-center"
               onClick={onAddNote}
             >
-              <StickyNote size={14} /> Note
+              <StickyNote size={14} /> {copy.note}
             </Button>
           )}
         </div>
@@ -183,7 +208,7 @@ export function GraphDetailsPanel({
             className="w-full justify-center"
             onClick={onDeleteNode}
           >
-            <Trash2 size={14} /> Supprimer le nœud
+            <Trash2 size={14} /> {copy.deleteNode}
           </Button>
         )}
       </div>

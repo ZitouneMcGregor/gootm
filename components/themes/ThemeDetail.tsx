@@ -49,7 +49,7 @@ export function ThemeDetail({
   const [deleteOpen, setDeleteOpen] = React.useState(false);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5 p-6">
+    <div className="mx-auto w-full max-w-[1920px] space-y-5 p-6">
       <div className="space-y-3">
         <Link href="/themes" className="text-xs text-text-faint hover:text-text">
           ← Thèmes
@@ -72,7 +72,12 @@ export function ThemeDetail({
             <Button size="sm" variant="secondary" onClick={() => setRelOpen(true)}>
               <Plus size={14} /> Relation
             </Button>
-            <Button size="sm" variant="danger" onClick={() => setDeleteOpen(true)} aria-label="Supprimer">
+            <Button
+              size="sm"
+              variant="danger"
+              onClick={() => setDeleteOpen(true)}
+              aria-label="Supprimer"
+            >
               <Trash2 size={14} />
             </Button>
           </div>
@@ -83,14 +88,62 @@ export function ThemeDetail({
 
       {tab === "synthese" && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <MarkdownSection title="Hypothèse principale" value={theme.mainHypothesis} entityId={theme.id} field="mainHypothesis" action={updateThemeField} />
-          <MarkdownSection title="Pourquoi c'est important" value={theme.whyItMatters} entityId={theme.id} field="whyItMatters" action={updateThemeField} />
-          <MarkdownSection title="Entreprises bénéficiaires" value={theme.beneficiaries} entityId={theme.id} field="beneficiaries" action={updateThemeField} />
-          <MarkdownSection title="Entreprises pénalisées" value={theme.losers} entityId={theme.id} field="losers" action={updateThemeField} />
-          <MarkdownSection title="Goulots d'étranglement" value={theme.bottlenecks} entityId={theme.id} field="bottlenecks" action={updateThemeField} />
-          <MarkdownSection title="Arguments favorables" value={theme.bullArguments} entityId={theme.id} field="bullArguments" action={updateThemeField} />
-          <MarkdownSection title="Arguments défavorables" value={theme.bearArguments} entityId={theme.id} field="bearArguments" action={updateThemeField} />
-          <MarkdownSection title="Questions ouvertes" value={theme.openQuestions} entityId={theme.id} field="openQuestions" action={updateThemeField} />
+          <MarkdownSection
+            title="Hypothèse principale"
+            value={theme.mainHypothesis}
+            entityId={theme.id}
+            field="mainHypothesis"
+            action={updateThemeField}
+          />
+          <MarkdownSection
+            title="Pourquoi c'est important"
+            value={theme.whyItMatters}
+            entityId={theme.id}
+            field="whyItMatters"
+            action={updateThemeField}
+          />
+          <MarkdownSection
+            title="Entreprises bénéficiaires"
+            value={theme.beneficiaries}
+            entityId={theme.id}
+            field="beneficiaries"
+            action={updateThemeField}
+          />
+          <MarkdownSection
+            title="Entreprises pénalisées"
+            value={theme.losers}
+            entityId={theme.id}
+            field="losers"
+            action={updateThemeField}
+          />
+          <MarkdownSection
+            title="Goulots d'étranglement"
+            value={theme.bottlenecks}
+            entityId={theme.id}
+            field="bottlenecks"
+            action={updateThemeField}
+          />
+          <MarkdownSection
+            title="Arguments favorables"
+            value={theme.bullArguments}
+            entityId={theme.id}
+            field="bullArguments"
+            action={updateThemeField}
+          />
+          <MarkdownSection
+            title="Arguments défavorables"
+            value={theme.bearArguments}
+            entityId={theme.id}
+            field="bearArguments"
+            action={updateThemeField}
+          />
+          <MarkdownSection
+            title="Questions ouvertes"
+            value={theme.openQuestions}
+            entityId={theme.id}
+            field="openQuestions"
+            action={updateThemeField}
+          />
         </div>
       )}
 
@@ -123,12 +176,26 @@ export function ThemeDetail({
         </div>
       )}
 
-      <Dialog open={editOpen} onClose={() => setEditOpen(false)} title="Modifier le thème" className="max-w-xl">
+      <Dialog
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+        title="Modifier le thème"
+        className="max-w-xl"
+      >
         <ThemeForm theme={theme} onDone={() => setEditOpen(false)} />
       </Dialog>
 
-      <Dialog open={relOpen} onClose={() => setRelOpen(false)} title="Nouvelle relation" className="max-w-xl">
-        <RelationForm nodes={nodes} defaultSourceNodeId={themeNodeId} onDone={() => setRelOpen(false)} />
+      <Dialog
+        open={relOpen}
+        onClose={() => setRelOpen(false)}
+        title="Nouvelle relation"
+        className="max-w-xl"
+      >
+        <RelationForm
+          nodes={nodes}
+          defaultSourceNodeId={themeNodeId}
+          onDone={() => setRelOpen(false)}
+        />
       </Dialog>
 
       <ConfirmDialog

@@ -11,8 +11,9 @@ import { Textarea } from "@/components/ui/Textarea";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
-import { SOURCE_TYPE_LABELS, CONFIDENCE_LABELS, toOptions } from "@/lib/labels";
 import type { ActionResult } from "@/lib/action-result";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
+import { confidenceLabels, sourceTypeLabels } from "@/components/i18n/domainLabels";
 
 function toDateInput(d: Date | null | undefined): string {
   if (!d) return "";
@@ -34,6 +35,48 @@ export function SourceForm({
 }) {
   const router = useRouter();
   const { toast } = useToast();
+  const { locale } = useLanguage();
+  const copy = {
+    fr: {
+      updated: "Source mise à jour.",
+      created: "Source enregistrée.",
+      title: "Titre",
+      titleExample: "Rapport annuel 2024",
+      type: "Type",
+      author: "Auteur / Organisation",
+      published: "Date de publication",
+      confidence: "Niveau de confiance",
+      comment: "Commentaire personnel",
+      save: "Enregistrer",
+      add: "Ajouter la source",
+    },
+    en: {
+      updated: "Source updated.",
+      created: "Source saved.",
+      title: "Title",
+      titleExample: "2024 annual report",
+      type: "Type",
+      author: "Author / Organisation",
+      published: "Publication date",
+      confidence: "Confidence level",
+      comment: "Personal comment",
+      save: "Save",
+      add: "Add source",
+    },
+    de: {
+      updated: "Quelle aktualisiert.",
+      created: "Quelle gespeichert.",
+      title: "Titel",
+      titleExample: "Geschäftsbericht 2024",
+      type: "Typ",
+      author: "Autor / Organisation",
+      published: "Veröffentlichungsdatum",
+      confidence: "Vertrauensniveau",
+      comment: "Persönlicher Kommentar",
+      save: "Speichern",
+      add: "Quelle hinzufügen",
+    },
+  }[locale];
   const isEdit = !!source;
   const action = isEdit
     ? updateSource.bind(null, source.id)
@@ -49,7 +92,7 @@ export function SourceForm({
 
   React.useEffect(() => {
     if (state?.ok) {
-      toast(isEdit ? "Source mise à jour." : "Source enregistrée.");
+      toast(isEdit ? copy.updated : copy.created);
       onDone?.();
       router.refresh();
     } else if (state && !state.ok) {
@@ -66,32 +109,65 @@ export function SourceForm({
       {themeId && <input type="hidden" name="themeId" value={themeId} />}
       {noteId && <input type="hidden" name="noteId" value={noteId} />}
 
-      <Field label="Titre" htmlFor="src-title" required error={fe?.title}>
-        <Input id="src-title" name="title" defaultValue={source?.title} autoFocus placeholder="Rapport annuel 2024" />
+      <Field label={copy.title} htmlFor="src-title" required error={fe?.title}>
+        <Input
+          id="src-title"
+          name="title"
+          defaultValue={source?.title}
+          autoFocus
+          placeholder={copy.titleExample}
+        />
       </Field>
       <Field label="URL" htmlFor="src-url" error={fe?.url}>
-        <Input id="src-url" name="url" defaultValue={source?.url ?? ""} placeholder="https://…" inputMode="url" />
+        <Input
+          id="src-url"
+          name="url"
+          defaultValue={source?.url ?? ""}
+          placeholder="https://…"
+          inputMode="url"
+        />
       </Field>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Field label="Type" htmlFor="src-type">
-          <Select id="src-type" name="type" defaultValue={source?.type ?? "AUTRE"} options={toOptions(SOURCE_TYPE_LABELS)} />
+        <Field label={copy.type} htmlFor="src-type">
+          <Select
+            id="src-type"
+            name="type"
+            defaultValue={source?.type ?? "AUTRE"}
+            options={Object.entries(sourceTypeLabels[locale]).map(([value, label]) => ({
+              value,
+              label,
+            }))}
+          />
         </Field>
-        <Field label="Auteur / Organisation" htmlFor="src-author" error={fe?.author}>
+        <Field label={copy.author} htmlFor="src-author" error={fe?.author}>
           <Input id="src-author" name="author" defaultValue={source?.author ?? ""} />
         </Field>
-        <Field label="Date de publication" htmlFor="src-pub" error={fe?.publishedAt}>
-          <Input id="src-pub" name="publishedAt" type="date" defaultValue={toDateInput(source?.publishedAt)} />
+        <Field label={copy.published} htmlFor="src-pub" error={fe?.publishedAt}>
+          <Input
+            id="src-pub"
+            name="publishedAt"
+            type="date"
+            defaultValue={toDateInput(source?.publishedAt)}
+          />
         </Field>
-        <Field label="Niveau de confiance" htmlFor="src-conf">
-          <Select id="src-conf" name="confidence" defaultValue={source?.confidence ?? "MOYENNE"} options={toOptions(CONFIDENCE_LABELS)} />
+        <Field label={copy.confidence} htmlFor="src-conf">
+          <Select
+            id="src-conf"
+            name="confidence"
+            defaultValue={source?.confidence ?? "MOYENNE"}
+            options={Object.entries(confidenceLabels[locale]).map(([value, label]) => ({
+              value,
+              label,
+            }))}
+          />
         </Field>
       </div>
-      <Field label="Commentaire personnel" htmlFor="src-comment" error={fe?.comment}>
+      <Field label={copy.comment} htmlFor="src-comment" error={fe?.comment}>
         <Textarea id="src-comment" name="comment" defaultValue={source?.comment ?? ""} rows={2} />
       </Field>
       <div className="flex justify-end gap-2">
         <Button type="submit" variant="primary" disabled={pending}>
-          {pending ? "…" : isEdit ? "Enregistrer" : "Ajouter la source"}
+          {pending ? "…" : isEdit ? copy.save : copy.add}
         </Button>
       </div>
     </form>

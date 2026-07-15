@@ -107,6 +107,48 @@
 }
 
 /* ------------------------------------------------------------------ */
+/* Logo animé (chargements)                                            */
+/* ------------------------------------------------------------------ */
+@keyframes logo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes logo-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.28);
+    opacity: 0.7;
+  }
+}
+.logo-ring-outer,
+.logo-ring-mid,
+.logo-core {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.logo-ring-outer {
+  animation: logo-spin 7s linear infinite;
+}
+.logo-ring-mid {
+  animation: logo-spin 4.5s linear infinite reverse;
+}
+.logo-core {
+  animation: logo-pulse 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-ring-outer,
+  .logo-ring-mid,
+  .logo-core {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /* Rendu Markdown (aperçu de notes)                                    */
 /* ------------------------------------------------------------------ */
 .prose-gootm {

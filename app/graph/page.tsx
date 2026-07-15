@@ -2,7 +2,9 @@ import { Suspense } from "react";
 import { ReactFlowProvider } from "@xyflow/react";
 import { getGraphCatalogNodes, getGraphData, getResearchGraphs } from "@/lib/queries";
 import { GraphCanvas } from "@/components/graph/GraphCanvas";
+import { GraphLoader } from "@/components/graph/GraphLoader";
 import { ResearchGraphBar } from "@/components/graph/ResearchGraphBar";
+import { LocalizedText } from "@/components/i18n/LocalizedText";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +23,17 @@ export default async function GraphPage({
   const { graph, nodes, relations } = graphData;
 
   if (!graph) {
-    return <div className="p-6 text-sm text-text-faint">Aucun graphe disponible.</div>;
+    return (
+      <div className="p-6 text-sm text-text-faint">
+        <LocalizedText
+          copy={{
+            fr: "Aucun graphe disponible.",
+            en: "No graph available.",
+            de: "Kein Graph verfügbar.",
+          }}
+        />
+      </div>
+    );
   }
 
   const graphSummaries = graphs.map((item) => ({
@@ -52,7 +64,19 @@ export default async function GraphPage({
       />
       <div className="min-h-0 flex-1">
         <Suspense
-          fallback={<div className="p-6 text-sm text-text-faint">Chargement du graphe…</div>}
+          fallback={
+            <GraphLoader
+              label={
+                <LocalizedText
+                  copy={{
+                    fr: "Chargement du graphe…",
+                    en: "Loading graph…",
+                    de: "Graph wird geladen…",
+                  }}
+                />
+              }
+            />
+          }
         >
           <ReactFlowProvider>
             <GraphCanvas
@@ -64,6 +88,8 @@ export default async function GraphPage({
                 description: node.description,
                 positionX: node.positionX,
                 positionY: node.positionY,
+                width: node.width,
+                height: node.height,
                 companyId: node.companyId,
                 themeId: node.themeId,
                 country: node.company?.country ?? null,

@@ -1,5 +1,6 @@
 "use client";
 
+import type { MouseEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -18,38 +19,59 @@ import {
   Sun,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Logo } from "@/components/shared/Logo";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 const mainNav = [
-  { href: "/", label: "Vue d'ensemble", icon: LayoutDashboard, exact: true },
-  { href: "/graph", label: "Graphe", icon: Share2 },
-  { href: "/companies", label: "Entreprises", icon: Building2 },
-  { href: "/portfolio", label: "Portefeuille", icon: Briefcase },
-  { href: "/watchlist", label: "Liste de suivi", icon: Eye },
-  { href: "/themes", label: "Thèmes", icon: Layers },
-  { href: "/notes", label: "Notes", icon: StickyNote },
-];
+  { href: "/", labelKey: "overview", icon: LayoutDashboard, exact: true },
+  { href: "/graph", labelKey: "graph", icon: Share2 },
+  { href: "/companies", labelKey: "companies", icon: Building2 },
+  { href: "/portfolio", labelKey: "portfolio", icon: Briefcase },
+  { href: "/watchlist", labelKey: "watchlist", icon: Eye },
+  { href: "/themes", labelKey: "themes", icon: Layers },
+  { href: "/notes", labelKey: "notes", icon: StickyNote },
+] as const;
 
 const bottomNav = [
-  { href: "/settings", label: "Exporter les données", icon: Download },
-  { href: "/settings", label: "Paramètres", icon: Settings },
-];
+  { href: "/settings", labelKey: "exportData", icon: Download },
+  { href: "/settings", labelKey: "settings", icon: Settings },
+] as const;
 
 export function AppSidebar({
   collapsed,
   onToggle,
   lightMode,
   onToggleTheme,
+  onNavigate,
 }: {
   collapsed: boolean;
   onToggle: () => void;
   lightMode: boolean;
   onToggleTheme: () => void;
+  onNavigate: (href: string) => void;
 }) {
   const pathname = usePathname();
+  const { t } = useLanguage();
 
   function isActive(href: string, exact?: boolean) {
     if (exact) return pathname === href;
     return pathname === href || pathname.startsWith(href + "/");
+  }
+
+  function handleNavigation(event: MouseEvent<HTMLAnchorElement>, href: string) {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      pathname === href
+    ) {
+      return;
+    }
+    event.preventDefault();
+    onNavigate(href);
   }
 
   return (
@@ -66,14 +88,19 @@ export function AppSidebar({
         )}
       >
         {!collapsed && (
-          <Link href="/" className="text-lg font-semibold lowercase tracking-tight text-text">
+          <Link
+            href="/"
+            onClick={(event) => handleNavigation(event, "/")}
+            className="flex items-center gap-2 text-lg font-semibold lowercase tracking-tight text-text"
+          >
+            <Logo size={22} className="text-text-muted" />
             gootm
           </Link>
         )}
         <button
           onClick={onToggle}
           className="rounded-md p-1.5 text-text-faint transition-colors hover:bg-surface-2 hover:text-text"
-          aria-label={collapsed ? "Déplier la barre latérale" : "Replier la barre latérale"}
+          aria-label={collapsed ? t("expandSidebar") : t("collapseSidebar")}
         >
           {collapsed ? <PanelLeft size={18} /> : <PanelLeftClose size={18} />}
         </button>
@@ -81,13 +108,15 @@ export function AppSidebar({
 
       <nav className="flex-1 space-y-0.5 overflow-y-auto p-2">
         {mainNav.map((item) => {
-          const active = isActive(item.href, item.exact);
+          const active = isActive(item.href, "exact" in item ? item.exact : undefined);
           const Icon = item.icon;
+          const label = t(item.labelKey);
           return (
             <Link
-              key={item.label}
+              key={item.labelKey}
               href={item.href}
-              title={collapsed ? item.label : undefined}
+              onClick={(event) => handleNavigation(event, item.href)}
+              title={collapsed ? label : undefined}
               className={cn(
                 "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150",
                 collapsed && "justify-center px-0",
@@ -97,7 +126,7 @@ export function AppSidebar({
               )}
             >
               <Icon size={18} aria-hidden="true" className="flex-shrink-0" />
-              {!collapsed && <span className="truncate">{item.label}</span>}
+              {!collapsed && <span className="truncate">{label}</span>}
             </Link>
           );
         })}
@@ -108,8 +137,8 @@ export function AppSidebar({
           type="button"
           role="switch"
           aria-checked={lightMode}
-          aria-label={lightMode ? "Désactiver le mode clair" : "Activer le mode clair"}
-          title={collapsed ? (lightMode ? "Mode clair activé" : "Mode sombre activé") : undefined}
+          aria-label={lightMode ? t("switchToDark") : t("switchToLight")}
+          title={collapsed ? (lightMode ? t("lightMode") : t("darkMode")) : undefined}
           onClick={onToggleTheme}
           className={cn(
             "flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-text",
@@ -121,38 +150,26 @@ export function AppSidebar({
           ) : (
             <Moon size={18} aria-hidden="true" className="flex-shrink-0" />
           )}
-          {!collapsed && <span className="flex-1 text-left">Mode clair</span>}
-          <span
-            aria-hidden="true"
-            className={cn(
-              "relative h-5 w-9 flex-shrink-0 rounded-full transition-colors",
-              lightMode ? "bg-accent" : "bg-border-strong"
-            )}
-          >
-            <span
-              style={{
-                left: 2,
-                transform: lightMode ? "translateX(16px)" : "translateX(0)",
-                transition: "transform 200ms",
-              }}
-              className="absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm"
-            />
-          </span>
+          {!collapsed && (
+            <span className="flex-1 text-left">{lightMode ? t("lightMode") : t("darkMode")}</span>
+          )}
         </button>
         {bottomNav.map((item) => {
           const Icon = item.icon;
+          const label = t(item.labelKey);
           return (
             <Link
-              key={item.label}
+              key={item.labelKey}
               href={item.href}
-              title={collapsed ? item.label : undefined}
+              onClick={(event) => handleNavigation(event, item.href)}
+              title={collapsed ? label : undefined}
               className={cn(
                 "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-text",
                 collapsed && "justify-center px-0"
               )}
             >
               <Icon size={18} aria-hidden="true" className="flex-shrink-0" />
-              {!collapsed && <span className="truncate">{item.label}</span>}
+              {!collapsed && <span className="truncate">{label}</span>}
             </Link>
           );
         })}
