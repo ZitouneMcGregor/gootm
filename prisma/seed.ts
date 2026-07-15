@@ -13,6 +13,8 @@ function slugify(input: string): string {
 
 async function main() {
   console.log("Nettoyage des données existantes…");
+  await prisma.researchGraphNode.deleteMany();
+  await prisma.researchGraph.deleteMany();
   await prisma.relation.deleteMany();
   await prisma.graphNode.deleteMany();
   await prisma.risk.deleteMany();
@@ -37,7 +39,8 @@ async function main() {
         "NVIDIA conçoit des **GPU** et des plateformes de calcul accéléré. La division Data Center est devenue le principal moteur de croissance, portée par l'entraînement et l'inférence des modèles d'IA.",
       productsAndServices:
         "- GPU data center (H100, B200)\n- Plateforme logicielle **CUDA**\n- Réseau (acquisition Mellanox)\n- Systèmes DGX",
-      mainCustomers: "Hyperscalers (Microsoft, Amazon, Google, Meta), fournisseurs cloud, laboratoires d'IA.",
+      mainCustomers:
+        "Hyperscalers (Microsoft, Amazon, Google, Meta), fournisseurs cloud, laboratoires d'IA.",
       mainSuppliers: "TSMC (fabrication), SK Hynix / Micron (HBM), ASML en amont de la chaîne.",
       competitors: "AMD, Intel, accélérateurs internes des hyperscalers (TPU, Trainium).",
       competitiveAdvantage:
@@ -63,7 +66,8 @@ async function main() {
       conviction: "FORTE",
       businessOverview:
         "ASML est le seul fournisseur de machines de lithographie **EUV**, indispensables à la fabrication des puces les plus avancées.",
-      productsAndServices: "- Systèmes de lithographie EUV et DUV\n- Services et pièces\n- Metrology",
+      productsAndServices:
+        "- Systèmes de lithographie EUV et DUV\n- Services et pièces\n- Metrology",
       mainCustomers: "TSMC, Samsung, Intel.",
       competitors: "Nikon, Canon (uniquement sur segments DUV plus anciens).",
       competitiveAdvantage: "Monopole de fait sur l'EUV ; barrière technologique extrême.",
@@ -84,7 +88,8 @@ async function main() {
       businessOverview:
         "Microsoft combine logiciels, cloud Azure et une position avancée dans l'IA via son partenariat avec OpenAI.",
       mainSuppliers: "NVIDIA (GPU), fabricants de serveurs.",
-      reasonsToFollow: "Gros acheteur de capacité de calcul IA ; monétisation de l'IA dans ses produits.",
+      reasonsToFollow:
+        "Gros acheteur de capacité de calcul IA ; monétisation de l'IA dans ses produits.",
     },
   });
 
@@ -168,7 +173,10 @@ async function main() {
   console.log("Création des nœuds de graphe…");
   // Nœuds d'entreprises (positions cohérentes initiales)
   const companyNodes: Record<string, { id: string }> = {};
-  const companyPos: Record<string, { c: { id: string; name: string; description: string | null }; x: number; y: number }> = {
+  const companyPos: Record<
+    string,
+    { c: { id: string; name: string; description: string | null }; x: number; y: number }
+  > = {
     NVIDIA: { c: nvidia, x: 640, y: 240 },
     ASML: { c: asml, x: 920, y: 140 },
     Microsoft: { c: microsoft, x: 920, y: 340 },
@@ -177,7 +185,14 @@ async function main() {
   };
   for (const [name, { c, x, y }] of Object.entries(companyPos)) {
     const node = await prisma.graphNode.create({
-      data: { label: c.name, type: "ENTREPRISE", companyId: c.id, description: c.description, positionX: x, positionY: y },
+      data: {
+        label: c.name,
+        type: "ENTREPRISE",
+        companyId: c.id,
+        description: c.description,
+        positionX: x,
+        positionY: y,
+      },
     });
     companyNodes[name] = node;
   }
@@ -223,12 +238,26 @@ async function main() {
 
   await rel(companyNodes.NVIDIA.id, themeNodes["Intelligence artificielle"].id, "BENEFICIE_DE");
   await rel(companyNodes.NVIDIA.id, semiNode.id, "APPARTIENT_AU_SECTEUR");
-  await rel(companyNodes.ASML.id, companyNodes.NVIDIA.id, "FOURNIT", "INDIRECTE", "En amont de la chaîne de valeur des semi-conducteurs.");
+  await rel(
+    companyNodes.ASML.id,
+    companyNodes.NVIDIA.id,
+    "FOURNIT",
+    "INDIRECTE",
+    "En amont de la chaîne de valeur des semi-conducteurs."
+  );
   await rel(companyNodes.Microsoft.id, companyNodes.NVIDIA.id, "CLIENT_DE");
   await rel(themeNodes["Centres de données"].id, themeNodes["Réseau électrique"].id, "DEPEND_DE");
   await rel(companyNodes.Vertiv.id, themeNodes["Centres de données"].id, "EXPOSE_A");
-  await rel(companyNodes["Schneider Electric"].id, themeNodes["Réseau électrique"].id, "BENEFICIE_DE");
-  await rel(themeNodes["Refroidissement des centres de données"].id, themeNodes["Intelligence artificielle"].id, "LIE_A");
+  await rel(
+    companyNodes["Schneider Electric"].id,
+    themeNodes["Réseau électrique"].id,
+    "BENEFICIE_DE"
+  );
+  await rel(
+    themeNodes["Refroidissement des centres de données"].id,
+    themeNodes["Intelligence artificielle"].id,
+    "LIE_A"
+  );
   await rel(companyNodes.Vertiv.id, companyNodes["Schneider Electric"].id, "CONCURRENT_DE");
   await rel(companyNodes.Microsoft.id, themeNodes["Intelligence artificielle"].id, "EXPOSE_A");
 
@@ -325,6 +354,24 @@ async function main() {
       watchIndicators: "Guidance capex des hyperscalers.",
       status: "ACTIF",
       companyId: nvidia.id,
+    },
+  });
+
+  const seededNodes = await prisma.graphNode.findMany({
+    select: { id: true, positionX: true, positionY: true },
+  });
+  await prisma.researchGraph.create({
+    data: {
+      id: "default-graph",
+      name: "Vue complète",
+      isDefault: true,
+      nodes: {
+        create: seededNodes.map((node) => ({
+          nodeId: node.id,
+          positionX: node.positionX,
+          positionY: node.positionY,
+        })),
+      },
     },
   });
 

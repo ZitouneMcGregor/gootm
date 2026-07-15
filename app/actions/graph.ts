@@ -4,20 +4,22 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { nodeSchema, relationSchema, nodePositionSchema } from "@/lib/validations";
 import { ok, fail, zodFieldErrors, type ActionResult } from "@/lib/action-result";
-import { nextNodePosition } from "@/lib/graph-helpers";
+import { addNodeToDefaultGraph, nextNodePosition, nodePositionAt } from "@/lib/graph-helpers";
 import { z } from "zod";
 
 /** Enregistre les positions des nœuds après déplacement (drag). */
 export async function saveNodePositions(
+  graphId: string,
   positions: { id: string; positionX: number; positionY: number }[]
 ): Promise<ActionResult<null>> {
+  if (!graphId) return fail("Graphe invalide.");
   const parsed = z.array(nodePositionSchema).safeParse(positions);
   if (!parsed.success) return fail("Positions invalides.");
   try {
     await prisma.$transaction(
       parsed.data.map((p) =>
-        prisma.graphNode.update({
-          where: { id: p.id },
+        prisma.researchGraphNode.update({
+          where: { graphId_nodeId: { graphId, nodeId: p.id } },
           data: { positionX: p.positionX, positionY: p.positionY },
         })
       )
@@ -48,10 +50,122 @@ export async function createNode(
         positionY: pos.y,
       },
     });
+    await addNodeToDefaultGraph(node.id, pos);
+    const graphId = typeof raw.graphId === "string" ? raw.graphId : undefined;
+    if (graphId) {
+      const graph = await prisma.researchGraph.findUnique({
+        where: { id: graphId },
+        select: { id: true, isDefault: true, _count: { select: { nodes: true } } },
+      });
+      if (graph && !graph.isDefault) {
+        const graphPosition = nodePositionAt(graph._count.nodes);
+        await prisma.researchGraphNode.create({
+          data: {
+            graphId: graph.id,
+            nodeId: node.id,
+            positionX: graphPosition.x,
+            positionY: graphPosition.y,
+          },
+        });
+      }
+    }
     revalidatePath("/graph");
     return ok({ id: node.id });
   } catch {
     return fail("Impossible de créer le nœud.");
+  }
+}
+
+const researchGraphInput = z.object({
+  name: z.string().trim().min(1, "Le nom est requis").max(80, "Nom trop long"),
+  nodeIds: z.array(z.string().min(1)).max(500).default([]),
+});
+
+export async function createResearchGraph(input: {
+  name: string;
+  nodeIds: string[];
+}): Promise<ActionResult<{ id: string }>> {
+  const parsed = researchGraphInput.safeParse(input);
+  if (!parsed.success) return fail("Vérifie le nom et les nœuds du graphe.");
+  try {
+    const nodeIds = [...new Set(parsed.data.nodeIds)];
+    const graph = await prisma.researchGraph.create({
+      data: {
+        name: parsed.data.name,
+        nodes: {
+          create: nodeIds.map((nodeId, index) => {
+            const position = nodePositionAt(index);
+            return { nodeId, positionX: position.x, positionY: position.y };
+          }),
+        },
+      },
+    });
+    revalidatePath("/graph");
+    return ok({ id: graph.id });
+  } catch {
+    return fail("Impossible de créer le graphe.");
+  }
+}
+
+export async function updateResearchGraph(input: {
+  id: string;
+  name: string;
+  nodeIds: string[];
+}): Promise<ActionResult<null>> {
+  const parsed = researchGraphInput.safeParse(input);
+  if (!input.id || !parsed.success) return fail("Graphe invalide.");
+  try {
+    const graph = await prisma.researchGraph.findUnique({
+      where: { id: input.id },
+      include: { nodes: { select: { nodeId: true } } },
+    });
+    if (!graph || graph.isDefault) return fail("La vue complète ne peut pas être modifiée.");
+
+    const nodeIds = [...new Set(parsed.data.nodeIds)];
+    const currentIds = new Set(graph.nodes.map((membership) => membership.nodeId));
+    const addedIds = nodeIds.filter((id) => !currentIds.has(id));
+    await prisma.$transaction([
+      prisma.researchGraph.update({
+        where: { id: graph.id },
+        data: { name: parsed.data.name },
+      }),
+      prisma.researchGraphNode.deleteMany({
+        where: { graphId: graph.id, nodeId: { notIn: nodeIds } },
+      }),
+      prisma.researchGraphNode.createMany({
+        data: addedIds.map((nodeId, offset) => {
+          const position = nodePositionAt(graph.nodes.length + offset);
+          return {
+            graphId: graph.id,
+            nodeId,
+            positionX: position.x,
+            positionY: position.y,
+          };
+        }),
+        skipDuplicates: true,
+      }),
+    ]);
+    revalidatePath("/graph");
+    return ok(null);
+  } catch {
+    return fail("Impossible de mettre à jour le graphe.");
+  }
+}
+
+export async function deleteResearchGraph(id: string): Promise<ActionResult<{ id: string }>> {
+  try {
+    const graph = await prisma.researchGraph.findUnique({ where: { id } });
+    if (!graph || graph.isDefault) return fail("Ce graphe ne peut pas être supprimé.");
+    await prisma.researchGraph.delete({ where: { id } });
+    const fallback = await prisma.researchGraph.findFirst({
+      orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }],
+      select: { id: true },
+    });
+    if (!fallback) return fail("Aucun graphe disponible.");
+    revalidatePath("/graph");
+    return ok({ id: fallback.id });
+  } catch {
+    return fail("Impossible de supprimer le graphe.");
   }
 }
 

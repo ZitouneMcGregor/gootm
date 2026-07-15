@@ -106,9 +106,9 @@ export async function listCompanies(filters: CompanyFilters = {}) {
   const where: Prisma.CompanyWhereInput = {};
   if (filters.q) {
     where.OR = [
-      { name: { contains: filters.q } },
-      { ticker: { contains: filters.q } },
-      { sector: { contains: filters.q } },
+      { name: { contains: filters.q, mode: "insensitive" } },
+      { ticker: { contains: filters.q, mode: "insensitive" } },
+      { sector: { contains: filters.q, mode: "insensitive" } },
     ];
   }
   if (filters.sector) where.sector = filters.sector;
@@ -148,7 +148,26 @@ export async function getCompany(id: string) {
       sources: { orderBy: { updatedAt: "desc" } },
       risks: { orderBy: { updatedAt: "desc" } },
       graphNodes: true,
+      positions: { orderBy: { createdAt: "asc" } },
+      watchlistItems: true,
     },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Portefeuille & liste de suivi
+// ---------------------------------------------------------------------------
+export async function getPortfolio() {
+  return prisma.portfolioPosition.findMany({
+    orderBy: [{ name: "asc" }, { createdAt: "asc" }],
+    include: { company: { select: { id: true, name: true } } },
+  });
+}
+
+export async function getWatchlist() {
+  return prisma.watchlistItem.findMany({
+    orderBy: { name: "asc" },
+    include: { company: { select: { id: true, name: true } } },
   });
 }
 
@@ -210,7 +229,10 @@ export async function getRelationsForTheme(themeId: string): Promise<RelationVie
 export async function listThemes(q?: string) {
   const where: Prisma.ThemeWhereInput = {};
   if (q) {
-    where.OR = [{ name: { contains: q } }, { description: { contains: q } }];
+    where.OR = [
+      { name: { contains: q, mode: "insensitive" } },
+      { description: { contains: q, mode: "insensitive" } },
+    ];
   }
   return prisma.theme.findMany({
     where,
@@ -246,7 +268,10 @@ export async function listNotes(filters: NoteFilters = {}) {
   const and: Prisma.NoteWhereInput[] = [];
   if (filters.q) {
     and.push({
-      OR: [{ title: { contains: filters.q } }, { content: { contains: filters.q } }],
+      OR: [
+        { title: { contains: filters.q, mode: "insensitive" } },
+        { content: { contains: filters.q, mode: "insensitive" } },
+      ],
     });
   }
   if (filters.type) and.push({ type: filters.type as Prisma.NoteWhereInput["type"] });
@@ -284,6 +309,15 @@ export async function getCompanyOptions() {
   return rows.map((r) => ({ value: r.id, label: r.name }));
 }
 
+/** Options d'entreprises avec ticker (pour lier automatiquement une position). */
+export async function getCompanyOptionsWithTicker() {
+  const rows = await prisma.company.findMany({
+    orderBy: { name: "asc" },
+    select: { id: true, name: true, ticker: true },
+  });
+  return rows.map((r) => ({ value: r.id, label: r.name, ticker: r.ticker }));
+}
+
 export async function getThemeOptions() {
   const rows = await prisma.theme.findMany({
     orderBy: { name: "asc" },
@@ -303,18 +337,54 @@ export async function getNodeOptions() {
 // ---------------------------------------------------------------------------
 // Graphe
 // ---------------------------------------------------------------------------
-export async function getGraphData() {
-  const [nodes, relations] = await Promise.all([
-    prisma.graphNode.findMany({
-      include: {
-        company: {
-          select: { country: true, peaEligible: true },
+export async function getResearchGraphs() {
+  return prisma.researchGraph.findMany({
+    orderBy: [{ isDefault: "desc" }, { updatedAt: "desc" }],
+    include: { _count: { select: { nodes: true } } },
+  });
+}
+
+export async function getGraphCatalogNodes() {
+  return prisma.graphNode.findMany({
+    orderBy: { label: "asc" },
+    select: { id: true, label: true, type: true },
+  });
+}
+
+export async function getGraphData(graphId?: string) {
+  const graph =
+    (graphId ? await prisma.researchGraph.findUnique({ where: { id: graphId } }) : null) ??
+    (await prisma.researchGraph.findFirst({
+      orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }],
+    }));
+
+  if (!graph) return { graph: null, nodes: [], relations: [] };
+
+  const memberships = await prisma.researchGraphNode.findMany({
+    where: { graphId: graph.id },
+    include: {
+      node: {
+        include: {
+          company: { select: { country: true, peaEligible: true } },
         },
       },
-    }),
-    prisma.relation.findMany(),
-  ]);
-  return { nodes, relations };
+    },
+  });
+  const nodeIds = memberships.map((membership) => membership.nodeId);
+  const relations = nodeIds.length
+    ? await prisma.relation.findMany({
+        where: {
+          sourceNodeId: { in: nodeIds },
+          targetNodeId: { in: nodeIds },
+        },
+      })
+    : [];
+  const nodes = memberships.map((membership) => ({
+    ...membership.node,
+    positionX: membership.positionX,
+    positionY: membership.positionY,
+  }));
+  return { graph, nodes, relations };
 }
 
 // ---------------------------------------------------------------------------
@@ -335,16 +405,29 @@ export async function globalSearch(q: string): Promise<SearchResult[]> {
   const [companies, themes, notes] = await Promise.all([
     prisma.company.findMany({
       where: {
-        OR: [{ name: { contains: query } }, { ticker: { contains: query } }],
+        OR: [
+          { name: { contains: query, mode: "insensitive" } },
+          { ticker: { contains: query, mode: "insensitive" } },
+        ],
       },
       take: 6,
     }),
     prisma.theme.findMany({
-      where: { OR: [{ name: { contains: query } }, { description: { contains: query } }] },
+      where: {
+        OR: [
+          { name: { contains: query, mode: "insensitive" } },
+          { description: { contains: query, mode: "insensitive" } },
+        ],
+      },
       take: 6,
     }),
     prisma.note.findMany({
-      where: { OR: [{ title: { contains: query } }, { content: { contains: query } }] },
+      where: {
+        OR: [
+          { title: { contains: query, mode: "insensitive" } },
+          { content: { contains: query, mode: "insensitive" } },
+        ],
+      },
       take: 8,
       include: { company: true, theme: true },
     }),
@@ -379,22 +462,50 @@ export async function globalSearch(q: string): Promise<SearchResult[]> {
 // Export complet
 // ---------------------------------------------------------------------------
 export async function exportAllData() {
-  const [companies, themes, notes, tags, sources, risks, graphNodes, relations] = await Promise.all(
-    [
-      prisma.company.findMany(),
-      prisma.theme.findMany(),
-      prisma.note.findMany({ include: { tags: true } }),
-      prisma.tag.findMany(),
-      prisma.source.findMany(),
-      prisma.risk.findMany(),
-      prisma.graphNode.findMany(),
-      prisma.relation.findMany(),
-    ]
-  );
+  const [
+    companies,
+    themes,
+    notes,
+    tags,
+    sources,
+    risks,
+    graphNodes,
+    researchGraphs,
+    researchGraphNodes,
+    relations,
+    portfolioPositions,
+    watchlistItems,
+  ] = await Promise.all([
+    prisma.company.findMany(),
+    prisma.theme.findMany(),
+    prisma.note.findMany({ include: { tags: true } }),
+    prisma.tag.findMany(),
+    prisma.source.findMany(),
+    prisma.risk.findMany(),
+    prisma.graphNode.findMany(),
+    prisma.researchGraph.findMany(),
+    prisma.researchGraphNode.findMany(),
+    prisma.relation.findMany(),
+    prisma.portfolioPosition.findMany(),
+    prisma.watchlistItem.findMany(),
+  ]);
   return {
     exportedAt: new Date().toISOString(),
     app: "gootm",
-    version: 1,
-    data: { companies, themes, notes, tags, sources, risks, graphNodes, relations },
+    version: 3,
+    data: {
+      companies,
+      themes,
+      notes,
+      tags,
+      sources,
+      risks,
+      graphNodes,
+      researchGraphs,
+      researchGraphNodes,
+      relations,
+      portfolioPositions,
+      watchlistItems,
+    },
   };
 }

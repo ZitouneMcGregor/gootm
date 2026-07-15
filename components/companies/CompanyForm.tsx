@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/Textarea";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
+import { TickerSearch } from "@/components/shared/TickerSearch";
 import { COMPANY_STATUS_LABELS, CONVICTION_LABELS, toOptions } from "@/lib/labels";
 import type { ActionResult } from "@/lib/action-result";
 
@@ -69,13 +70,13 @@ export function CompanyForm({
             placeholder="NVIDIA"
           />
         </Field>
-        <Field label="Ticker" htmlFor="ticker" error={fieldErrors?.ticker}>
-          <Input
-            id="ticker"
-            name="ticker"
-            defaultValue={company?.ticker ?? ""}
-            placeholder="NVDA"
-          />
+        <Field
+          label="Ticker"
+          htmlFor="ticker"
+          error={fieldErrors?.ticker}
+          hint="Symbole Yahoo Finance (ex. NVDA, AIR.PA) — sert à afficher le cours."
+        >
+          <TickerSearch id="ticker" name="ticker" defaultValue={company?.ticker ?? ""} />
         </Field>
         <Field label="Pays" htmlFor="country" error={fieldErrors?.country}>
           <Input

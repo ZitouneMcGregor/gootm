@@ -1,12 +1,12 @@
 // gootm — schéma Prisma
-// Base de données SQLite locale, usage personnel mono-utilisateur.
+// Base de données Postgres hébergée (Neon), usage personnel mono-utilisateur.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -108,46 +108,89 @@ enum RelationStrength {
 // ---------------------------------------------------------------------------
 
 model Company {
-  id                  String        @id @default(cuid())
-  name                String
-  ticker              String?
-  country             String?
-  peaEligible         Boolean?
-  sector              String?
-  website             String?
-  description         String?
-  status              CompanyStatus @default(A_DECOUVRIR)
-  conviction          Conviction    @default(NON_DEFINIE)
+  id          String        @id @default(cuid())
+  name        String
+  ticker      String?
+  country     String?
+  peaEligible Boolean?
+  sector      String?
+  website     String?
+  description String?
+  status      CompanyStatus @default(A_DECOUVRIR)
+  conviction  Conviction    @default(NON_DEFINIE)
 
   // Champs Markdown (onglet Synthèse + Thèse)
-  businessOverview    String?
-  productsAndServices String?
-  mainCustomers       String?
-  mainSuppliers       String?
-  competitors         String?
+  businessOverview     String?
+  productsAndServices  String?
+  mainCustomers        String?
+  mainSuppliers        String?
+  competitors          String?
   competitiveAdvantage String?
-  reasonsToFollow     String?
-  openQuestions       String?
-  investmentThesis    String?
+  reasonsToFollow      String?
+  openQuestions        String?
+  investmentThesis     String?
 
-  createdAt           DateTime      @default(now())
-  updatedAt           DateTime      @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  notes               Note[]
-  sources             Source[]
-  risks               Risk[]
-  graphNodes          GraphNode[]
+  notes          Note[]
+  sources        Source[]
+  risks          Risk[]
+  graphNodes     GraphNode[]
+  positions      PortfolioPosition[]
+  watchlistItems WatchlistItem[]
 
   @@index([name])
   @@index([ticker])
 }
 
+// Position en portefeuille (une ligne = un lot ; plusieurs lots possibles par titre).
+// `symbol` est le symbole Yahoo Finance (ex. "AIR.PA", "NVDA").
+model PortfolioPosition {
+  id       String    @id @default(cuid())
+  symbol   String
+  name     String
+  quantity Float
+  buyPrice Float // PRU, dans la devise de cotation du titre
+  buyDate  DateTime?
+  currency String? // devise de cotation, mémorisée à l'ajout
+  note     String?
+
+  companyId String?
+  company   Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([symbol])
+  @@index([companyId])
+}
+
+// Valeur suivie dans la liste de suivi (un seul élément par symbole).
+model WatchlistItem {
+  id          String  @id @default(cuid())
+  symbol      String  @unique
+  name        String
+  targetPrice Float? // objectif de cours, dans la devise de cotation
+  addedPrice  Float? // cours au moment de l'ajout (pour la variation depuis l'ajout)
+  currency    String?
+  note        String?
+
+  companyId String?
+  company   Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([companyId])
+}
+
 model Theme {
-  id             String      @id @default(cuid())
-  name           String
-  slug           String      @unique
-  description    String?
-  status         ThemeStatus @default(IDEE)
+  id          String      @id @default(cuid())
+  name        String
+  slug        String      @unique
+  description String?
+  status      ThemeStatus @default(IDEE)
 
   // Champs Markdown
   mainHypothesis String?
@@ -159,30 +202,30 @@ model Theme {
   bearArguments  String?
   openQuestions  String?
 
-  createdAt      DateTime    @default(now())
-  updatedAt      DateTime    @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  notes          Note[]
-  sources        Source[]
-  graphNodes     GraphNode[]
+  notes      Note[]
+  sources    Source[]
+  graphNodes GraphNode[]
 
   @@index([name])
 }
 
 model Note {
-  id        String   @id @default(cuid())
-  title     String
-  type      NoteType @default(LIBRE)
-  content   String   @default("")
+  id      String   @id @default(cuid())
+  title   String
+  type    NoteType @default(LIBRE)
+  content String   @default("")
 
   companyId String?
   company   Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
 
-  themeId   String?
-  theme     Theme?   @relation(fields: [themeId], references: [id], onDelete: SetNull)
+  themeId String?
+  theme   Theme?  @relation(fields: [themeId], references: [id], onDelete: SetNull)
 
-  tags      Tag[]
-  sources   Source[]
+  tags    Tag[]
+  sources Source[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -197,7 +240,7 @@ model Tag {
   name      String   @unique
   createdAt DateTime @default(now())
 
-  notes     Note[]
+  notes Note[]
 }
 
 model Source {
@@ -211,17 +254,17 @@ model Source {
   comment     String?
   confidence  Confidence @default(MOYENNE)
 
-  companyId   String?
-  company     Company?   @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  companyId String?
+  company   Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
 
-  themeId     String?
-  theme       Theme?     @relation(fields: [themeId], references: [id], onDelete: SetNull)
+  themeId String?
+  theme   Theme?  @relation(fields: [themeId], references: [id], onDelete: SetNull)
 
-  noteId      String?
-  note        Note?      @relation(fields: [noteId], references: [id], onDelete: SetNull)
+  noteId String?
+  note   Note?   @relation(fields: [noteId], references: [id], onDelete: SetNull)
 
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([companyId])
   @@index([themeId])
@@ -236,11 +279,11 @@ model Risk {
   watchIndicators String?
   status          RiskStatus @default(ACTIF)
 
-  companyId       String
-  company         Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([companyId])
 }
@@ -253,35 +296,64 @@ model GraphNode {
   positionX   Float    @default(0)
   positionY   Float    @default(0)
 
-  companyId   String?
-  company     Company? @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  companyId String?
+  company   Company? @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
-  themeId     String?
-  theme       Theme?   @relation(fields: [themeId], references: [id], onDelete: Cascade)
+  themeId String?
+  theme   Theme?  @relation(fields: [themeId], references: [id], onDelete: Cascade)
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  outgoing    Relation[] @relation("SourceNode")
-  incoming    Relation[] @relation("TargetNode")
+  outgoing         Relation[]          @relation("SourceNode")
+  incoming         Relation[]          @relation("TargetNode")
+  graphMemberships ResearchGraphNode[]
 
   @@index([type])
 }
 
+// Un graphe de recherche est une vue enregistrée sur les nœuds globaux.
+// Chaque vue garde sa propre disposition sans dupliquer les entreprises ni les relations.
+model ResearchGraph {
+  id        String   @id @default(cuid())
+  name      String
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  nodes ResearchGraphNode[]
+
+  @@index([updatedAt])
+}
+
+model ResearchGraphNode {
+  graphId String
+  graph   ResearchGraph @relation(fields: [graphId], references: [id], onDelete: Cascade)
+
+  nodeId String
+  node   GraphNode @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+
+  positionX Float @default(0)
+  positionY Float @default(0)
+
+  @@id([graphId, nodeId])
+  @@index([nodeId])
+}
+
 model Relation {
-  id           String            @id @default(cuid())
-  type         RelationType
-  strength     RelationStrength  @default(DIRECTE)
-  description  String?
+  id          String           @id @default(cuid())
+  type        RelationType
+  strength    RelationStrength @default(DIRECTE)
+  description String?
 
   sourceNodeId String
-  sourceNode   GraphNode         @relation("SourceNode", fields: [sourceNodeId], references: [id], onDelete: Cascade)
+  sourceNode   GraphNode @relation("SourceNode", fields: [sourceNodeId], references: [id], onDelete: Cascade)
 
   targetNodeId String
-  targetNode   GraphNode         @relation("TargetNode", fields: [targetNodeId], references: [id], onDelete: Cascade)
+  targetNode   GraphNode @relation("TargetNode", fields: [targetNodeId], references: [id], onDelete: Cascade)
 
-  createdAt    DateTime          @default(now())
-  updatedAt    DateTime          @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([sourceNodeId])
   @@index([targetNodeId])

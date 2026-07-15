@@ -19,7 +19,7 @@ const FREE_NODE_OPTIONS = ["SECTEUR", "TENDANCE", "ORGANISATION", "SOURCE"].map(
   label: NODE_TYPE_LABELS[v],
 }));
 
-export function NodeForm({ onDone }: { onDone?: () => void }) {
+export function NodeForm({ graphId, onDone }: { graphId?: string; onDone?: () => void }) {
   const router = useRouter();
   const { toast } = useToast();
   const [state, formAction, pending] = useActionState<
@@ -42,6 +42,7 @@ export function NodeForm({ onDone }: { onDone?: () => void }) {
 
   return (
     <form action={formAction} className="space-y-4">
+      {graphId && <input type="hidden" name="graphId" value={graphId} />}
       <Field label="Libellé" htmlFor="node-label" required error={fe?.label}>
         <Input id="node-label" name="label" autoFocus placeholder="Refroidissement liquide" />
       </Field>

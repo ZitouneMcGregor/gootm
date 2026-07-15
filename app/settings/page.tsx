@@ -1,4 +1,3 @@
-import path from "node:path";
 import { Download, Database, HardDriveDownload } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -6,18 +5,21 @@ import { Card, CardHeader, CardBody } from "@/components/ui/Card";
 
 export const dynamic = "force-dynamic";
 
-function resolveDbPath(): string {
-  const url = process.env.DATABASE_URL ?? "file:./dev.db";
-  const filePart = url.replace(/^file:/, "");
-  // Les chemins relatifs de Prisma sont résolus depuis le dossier prisma/.
-  if (path.isAbsolute(filePart)) return filePart;
-  return path.join(process.cwd(), "prisma", filePart);
+/** Infos non sensibles sur la base (hôte + nom), sans jamais exposer les identifiants. */
+function describeDatabase(): { host: string; name: string } {
+  const url = process.env.DATABASE_URL ?? "";
+  try {
+    const u = new URL(url);
+    return { host: u.host || "—", name: u.pathname.replace(/^\//, "") || "—" };
+  } catch {
+    return { host: "—", name: "—" };
+  }
 }
 
 export default async function SettingsPage() {
-  const dbPath = resolveDbPath();
+  const db = describeDatabase();
 
-  const [companies, themes, notes, sources, risks, relations, nodes] = await Promise.all([
+  const [companies, themes, notes, sources, risks, relations, nodes, graphs] = await Promise.all([
     prisma.company.count(),
     prisma.theme.count(),
     prisma.note.count(),
@@ -25,6 +27,7 @@ export default async function SettingsPage() {
     prisma.risk.count(),
     prisma.relation.count(),
     prisma.graphNode.count(),
+    prisma.researchGraph.count(),
   ]);
 
   const stats = [
@@ -35,13 +38,14 @@ export default async function SettingsPage() {
     { label: "Risques", value: risks },
     { label: "Nœuds", value: nodes },
     { label: "Relations", value: relations },
+    { label: "Graphes", value: graphs },
   ];
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-6">
       <PageHeader
         title="Paramètres"
-        subtitle="Export, sauvegarde et informations sur ta base de données locale."
+        subtitle="Export, sauvegarde et informations sur ta base de données."
       />
 
       {/* Export JSON */}
@@ -68,16 +72,22 @@ export default async function SettingsPage() {
       <Card>
         <CardHeader className="flex items-center gap-2">
           <Database size={16} className="text-text-muted" aria-hidden="true" />
-          <h2 className="text-sm font-semibold text-text">Base de données SQLite</h2>
+          <h2 className="text-sm font-semibold text-text">Base de données Postgres (Neon)</h2>
         </CardHeader>
         <CardBody className="space-y-4">
-          <div>
-            <p className="mb-1 text-xs uppercase tracking-wide text-text-faint">
-              Emplacement du fichier
-            </p>
-            <code className="block overflow-x-auto rounded-md border border-border bg-surface-2 px-3 py-2 text-xs text-text">
-              {dbPath}
-            </code>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <p className="mb-1 text-xs uppercase tracking-wide text-text-faint">Hôte</p>
+              <code className="block overflow-x-auto rounded-md border border-border bg-surface-2 px-3 py-2 text-xs text-text">
+                {db.host}
+              </code>
+            </div>
+            <div>
+              <p className="mb-1 text-xs uppercase tracking-wide text-text-faint">Base</p>
+              <code className="block overflow-x-auto rounded-md border border-border bg-surface-2 px-3 py-2 text-xs text-text">
+                {db.name}
+              </code>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -95,19 +105,18 @@ export default async function SettingsPage() {
       <Card>
         <CardHeader className="flex items-center gap-2">
           <HardDriveDownload size={16} className="text-text-muted" aria-hidden="true" />
-          <h2 className="text-sm font-semibold text-text">Sauvegarde manuelle</h2>
+          <h2 className="text-sm font-semibold text-text">Sauvegarde</h2>
         </CardHeader>
         <CardBody className="space-y-3 text-sm text-text-muted">
           <p>
-            La base est un simple fichier local. Pour en faire une copie datée, lance depuis le
-            dossier du projet :
+            La base est hébergée sur <strong>Neon</strong>, qui assure des sauvegardes automatiques
+            et la restauration à un instant donné (<em>point-in-time restore</em>) depuis son
+            tableau de bord.
           </p>
-          <code className="block rounded-md border border-border bg-surface-2 px-3 py-2 text-xs text-text">
-            npm run db:backup
-          </code>
           <p className="text-xs text-text-faint">
-            La copie est écrite dans le dossier <code>backups/</code> à la racine du projet. Tu peux
-            aussi copier manuellement le fichier ci-dessus lorsque l&apos;application est arrêtée.
+            Pour une copie locale complète, utilise le bouton{" "}
+            <em>« Télécharger l&apos;export JSON »</em> ci-dessus, ou <code>pg_dump</code> avec la
+            chaîne de connexion du projet.
           </p>
         </CardBody>
       </Card>

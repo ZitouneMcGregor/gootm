@@ -1,42 +1,87 @@
 import { Suspense } from "react";
 import { ReactFlowProvider } from "@xyflow/react";
-import { getGraphData, getNodeOptions } from "@/lib/queries";
+import { getGraphCatalogNodes, getGraphData, getResearchGraphs } from "@/lib/queries";
 import { GraphCanvas } from "@/components/graph/GraphCanvas";
+import { ResearchGraphBar } from "@/components/graph/ResearchGraphBar";
 
 export const dynamic = "force-dynamic";
 
-export default async function GraphPage() {
-  const [{ nodes, relations }, nodeOptions] = await Promise.all([getGraphData(), getNodeOptions()]);
+export default async function GraphPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ graph?: string | string[] }>;
+}) {
+  const params = await searchParams;
+  const requestedGraphId = typeof params.graph === "string" ? params.graph : undefined;
+  const [graphData, graphs, catalogNodes] = await Promise.all([
+    getGraphData(requestedGraphId),
+    getResearchGraphs(),
+    getGraphCatalogNodes(),
+  ]);
+  const { graph, nodes, relations } = graphData;
+
+  if (!graph) {
+    return <div className="p-6 text-sm text-text-faint">Aucun graphe disponible.</div>;
+  }
+
+  const graphSummaries = graphs.map((item) => ({
+    id: item.id,
+    name: item.name,
+    isDefault: item.isDefault,
+    nodeCount: item._count.nodes,
+  }));
+  const activeGraph =
+    graphSummaries.find((item) => item.id === graph.id) ??
+    ({
+      id: graph.id,
+      name: graph.name,
+      isDefault: graph.isDefault,
+      nodeCount: nodes.length,
+    } as const);
+  const nodeOptions = nodes
+    .map((node) => ({ id: node.id, label: node.label, type: node.type }))
+    .sort((a, b) => a.label.localeCompare(b.label, "fr"));
 
   return (
-    <div className="h-full">
-      <Suspense fallback={<div className="p-6 text-sm text-text-faint">Chargement du graphe…</div>}>
-        <ReactFlowProvider>
-          <GraphCanvas
-            dbNodes={nodes.map((n) => ({
-              id: n.id,
-              label: n.label,
-              type: n.type,
-              description: n.description,
-              positionX: n.positionX,
-              positionY: n.positionY,
-              companyId: n.companyId,
-              themeId: n.themeId,
-              country: n.company?.country ?? null,
-              peaEligible: n.company?.peaEligible ?? null,
-            }))}
-            dbRelations={relations.map((r) => ({
-              id: r.id,
-              type: r.type,
-              strength: r.strength,
-              description: r.description,
-              sourceNodeId: r.sourceNodeId,
-              targetNodeId: r.targetNodeId,
-            }))}
-            nodeOptions={nodeOptions}
-          />
-        </ReactFlowProvider>
-      </Suspense>
+    <div className="flex h-full flex-col">
+      <ResearchGraphBar
+        graphs={graphSummaries}
+        activeGraph={activeGraph}
+        catalogNodes={catalogNodes}
+        includedNodeIds={nodes.map((node) => node.id)}
+      />
+      <div className="min-h-0 flex-1">
+        <Suspense
+          fallback={<div className="p-6 text-sm text-text-faint">Chargement du graphe…</div>}
+        >
+          <ReactFlowProvider>
+            <GraphCanvas
+              graphId={graph.id}
+              dbNodes={nodes.map((node) => ({
+                id: node.id,
+                label: node.label,
+                type: node.type,
+                description: node.description,
+                positionX: node.positionX,
+                positionY: node.positionY,
+                companyId: node.companyId,
+                themeId: node.themeId,
+                country: node.company?.country ?? null,
+                peaEligible: node.company?.peaEligible ?? null,
+              }))}
+              dbRelations={relations.map((relation) => ({
+                id: relation.id,
+                type: relation.type,
+                strength: relation.strength,
+                description: relation.description,
+                sourceNodeId: relation.sourceNodeId,
+                targetNodeId: relation.targetNodeId,
+              }))}
+              nodeOptions={nodeOptions}
+            />
+          </ReactFlowProvider>
+        </Suspense>
+      </div>
     </div>
   );
 }

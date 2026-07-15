@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { themeSchema } from "@/lib/validations";
 import { ok, fail, zodFieldErrors, type ActionResult } from "@/lib/action-result";
 import { slugify } from "@/lib/utils";
-import { nextNodePosition } from "@/lib/graph-helpers";
+import { addNodeToDefaultGraph, nextNodePosition } from "@/lib/graph-helpers";
 
 async function uniqueSlug(name: string, excludeId?: string): Promise<string> {
   const base = slugify(name) || "theme";
@@ -36,7 +36,7 @@ export async function createTheme(
     const slug = await uniqueSlug(parsed.data.name);
     const theme = await prisma.theme.create({ data: { ...parsed.data, slug } });
     const pos = await nextNodePosition();
-    await prisma.graphNode.create({
+    const graphNode = await prisma.graphNode.create({
       data: {
         label: theme.name,
         type: "THEME",
@@ -46,6 +46,7 @@ export async function createTheme(
         positionY: pos.y,
       },
     });
+    await addNodeToDefaultGraph(graphNode.id, pos);
     revalidatePath("/themes");
     revalidatePath("/graph");
     revalidatePath("/");

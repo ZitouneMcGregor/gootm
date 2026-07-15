@@ -6,12 +6,16 @@ import {
   LayoutDashboard,
   Share2,
   Building2,
+  Briefcase,
+  Eye,
   Layers,
   StickyNote,
   Download,
   Settings,
   PanelLeftClose,
   PanelLeft,
+  Moon,
+  Sun,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -19,6 +23,8 @@ const mainNav = [
   { href: "/", label: "Vue d'ensemble", icon: LayoutDashboard, exact: true },
   { href: "/graph", label: "Graphe", icon: Share2 },
   { href: "/companies", label: "Entreprises", icon: Building2 },
+  { href: "/portfolio", label: "Portefeuille", icon: Briefcase },
+  { href: "/watchlist", label: "Liste de suivi", icon: Eye },
   { href: "/themes", label: "Thèmes", icon: Layers },
   { href: "/notes", label: "Notes", icon: StickyNote },
 ];
@@ -31,9 +37,13 @@ const bottomNav = [
 export function AppSidebar({
   collapsed,
   onToggle,
+  lightMode,
+  onToggleTheme,
 }: {
   collapsed: boolean;
   onToggle: () => void;
+  lightMode: boolean;
+  onToggleTheme: () => void;
 }) {
   const pathname = usePathname();
 
@@ -94,6 +104,41 @@ export function AppSidebar({
       </nav>
 
       <div className="space-y-0.5 border-t border-border p-2">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={lightMode}
+          aria-label={lightMode ? "Désactiver le mode clair" : "Activer le mode clair"}
+          title={collapsed ? (lightMode ? "Mode clair activé" : "Mode sombre activé") : undefined}
+          onClick={onToggleTheme}
+          className={cn(
+            "flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-text",
+            collapsed && "justify-center px-0"
+          )}
+        >
+          {lightMode ? (
+            <Sun size={18} aria-hidden="true" className="flex-shrink-0" />
+          ) : (
+            <Moon size={18} aria-hidden="true" className="flex-shrink-0" />
+          )}
+          {!collapsed && <span className="flex-1 text-left">Mode clair</span>}
+          <span
+            aria-hidden="true"
+            className={cn(
+              "relative h-5 w-9 flex-shrink-0 rounded-full transition-colors",
+              lightMode ? "bg-accent" : "bg-border-strong"
+            )}
+          >
+            <span
+              style={{
+                left: 2,
+                transform: lightMode ? "translateX(16px)" : "translateX(0)",
+                transition: "transform 200ms",
+              }}
+              className="absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm"
+            />
+          </span>
+        </button>
         {bottomNav.map((item) => {
           const Icon = item.icon;
           return (

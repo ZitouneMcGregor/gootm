@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Building2, Layers, StickyNote, ArrowRight } from "lucide-react";
-import { getOverview } from "@/lib/queries";
+import { getOverview, getPortfolio, getWatchlist } from "@/lib/queries";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { MarketSnapshot } from "@/components/portfolio/MarketSnapshot";
 import { Card } from "@/components/ui/Card";
 import { CompanyStatusBadge, ConvictionBadge, ThemeStatusBadge } from "@/components/shared/Badges";
 import { NOTE_TYPE_LABELS } from "@/lib/labels";
@@ -16,7 +17,8 @@ const kindMeta = {
 };
 
 export default async function OverviewPage() {
-  const { recent, activeThemes, followedCompanies, recentNotes } = await getOverview();
+  const [{ recent, activeThemes, followedCompanies, recentNotes }, positions, watchlist] =
+    await Promise.all([getOverview(), getPortfolio(), getWatchlist()]);
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 p-6">
@@ -45,7 +47,7 @@ export default async function OverviewPage() {
                       {Meta.label}
                       <span className="ml-auto">{relativeDate(item.updatedAt)}</span>
                     </div>
-                    <div className="mt-1.5 truncate font-medium text-text group-hover:text-white">
+                    <div className="mt-1.5 truncate font-medium text-text">
                       {item.name}
                     </div>
                     {item.description && (
@@ -58,6 +60,11 @@ export default async function OverviewPage() {
           </div>
         )}
       </section>
+
+      {/* Portefeuille & liste de suivi */}
+      {(positions.length > 0 || watchlist.length > 0) && (
+        <MarketSnapshot positions={positions} watchlist={watchlist} />
+      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Recherches actives */}

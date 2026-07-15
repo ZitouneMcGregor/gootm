@@ -197,6 +197,58 @@ export const nodePositionSchema = z.object({
 });
 
 // ---------------------------------------------------------------------------
+// Portefeuille & liste de suivi
+// ---------------------------------------------------------------------------
+
+// Nombre saisi dans un <input> texte : accepte la virgule décimale française.
+const numberFromInput = z
+  .string()
+  .trim()
+  .transform((v) => Number(v.replace(/\s/g, "").replace(",", ".")));
+
+const requiredPositiveNumber = (label: string) =>
+  numberFromInput.refine((v) => Number.isFinite(v) && v > 0, {
+    message: `${label} doit être un nombre positif`,
+  });
+
+const optionalPositiveNumber = (label: string) =>
+  z
+    .string()
+    .trim()
+    .transform((v) => (v === "" ? undefined : Number(v.replace(/\s/g, "").replace(",", "."))))
+    .optional()
+    .refine((v) => v === undefined || (Number.isFinite(v) && v > 0), {
+      message: `${label} doit être un nombre positif`,
+    });
+
+const symbolField = z
+  .string()
+  .trim()
+  .min(1, "Le symbole est requis")
+  .max(20, "Symbole trop long")
+  .transform((v) => v.toUpperCase());
+
+export const positionSchema = z.object({
+  symbol: symbolField,
+  name: z.string().trim().min(1, "Le nom est requis"),
+  quantity: requiredPositiveNumber("La quantité"),
+  buyPrice: requiredPositiveNumber("Le PRU"),
+  buyDate: optionalDate,
+  note: optionalText,
+  companyId: optionalText,
+});
+export type PositionInput = z.infer<typeof positionSchema>;
+
+export const watchlistItemSchema = z.object({
+  symbol: symbolField,
+  name: z.string().trim().min(1, "Le nom est requis"),
+  targetPrice: optionalPositiveNumber("L'objectif de cours"),
+  note: optionalText,
+  companyId: optionalText,
+});
+export type WatchlistItemInput = z.infer<typeof watchlistItemSchema>;
+
+// ---------------------------------------------------------------------------
 // Relation
 // ---------------------------------------------------------------------------
 export const relationSchema = z

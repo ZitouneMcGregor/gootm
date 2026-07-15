@@ -49,7 +49,7 @@ export function RelationsList({ relations }: { relations: RelationView[] }) {
               <span className="text-xs text-text-muted">{RELATION_TYPE_LABELS[r.type] ?? r.type}</span>
               <div className="min-w-0 flex-1">
                 {href ? (
-                  <Link href={href} className="inline-flex items-center gap-1 truncate font-medium text-text hover:text-white">
+                  <Link href={href} className="inline-flex items-center gap-1 truncate font-medium text-text hover:text-accent">
                     {r.otherLabel}
                     <ExternalLink size={12} className="text-text-faint" aria-hidden="true" />
                   </Link>

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { companySchema } from "@/lib/validations";
 import { ok, fail, zodFieldErrors, type ActionResult } from "@/lib/action-result";
-import { nextNodePosition } from "@/lib/graph-helpers";
+import { addNodeToDefaultGraph, nextNodePosition } from "@/lib/graph-helpers";
 
 function parseForm(formData: FormData) {
   const raw = Object.fromEntries(formData.entries());
@@ -25,7 +25,7 @@ export async function createCompany(
     const company = await prisma.company.create({ data: parsed.data });
     // Nœud de graphe associé (pour visualiser l'entreprise).
     const pos = await nextNodePosition();
-    await prisma.graphNode.create({
+    const graphNode = await prisma.graphNode.create({
       data: {
         label: company.name,
         type: "ENTREPRISE",
@@ -35,6 +35,7 @@ export async function createCompany(
         positionY: pos.y,
       },
     });
+    await addNodeToDefaultGraph(graphNode.id, pos);
     revalidatePath("/companies");
     revalidatePath("/graph");
     revalidatePath("/");

@@ -1,0 +1,162 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { watchlistItemSchema } from "@/lib/validations";
+import { ok, fail, zodFieldErrors, type ActionResult } from "@/lib/action-result";
+import { getQuote } from "@/lib/quotes";
+import { symbolsMatch } from "@/lib/symbols";
+
+function parseForm(formData: FormData) {
+  const raw = Object.fromEntries(formData.entries());
+  return watchlistItemSchema.safeParse(raw);
+}
+
+/** Retrouve l'entreprise dont le ticker correspond au symbole ("AIR" ↔ "AIR.PA"). */
+async function findCompanyBySymbol(symbol: string): Promise<string | undefined> {
+  const companies = await prisma.company.findMany({
+    where: { ticker: { not: null } },
+    select: { id: true, ticker: true },
+  });
+  return (
+    companies.find((c) => c.ticker?.toUpperCase() === symbol.toUpperCase()) ??
+    companies.find((c) => symbolsMatch(c.ticker, symbol))
+  )?.id;
+}
+
+function revalidateWatchlist(companyId?: string | null) {
+  revalidatePath("/watchlist");
+  revalidatePath("/");
+  if (companyId) revalidatePath(`/companies/${companyId}`);
+}
+
+export async function createWatchlistItem(
+  _prev: ActionResult<{ id: string }> | null,
+  formData: FormData
+): Promise<ActionResult<{ id: string }>> {
+  const parsed = parseForm(formData);
+  if (!parsed.success) {
+    return fail("Vérifie les champs du formulaire.", zodFieldErrors(parsed.error));
+  }
+  const data = parsed.data;
+
+  try {
+    // Cours au moment de l'ajout, pour afficher la variation « depuis l'ajout ».
+    const quote = await getQuote(data.symbol);
+    const companyId = data.companyId ?? (await findCompanyBySymbol(data.symbol));
+
+    const item = await prisma.watchlistItem.create({
+      data: {
+        symbol: data.symbol,
+        name: data.name,
+        targetPrice: data.targetPrice,
+        note: data.note,
+        addedPrice: quote?.price ?? null,
+        currency: quote?.currency ?? null,
+        companyId,
+      },
+    });
+
+    // Une entreprise pas encore travaillée passe « À surveiller ».
+    if (companyId) {
+      const company = await prisma.company.findUnique({ where: { id: companyId } });
+      if (company?.status === "A_DECOUVRIR") {
+        await prisma.company.update({
+          where: { id: companyId },
+          data: { status: "A_SURVEILLER" },
+        });
+        revalidatePath("/companies");
+      }
+    }
+
+    revalidateWatchlist(companyId);
+    return ok({ id: item.id });
+  } catch (e) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+      return fail("Cette valeur est déjà dans la liste de suivi.", {
+        symbol: "Symbole déjà suivi",
+      });
+    }
+    return fail("Impossible d'ajouter à la liste de suivi.");
+  }
+}
+
+export async function updateWatchlistItem(
+  id: string,
+  _prev: ActionResult<{ id: string }> | null,
+  formData: FormData
+): Promise<ActionResult<{ id: string }>> {
+  const parsed = parseForm(formData);
+  if (!parsed.success) {
+    return fail("Vérifie les champs du formulaire.", zodFieldErrors(parsed.error));
+  }
+  const data = parsed.data;
+
+  try {
+    const item = await prisma.watchlistItem.update({
+      where: { id },
+      data: {
+        symbol: data.symbol,
+        name: data.name,
+        targetPrice: data.targetPrice ?? null,
+        note: data.note ?? null,
+        companyId: data.companyId ?? null,
+      },
+    });
+    revalidateWatchlist(item.companyId);
+    return ok({ id: item.id });
+  } catch (e) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+      return fail("Cette valeur est déjà dans la liste de suivi.", {
+        symbol: "Symbole déjà suivi",
+      });
+    }
+    return fail("Impossible de mettre à jour l'élément.");
+  }
+}
+
+export async function deleteWatchlistItem(id: string): Promise<ActionResult<null>> {
+  try {
+    const item = await prisma.watchlistItem.delete({ where: { id } });
+    revalidateWatchlist(item.companyId);
+    return ok(null);
+  } catch {
+    return fail("Impossible de retirer de la liste de suivi.");
+  }
+}
+
+/** Ajout rapide depuis une fiche entreprise (bouton « Suivre »). */
+export async function followCompany(companyId: string): Promise<ActionResult<{ id: string }>> {
+  try {
+    const company = await prisma.company.findUnique({ where: { id: companyId } });
+    if (!company) return fail("Entreprise introuvable.");
+    if (!company.ticker) return fail("Renseigne d'abord un ticker sur la fiche.");
+
+    const symbol = company.ticker.toUpperCase();
+    const existing = await prisma.watchlistItem.findUnique({ where: { symbol } });
+    if (existing) return fail("Cette valeur est déjà dans la liste de suivi.");
+
+    const quote = await getQuote(symbol);
+    const item = await prisma.watchlistItem.create({
+      data: {
+        symbol,
+        name: company.name,
+        addedPrice: quote?.price ?? null,
+        currency: quote?.currency ?? null,
+        companyId,
+      },
+    });
+    if (company.status === "A_DECOUVRIR") {
+      await prisma.company.update({
+        where: { id: companyId },
+        data: { status: "A_SURVEILLER" },
+      });
+      revalidatePath("/companies");
+    }
+    revalidateWatchlist(companyId);
+    return ok({ id: item.id });
+  } catch {
+    return fail("Impossible d'ajouter à la liste de suivi.");
+  }
+}

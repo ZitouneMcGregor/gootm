@@ -46,7 +46,7 @@ export default async function ThemesPage({
             <Link key={t.id} href={`/themes/${t.id}`}>
               <Card className="group h-full px-4 py-3.5 transition-colors hover:border-border-strong">
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="truncate font-medium text-text group-hover:text-white">{t.name}</h3>
+                  <h3 className="truncate font-medium text-text">{t.name}</h3>
                   <ThemeStatusBadge status={t.status} />
                 </div>
                 {t.description && (

@@ -4,7 +4,14 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Pencil, Share2, Plus, Trash2, Globe } from "lucide-react";
-import type { Company, Note, Source, Risk } from "@prisma/client";
+import type {
+  Company,
+  Note,
+  Source,
+  Risk,
+  PortfolioPosition,
+  WatchlistItem,
+} from "@prisma/client";
 import { updateCompanyField, deleteCompany } from "@/app/actions/company";
 import type { RelationView } from "@/lib/queries";
 import { Button } from "@/components/ui/Button";
@@ -20,10 +27,17 @@ import { NotesMiniList } from "@/components/notes/NotesMiniList";
 import { NewNoteButton } from "@/components/notes/NewNoteButton";
 import { CompanyForm } from "./CompanyForm";
 import { RelationForm, type NodeOption } from "@/components/graph/RelationForm";
+import { CompanyMarketPanel } from "./CompanyMarketPanel";
 import { useToast } from "@/components/ui/Toast";
 import { cn } from "@/lib/utils";
 
-type FullCompany = Company & { notes: Note[]; sources: Source[]; risks: Risk[] };
+type FullCompany = Company & {
+  notes: Note[];
+  sources: Source[];
+  risks: Risk[];
+  positions: PortfolioPosition[];
+  watchlistItems: WatchlistItem[];
+};
 
 const THESIS_TEMPLATE = `# Thèse d'investissement
 
@@ -141,6 +155,22 @@ export function CompanyDetail({
           </div>
         </div>
       </div>
+
+      {/* Cours de Bourse (si un ticker est renseigné) */}
+      {company.ticker ? (
+        <CompanyMarketPanel
+          companyId={company.id}
+          companyName={company.name}
+          symbol={company.ticker}
+          positions={company.positions}
+          watchlistItem={company.watchlistItems[0] ?? null}
+        />
+      ) : (
+        <p className="text-xs text-text-faint">
+          Renseigne un ticker (bouton « Modifier ») pour afficher le cours et le graphique de la
+          valeur.
+        </p>
+      )}
 
       <Tabs tabs={TABS} value={tab} onValueChange={setTab} />
 

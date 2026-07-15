@@ -1,0 +1,168 @@
+"use client";
+
+import * as React from "react";
+import { useActionState } from "react";
+import { useRouter } from "next/navigation";
+import type { PortfolioPosition } from "@prisma/client";
+import { createPosition, updatePosition } from "@/app/actions/portfolio";
+import { Field } from "@/components/ui/Field";
+import { Input } from "@/components/ui/Input";
+import { Textarea } from "@/components/ui/Textarea";
+import { Select } from "@/components/ui/Select";
+import { Button } from "@/components/ui/Button";
+import { useToast } from "@/components/ui/Toast";
+import { TickerSearch } from "@/components/shared/TickerSearch";
+import { symbolsMatch } from "@/lib/symbols";
+import type { ActionResult } from "@/lib/action-result";
+
+export interface CompanyOption {
+  value: string;
+  label: string;
+  ticker: string | null;
+}
+
+export function PositionForm({
+  position,
+  defaults,
+  companies,
+  onDone,
+}: {
+  position?: PortfolioPosition;
+  defaults?: { symbol?: string; name?: string; companyId?: string };
+  companies: CompanyOption[];
+  onDone?: () => void;
+}) {
+  const router = useRouter();
+  const { toast } = useToast();
+  const isEdit = !!position;
+
+  const [name, setName] = React.useState(position?.name ?? defaults?.name ?? "");
+  const [companyId, setCompanyId] = React.useState(
+    position?.companyId ?? defaults?.companyId ?? ""
+  );
+
+  const action = isEdit
+    ? updatePosition.bind(null, position.id)
+    : (createPosition as (
+        p: ActionResult<{ id: string }> | null,
+        fd: FormData
+      ) => Promise<ActionResult<{ id: string }>>);
+
+  const [state, formAction, pending] = useActionState<
+    ActionResult<{ id: string }> | null,
+    FormData
+  >(action, null);
+
+  React.useEffect(() => {
+    if (state?.ok) {
+      toast(isEdit ? "Position mise à jour." : "Position ajoutée au portefeuille.");
+      onDone?.();
+      router.refresh();
+    } else if (state && !state.ok) {
+      toast(state.error, "error");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
+
+  const fe = state && !state.ok ? state.fieldErrors : undefined;
+
+  return (
+    <form action={formAction} className="space-y-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Field
+          label="Symbole"
+          htmlFor="pos-symbol"
+          required
+          error={fe?.symbol}
+          hint="Symbole Yahoo Finance — recherche par nom possible."
+        >
+          <TickerSearch
+            id="pos-symbol"
+            name="symbol"
+            defaultValue={position?.symbol ?? defaults?.symbol ?? ""}
+            autoFocus={!isEdit && !defaults?.symbol}
+            onSelect={(r) => {
+              setName(r.name);
+              const match =
+                companies.find(
+                  (c) => c.ticker && c.ticker.toUpperCase() === r.symbol.toUpperCase()
+                ) ?? companies.find((c) => symbolsMatch(c.ticker, r.symbol));
+              if (match) setCompanyId(match.value);
+            }}
+          />
+        </Field>
+        <Field label="Nom" htmlFor="pos-name" required error={fe?.name}>
+          <Input
+            id="pos-name"
+            name="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Airbus SE"
+          />
+        </Field>
+        <Field label="Quantité" htmlFor="pos-qty" required error={fe?.quantity}>
+          <Input
+            id="pos-qty"
+            name="quantity"
+            inputMode="decimal"
+            defaultValue={position ? String(position.quantity) : ""}
+            placeholder="10"
+          />
+        </Field>
+        <Field
+          label="PRU"
+          htmlFor="pos-price"
+          required
+          error={fe?.buyPrice}
+          hint="Prix de revient unitaire, dans la devise de cotation."
+        >
+          <Input
+            id="pos-price"
+            name="buyPrice"
+            inputMode="decimal"
+            defaultValue={position ? String(position.buyPrice) : ""}
+            placeholder="142,50"
+          />
+        </Field>
+        <Field label="Date d'achat" htmlFor="pos-date" error={fe?.buyDate}>
+          <Input
+            id="pos-date"
+            name="buyDate"
+            type="date"
+            defaultValue={
+              position?.buyDate ? new Date(position.buyDate).toISOString().slice(0, 10) : ""
+            }
+          />
+        </Field>
+        <Field
+          label="Fiche entreprise liée"
+          htmlFor="pos-company"
+          hint="Liée automatiquement si le ticker correspond."
+        >
+          <Select
+            id="pos-company"
+            name="companyId"
+            value={companyId}
+            onChange={(e) => setCompanyId(e.target.value)}
+            placeholder="Aucune"
+            options={companies.map(({ value, label }) => ({ value, label }))}
+          />
+        </Field>
+      </div>
+      <Field label="Note" htmlFor="pos-note" error={fe?.note}>
+        <Textarea
+          id="pos-note"
+          name="note"
+          defaultValue={position?.note ?? ""}
+          rows={2}
+          placeholder="Contexte de l'achat, renforcements prévus…"
+        />
+      </Field>
+      <div className="flex justify-end gap-2 pt-1">
+        <Button type="submit" variant="primary" disabled={pending}>
+          {pending ? "Enregistrement…" : isEdit ? "Enregistrer" : "Ajouter la position"}
+        </Button>
+      </div>
+    </form>
+  );
+}

@@ -31,6 +31,27 @@
     color-scheme: dark;
   }
 
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --color-bg: #f7f8fa;
+    --color-surface: #ffffff;
+    --color-surface-2: #eef1f5;
+    --color-border: #d9dee7;
+    --color-border-strong: #c0c8d4;
+
+    --color-text: #172033;
+    --color-text-muted: #526074;
+    --color-text-faint: #738096;
+
+    --color-accent: #2f6f9f;
+    --color-accent-soft: #dcecf8;
+
+    --color-positive: #267354;
+    --color-positive-soft: #e0f2e9;
+    --color-negative: #a5433c;
+    --color-negative-soft: #fae6e4;
+  }
+
   html,
   body {
     height: 100%;

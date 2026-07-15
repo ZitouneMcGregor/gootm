@@ -384,10 +384,12 @@ function countOverlaps(seed: SeedPosition[]): number {
 const nodeTypes = { entity: GraphNodeCard };
 
 export function GraphCanvas({
+  graphId,
   dbNodes,
   dbRelations,
   nodeOptions,
 }: {
+  graphId: string;
   dbNodes: DbNode[];
   dbRelations: DbRelation[];
   nodeOptions: NodeOption[];
@@ -527,11 +529,11 @@ export function GraphCanvas({
             opacity: isDimmed ? 0.1 : highlight ? 1 : selectedId ? 0.3 : 0.62,
           },
           labelStyle: {
-            fill: highlight ? family.bright : "#aab5c5",
+            fill: highlight ? family.bright : "var(--color-text-muted)",
             fontSize: 10,
             fontWeight: 600,
           },
-          labelBgStyle: { fill: "#131720", fillOpacity: 0.96 },
+          labelBgStyle: { fill: "var(--color-surface)", fillOpacity: 0.96 },
           labelBgPadding: [5, 3] as [number, number],
           labelBgBorderRadius: 4,
         };
@@ -596,9 +598,14 @@ export function GraphCanvas({
     [router]
   );
 
-  const onNodeDragStop = React.useCallback((_e: MouseEvent | TouchEvent, node: Node) => {
-    saveNodePositions([{ id: node.id, positionX: node.position.x, positionY: node.position.y }]);
-  }, []);
+  const onNodeDragStop = React.useCallback(
+    (_e: MouseEvent | TouchEvent, node: Node) => {
+      saveNodePositions(graphId, [
+        { id: node.id, positionX: node.position.x, positionY: node.position.y },
+      ]);
+    },
+    [graphId]
+  );
 
   const applyLayout = React.useCallback(
     async (layout: SeedPosition[], message?: string) => {
@@ -607,12 +614,13 @@ export function GraphCanvas({
         current.map((node) => ({ ...node, position: positionById.get(node.id) ?? node.position }))
       );
       await saveNodePositions(
+        graphId,
         layout.map(({ id, position }) => ({ id, positionX: position.x, positionY: position.y }))
       );
       requestAnimationFrame(() => rf.fitView({ duration: 550, padding: 0.2 }));
       if (message) toast(message);
     },
-    [rf, setNodes, toast]
+    [graphId, rf, setNodes, toast]
   );
 
   const organizeGraph = React.useCallback(async () => {
@@ -755,7 +763,7 @@ export function GraphCanvas({
           proOptions={{ hideAttribution: true }}
           className="bg-bg"
         >
-          <Background color="#232a36" gap={22} size={1} />
+          <Background color="var(--color-border)" gap={22} size={1} />
           <Controls className="!border-border" showInteractive={false} />
           <MiniMap
             pannable
@@ -763,7 +771,7 @@ export function GraphCanvas({
             nodeColor={(n) =>
               NODE_KIND_META[(n.data?.kind as string) ?? "TENDANCE"]?.color ?? "#555"
             }
-            maskColor="rgba(11,13,16,0.7)"
+            maskColor="color-mix(in srgb, var(--color-bg) 70%, transparent)"
             className="!border !border-border !bg-surface"
           />
         </ReactFlow>
@@ -797,7 +805,7 @@ export function GraphCanvas({
                   y1="1"
                   x2="20"
                   y2="1"
-                  stroke="#6e7a8c"
+                  stroke="var(--color-text-faint)"
                   strokeWidth="1.5"
                   strokeDasharray="4 3"
                 />
@@ -872,7 +880,7 @@ export function GraphCanvas({
         title="Nouveau nœud libre"
         className="max-w-md"
       >
-        <NodeForm onDone={() => setAddNodeOpen(false)} />
+        <NodeForm graphId={graphId} onDone={() => setAddNodeOpen(false)} />
       </Dialog>
 
       <Dialog

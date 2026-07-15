@@ -70,7 +70,7 @@ export default async function CompaniesPage({
                 {companies.map((c) => (
                   <tr key={c.id} className="group transition-colors hover:bg-surface-2">
                     <td className="px-4 py-2.5">
-                      <Link href={`/companies/${c.id}`} className="font-medium text-text hover:text-white">
+                      <Link href={`/companies/${c.id}`} className="font-medium text-text hover:text-accent">
                         {c.name}
                       </Link>
                     </td>

@@ -54,7 +54,7 @@ export function GraphFilters({
         aria-label="Vues du graphe"
       >
         <span className="mr-1 text-[11px] font-medium uppercase tracking-wide text-text-faint">
-          Vues
+          Affichage
         </span>
         {GRAPH_VIEWS.map((v) => {
           const active = view === v.id;

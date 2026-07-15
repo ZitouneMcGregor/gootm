@@ -63,7 +63,7 @@ export function SourcesList({
                         href={s.url}
                         target="_blank"
                         rel="noreferrer noopener"
-                        className="inline-flex items-center gap-1 font-medium text-text hover:text-white"
+                        className="inline-flex items-center gap-1 font-medium text-text hover:text-accent"
                       >
                         {s.title}
                         <ExternalLink size={12} className="text-text-faint" aria-hidden="true" />
