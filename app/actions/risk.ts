@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { riskSchema } from "@/lib/validations";
 import { ok, fail, zodFieldErrors, type ActionResult } from "@/lib/action-result";
+import { getCurrentUserId } from "@/lib/auth";
+import { getVisibleCompany } from "@/lib/ownership";
 
 function parseForm(formData: FormData) {
   const raw = Object.fromEntries(formData.entries());
@@ -19,7 +21,10 @@ export async function createRisk(
     return fail("Vérifie les champs du risque.", zodFieldErrors(parsed.error));
   }
   try {
-    const risk = await prisma.risk.create({ data: parsed.data });
+    const userId = await getCurrentUserId();
+    const company = await getVisibleCompany(userId, parsed.data.companyId);
+    if (!company) return fail("Entreprise introuvable.");
+    const risk = await prisma.risk.create({ data: { ...parsed.data, userId } });
     revalidatePath(`/companies/${parsed.data.companyId}`);
     return ok({ id: risk.id });
   } catch {
@@ -37,6 +42,11 @@ export async function updateRisk(
     return fail("Vérifie les champs du risque.", zodFieldErrors(parsed.error));
   }
   try {
+    const userId = await getCurrentUserId();
+    const owned = await prisma.risk.findFirst({ where: { id, userId }, select: { id: true } });
+    if (!owned) return fail("Risque introuvable.");
+    const company = await getVisibleCompany(userId, parsed.data.companyId);
+    if (!company) return fail("Entreprise introuvable.");
     const risk = await prisma.risk.update({ where: { id }, data: parsed.data });
     revalidatePath(`/companies/${risk.companyId}`);
     return ok({ id: risk.id });
@@ -47,7 +57,10 @@ export async function updateRisk(
 
 export async function deleteRisk(id: string): Promise<ActionResult<null>> {
   try {
-    const risk = await prisma.risk.delete({ where: { id } });
+    const userId = await getCurrentUserId();
+    const risk = await prisma.risk.findFirst({ where: { id, userId } });
+    if (!risk) return fail("Risque introuvable.");
+    await prisma.risk.delete({ where: { id } });
     revalidatePath(`/companies/${risk.companyId}`);
     return ok(null);
   } catch {

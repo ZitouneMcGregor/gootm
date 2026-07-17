@@ -6,6 +6,8 @@ import { positionSchema } from "@/lib/validations";
 import { ok, fail, zodFieldErrors, type ActionResult } from "@/lib/action-result";
 import { getQuote } from "@/lib/quotes";
 import { symbolsMatch } from "@/lib/symbols";
+import { getCurrentUserId } from "@/lib/auth";
+import { getVisibleCompany } from "@/lib/ownership";
 
 function parseForm(formData: FormData) {
   const raw = Object.fromEntries(formData.entries());
@@ -13,9 +15,10 @@ function parseForm(formData: FormData) {
 }
 
 /** Retrouve l'entreprise dont le ticker correspond au symbole ("AIR" ↔ "AIR.PA"). */
-async function findCompanyBySymbol(symbol: string): Promise<string | undefined> {
+async function findCompanyBySymbol(userId: string, symbol: string): Promise<string | undefined> {
+  // Cherche dans le catalogue commun et les entreprises privées de l'utilisateur.
   const companies = await prisma.company.findMany({
-    where: { ticker: { not: null } },
+    where: { ticker: { not: null }, OR: [{ userId: null }, { userId }] },
     select: { id: true, ticker: true },
   });
   return (
@@ -41,9 +44,13 @@ export async function createPosition(
   const data = parsed.data;
 
   try {
+    const userId = await getCurrentUserId();
+    const companyId = data.companyId ?? (await findCompanyBySymbol(userId, data.symbol));
+    if (companyId && !(await getVisibleCompany(userId, companyId))) {
+      return fail("Entreprise introuvable.");
+    }
     // Devise mémorisée à l'ajout (le cours reste récupéré en direct par la suite).
     const quote = await getQuote(data.symbol);
-    const companyId = data.companyId ?? (await findCompanyBySymbol(data.symbol));
 
     const position = await prisma.portfolioPosition.create({
       data: {
@@ -55,14 +62,17 @@ export async function createPosition(
         note: data.note,
         currency: quote?.currency ?? null,
         companyId,
+        userId,
       },
     });
 
-    // Une entreprise dont on détient des titres passe « En portefeuille ».
+    // Une entreprise dont on détient des titres passe « En portefeuille »
+    // (dans MA fiche de recherche — suivie automatiquement si besoin).
     if (companyId) {
-      await prisma.company.update({
-        where: { id: companyId },
-        data: { status: "EN_PORTEFEUILLE" },
+      await prisma.userCompany.upsert({
+        where: { userId_companyId: { userId, companyId } },
+        create: { userId, companyId, status: "EN_PORTEFEUILLE" },
+        update: { status: "EN_PORTEFEUILLE" },
       });
       revalidatePath("/companies");
     }
@@ -86,6 +96,15 @@ export async function updatePosition(
   const data = parsed.data;
 
   try {
+    const userId = await getCurrentUserId();
+    const owned = await prisma.portfolioPosition.findFirst({
+      where: { id, userId },
+      select: { id: true },
+    });
+    if (!owned) return fail("Position introuvable.");
+    if (data.companyId && !(await getVisibleCompany(userId, data.companyId))) {
+      return fail("Entreprise introuvable.");
+    }
     const quote = await getQuote(data.symbol);
     const position = await prisma.portfolioPosition.update({
       where: { id },
@@ -109,7 +128,10 @@ export async function updatePosition(
 
 export async function deletePosition(id: string): Promise<ActionResult<null>> {
   try {
-    const position = await prisma.portfolioPosition.delete({ where: { id } });
+    const userId = await getCurrentUserId();
+    const position = await prisma.portfolioPosition.findFirst({ where: { id, userId } });
+    if (!position) return fail("Position introuvable.");
+    await prisma.portfolioPosition.delete({ where: { id } });
     revalidatePortfolio(position.companyId);
     return ok(null);
   } catch {

@@ -7,13 +7,15 @@ function hexPoints(radius: number, rotationDeg = 0): string {
   const points: string[] = [];
   for (let i = 0; i < 6; i++) {
     const angle = (Math.PI / 180) * (60 * i + rotationDeg);
-    points.push(`${(cx + radius * Math.cos(angle)).toFixed(2)},${(cy + radius * Math.sin(angle)).toFixed(2)}`);
+    points.push(
+      `${(cx + radius * Math.cos(angle)).toFixed(2)},${(cy + radius * Math.sin(angle)).toFixed(2)}`
+    );
   }
   return points.join(" ");
 }
 
 /**
- * Logo gootm — hexagones concentriques avec un cœur accentué.
+ * Logo Gootm — réseau concentrique avec un cœur accentué.
  * `animated` fait tourner les anneaux et pulser le cœur (état de chargement).
  */
 export function Logo({
@@ -32,7 +34,7 @@ export function Logo({
       height={size}
       className={className}
       role="img"
-      aria-label="gootm"
+      aria-label="Gootm"
     >
       <polygon
         points={hexPoints(27)}

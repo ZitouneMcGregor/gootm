@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { nodeSchema, relationSchema, nodePositionSchema } from "@/lib/validations";
 import { ok, fail, zodFieldErrors, type ActionResult } from "@/lib/action-result";
 import { addNodeToDefaultGraph, nextNodePosition, nodePositionAt } from "@/lib/graph-helpers";
+import { getCurrentUserId } from "@/lib/auth";
 import { z } from "zod";
 
 /** Enregistre les positions des nœuds après déplacement (drag). */
@@ -16,6 +17,12 @@ export async function saveNodePositions(
   const parsed = z.array(nodePositionSchema).safeParse(positions);
   if (!parsed.success) return fail("Positions invalides.");
   try {
+    const userId = await getCurrentUserId();
+    const owned = await prisma.researchGraph.findFirst({
+      where: { id: graphId, userId },
+      select: { id: true },
+    });
+    if (!owned) return fail("Graphe introuvable.");
     await prisma.$transaction(
       parsed.data.map((p) =>
         prisma.researchGraphNode.update({
@@ -40,7 +47,8 @@ export async function createNode(
     return fail("Vérifie les champs du nœud.", zodFieldErrors(parsed.error));
   }
   try {
-    const pos = await nextNodePosition();
+    const userId = await getCurrentUserId();
+    const pos = await nextNodePosition(userId);
     const node = await prisma.graphNode.create({
       data: {
         label: parsed.data.label,
@@ -48,13 +56,14 @@ export async function createNode(
         description: parsed.data.description,
         positionX: pos.x,
         positionY: pos.y,
+        userId,
       },
     });
-    await addNodeToDefaultGraph(node.id, pos);
+    await addNodeToDefaultGraph(userId, node.id, pos);
     const graphId = typeof raw.graphId === "string" ? raw.graphId : undefined;
     if (graphId) {
-      const graph = await prisma.researchGraph.findUnique({
-        where: { id: graphId },
+      const graph = await prisma.researchGraph.findFirst({
+        where: { id: graphId, userId },
         select: { id: true, isDefault: true, _count: { select: { nodes: true } } },
       });
       if (graph && !graph.isDefault) {
@@ -100,10 +109,11 @@ export async function createGraphBlock(input: {
   if (!parsed.success) return fail("Vérifie le libellé et la taille du bloc.");
 
   try {
+    const userId = await getCurrentUserId();
     const [graph, defaultGraph] = await Promise.all([
-      prisma.researchGraph.findUnique({ where: { id: parsed.data.graphId } }),
+      prisma.researchGraph.findFirst({ where: { id: parsed.data.graphId, userId } }),
       prisma.researchGraph.findFirst({
-        where: { isDefault: true },
+        where: { userId, isDefault: true },
         include: { _count: { select: { nodes: true } } },
       }),
     ]);
@@ -119,6 +129,7 @@ export async function createGraphBlock(input: {
           positionY: parsed.data.positionY,
           width: parsed.data.width,
           height: parsed.data.height,
+          userId,
         },
       });
 
@@ -162,10 +173,17 @@ export async function createResearchGraph(input: {
   const parsed = researchGraphInput.safeParse(input);
   if (!parsed.success) return fail("Vérifie le nom et les nœuds du graphe.");
   try {
-    const nodeIds = [...new Set(parsed.data.nodeIds)];
+    const userId = await getCurrentUserId();
+    // On ne garde que les nœuds appartenant à l'utilisateur.
+    const owned = await prisma.graphNode.findMany({
+      where: { userId, id: { in: [...new Set(parsed.data.nodeIds)] } },
+      select: { id: true },
+    });
+    const nodeIds = owned.map((n) => n.id);
     const graph = await prisma.researchGraph.create({
       data: {
         name: parsed.data.name,
+        userId,
         nodes: {
           create: nodeIds.map((nodeId, index) => {
             const position = nodePositionAt(index);
@@ -189,13 +207,18 @@ export async function updateResearchGraph(input: {
   const parsed = researchGraphInput.safeParse(input);
   if (!input.id || !parsed.success) return fail("Graphe invalide.");
   try {
-    const graph = await prisma.researchGraph.findUnique({
-      where: { id: input.id },
+    const userId = await getCurrentUserId();
+    const graph = await prisma.researchGraph.findFirst({
+      where: { id: input.id, userId },
       include: { nodes: { select: { nodeId: true } } },
     });
     if (!graph || graph.isDefault) return fail("La vue complète ne peut pas être modifiée.");
 
-    const nodeIds = [...new Set(parsed.data.nodeIds)];
+    const owned = await prisma.graphNode.findMany({
+      where: { userId, id: { in: [...new Set(parsed.data.nodeIds)] } },
+      select: { id: true },
+    });
+    const nodeIds = owned.map((n) => n.id);
     const currentIds = new Set(graph.nodes.map((membership) => membership.nodeId));
     const addedIds = nodeIds.filter((id) => !currentIds.has(id));
     await prisma.$transaction([
@@ -228,10 +251,12 @@ export async function updateResearchGraph(input: {
 
 export async function deleteResearchGraph(id: string): Promise<ActionResult<{ id: string }>> {
   try {
-    const graph = await prisma.researchGraph.findUnique({ where: { id } });
+    const userId = await getCurrentUserId();
+    const graph = await prisma.researchGraph.findFirst({ where: { id, userId } });
     if (!graph || graph.isDefault) return fail("Ce graphe ne peut pas être supprimé.");
     await prisma.researchGraph.delete({ where: { id } });
     const fallback = await prisma.researchGraph.findFirst({
+      where: { userId },
       orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }],
       select: { id: true },
     });
@@ -245,7 +270,8 @@ export async function deleteResearchGraph(id: string): Promise<ActionResult<{ id
 
 export async function deleteNode(id: string): Promise<ActionResult<null>> {
   try {
-    const node = await prisma.graphNode.findUnique({ where: { id } });
+    const userId = await getCurrentUserId();
+    const node = await prisma.graphNode.findFirst({ where: { id, userId } });
     if (!node) return fail("Nœud introuvable.");
     if (node.companyId || node.themeId) {
       return fail("Ce nœud est lié à une entreprise ou un thème : supprime l'entité elle-même.");
@@ -268,7 +294,11 @@ export async function createRelation(
     return fail("Vérifie la relation.", zodFieldErrors(parsed.error));
   }
   try {
-    const relation = await prisma.relation.create({ data: parsed.data });
+    const userId = await getCurrentUserId();
+    if (!(await ownsBothNodes(userId, parsed.data.sourceNodeId, parsed.data.targetNodeId))) {
+      return fail("Nœuds introuvables.");
+    }
+    const relation = await prisma.relation.create({ data: { ...parsed.data, userId } });
     revalidatePath("/graph");
     revalidatePath("/companies");
     revalidatePath("/themes");
@@ -276,6 +306,14 @@ export async function createRelation(
   } catch {
     return fail("Impossible de créer la relation.");
   }
+}
+
+/** Vérifie que les deux nœuds d'une relation appartiennent bien à l'utilisateur. */
+async function ownsBothNodes(userId: string, sourceNodeId: string, targetNodeId: string) {
+  const count = await prisma.graphNode.count({
+    where: { userId, id: { in: [sourceNodeId, targetNodeId] } },
+  });
+  return count === 2;
 }
 
 /** Variante directe (utilisée par le drag « connect » de React Flow). */
@@ -291,7 +329,11 @@ export async function createRelationDirect(input: {
     return fail("Relation invalide.", zodFieldErrors(parsed.error));
   }
   try {
-    const relation = await prisma.relation.create({ data: parsed.data });
+    const userId = await getCurrentUserId();
+    if (!(await ownsBothNodes(userId, parsed.data.sourceNodeId, parsed.data.targetNodeId))) {
+      return fail("Nœuds introuvables.");
+    }
+    const relation = await prisma.relation.create({ data: { ...parsed.data, userId } });
     revalidatePath("/graph");
     return ok({ id: relation.id });
   } catch {
@@ -301,7 +343,9 @@ export async function createRelationDirect(input: {
 
 export async function deleteRelation(id: string): Promise<ActionResult<null>> {
   try {
-    await prisma.relation.delete({ where: { id } });
+    const userId = await getCurrentUserId();
+    const deleted = await prisma.relation.deleteMany({ where: { id, userId } });
+    if (deleted.count === 0) return fail("Relation introuvable.");
     revalidatePath("/graph");
     revalidatePath("/companies");
     revalidatePath("/themes");

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { getCurrentUserId } from "@/lib/auth";
 import { SettingsContent } from "@/components/settings/SettingsContent";
 import type { TranslationKey } from "@/components/i18n/LanguageProvider";
 
@@ -17,16 +18,17 @@ function describeDatabase(): { host: string; name: string } {
 
 export default async function SettingsPage() {
   const db = describeDatabase();
+  const userId = await getCurrentUserId();
 
   const [companies, themes, notes, sources, risks, relations, nodes, graphs] = await Promise.all([
-    prisma.company.count(),
-    prisma.theme.count(),
-    prisma.note.count(),
-    prisma.source.count(),
-    prisma.risk.count(),
-    prisma.relation.count(),
-    prisma.graphNode.count(),
-    prisma.researchGraph.count(),
+    prisma.userCompany.count({ where: { userId } }),
+    prisma.theme.count({ where: { userId } }),
+    prisma.note.count({ where: { userId } }),
+    prisma.source.count({ where: { userId } }),
+    prisma.risk.count({ where: { userId } }),
+    prisma.relation.count({ where: { userId } }),
+    prisma.graphNode.count({ where: { userId } }),
+    prisma.researchGraph.count({ where: { userId } }),
   ]);
 
   const stats: Array<{ key: TranslationKey; value: number }> = [

@@ -14,21 +14,21 @@ export function nodePositionAt(index: number): { x: number; y: number } {
  * Calcule une position initiale « cohérente » pour un nouveau nœud :
  * une grille en spirale douce autour du centre, sans algorithme complexe.
  */
-export async function nextNodePosition(): Promise<{ x: number; y: number }> {
-  const count = await prisma.graphNode.count();
+export async function nextNodePosition(userId: string): Promise<{ x: number; y: number }> {
+  const count = await prisma.graphNode.count({ where: { userId } });
   return nodePositionAt(count);
 }
 
-/** Ajoute un nouveau nœud à la vue complète créée par la migration. */
+/**
+ * Ajoute un nouveau nœud à la vue complète de l'utilisateur.
+ * La vue par défaut est créée à la volée si elle n'existe pas encore.
+ */
 export async function addNodeToDefaultGraph(
+  userId: string,
   nodeId: string,
   position: { x: number; y: number }
 ): Promise<void> {
-  const graph = await prisma.researchGraph.findFirst({
-    where: { isDefault: true },
-    select: { id: true },
-  });
-  if (!graph) return;
+  const graph = await getOrCreateDefaultGraph(userId);
   await prisma.researchGraphNode.upsert({
     where: { graphId_nodeId: { graphId: graph.id, nodeId } },
     create: {
@@ -38,5 +38,18 @@ export async function addNodeToDefaultGraph(
       positionY: position.y,
     },
     update: {},
+  });
+}
+
+/** Récupère (ou crée) la vue complète « par défaut » de l'utilisateur. */
+export async function getOrCreateDefaultGraph(userId: string): Promise<{ id: string }> {
+  const existing = await prisma.researchGraph.findFirst({
+    where: { userId, isDefault: true },
+    select: { id: true },
+  });
+  if (existing) return existing;
+  return prisma.researchGraph.create({
+    data: { name: "Vue complète", isDefault: true, userId },
+    select: { id: true },
   });
 }

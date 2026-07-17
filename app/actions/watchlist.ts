@@ -7,6 +7,8 @@ import { watchlistItemSchema } from "@/lib/validations";
 import { ok, fail, zodFieldErrors, type ActionResult } from "@/lib/action-result";
 import { getQuote } from "@/lib/quotes";
 import { symbolsMatch } from "@/lib/symbols";
+import { getCurrentUserId } from "@/lib/auth";
+import { getVisibleCompany } from "@/lib/ownership";
 
 function parseForm(formData: FormData) {
   const raw = Object.fromEntries(formData.entries());
@@ -14,9 +16,10 @@ function parseForm(formData: FormData) {
 }
 
 /** Retrouve l'entreprise dont le ticker correspond au symbole ("AIR" ↔ "AIR.PA"). */
-async function findCompanyBySymbol(symbol: string): Promise<string | undefined> {
+async function findCompanyBySymbol(userId: string, symbol: string): Promise<string | undefined> {
+  // Cherche dans le catalogue commun et les entreprises privées de l'utilisateur.
   const companies = await prisma.company.findMany({
-    where: { ticker: { not: null } },
+    where: { ticker: { not: null }, OR: [{ userId: null }, { userId }] },
     select: { id: true, ticker: true },
   });
   return (
@@ -42,9 +45,13 @@ export async function createWatchlistItem(
   const data = parsed.data;
 
   try {
+    const userId = await getCurrentUserId();
+    const companyId = data.companyId ?? (await findCompanyBySymbol(userId, data.symbol));
+    if (companyId && !(await getVisibleCompany(userId, companyId))) {
+      return fail("Entreprise introuvable.");
+    }
     // Cours au moment de l'ajout, pour afficher la variation « depuis l'ajout ».
     const quote = await getQuote(data.symbol);
-    const companyId = data.companyId ?? (await findCompanyBySymbol(data.symbol));
 
     const item = await prisma.watchlistItem.create({
       data: {
@@ -55,16 +62,21 @@ export async function createWatchlistItem(
         addedPrice: quote?.price ?? null,
         currency: quote?.currency ?? null,
         companyId,
+        userId,
       },
     });
 
-    // Une entreprise pas encore travaillée passe « À surveiller ».
+    // Une entreprise pas encore travaillée passe « À surveiller »
+    // (dans MA fiche de recherche — suivie automatiquement si besoin).
     if (companyId) {
-      const company = await prisma.company.findUnique({ where: { id: companyId } });
-      if (company?.status === "A_DECOUVRIR") {
-        await prisma.company.update({
-          where: { id: companyId },
-          data: { status: "A_SURVEILLER" },
+      const research = await prisma.userCompany.findUnique({
+        where: { userId_companyId: { userId, companyId } },
+      });
+      if (!research || research.status === "A_DECOUVRIR") {
+        await prisma.userCompany.upsert({
+          where: { userId_companyId: { userId, companyId } },
+          create: { userId, companyId, status: "A_SURVEILLER" },
+          update: { status: "A_SURVEILLER" },
         });
         revalidatePath("/companies");
       }
@@ -94,6 +106,15 @@ export async function updateWatchlistItem(
   const data = parsed.data;
 
   try {
+    const userId = await getCurrentUserId();
+    const owned = await prisma.watchlistItem.findFirst({
+      where: { id, userId },
+      select: { id: true },
+    });
+    if (!owned) return fail("Élément introuvable.");
+    if (data.companyId && !(await getVisibleCompany(userId, data.companyId))) {
+      return fail("Entreprise introuvable.");
+    }
     const item = await prisma.watchlistItem.update({
       where: { id },
       data: {
@@ -118,7 +139,10 @@ export async function updateWatchlistItem(
 
 export async function deleteWatchlistItem(id: string): Promise<ActionResult<null>> {
   try {
-    const item = await prisma.watchlistItem.delete({ where: { id } });
+    const userId = await getCurrentUserId();
+    const item = await prisma.watchlistItem.findFirst({ where: { id, userId } });
+    if (!item) return fail("Élément introuvable.");
+    await prisma.watchlistItem.delete({ where: { id } });
     revalidateWatchlist(item.companyId);
     return ok(null);
   } catch {
@@ -129,12 +153,13 @@ export async function deleteWatchlistItem(id: string): Promise<ActionResult<null
 /** Ajout rapide depuis une fiche entreprise (bouton « Suivre »). */
 export async function followCompany(companyId: string): Promise<ActionResult<{ id: string }>> {
   try {
-    const company = await prisma.company.findUnique({ where: { id: companyId } });
+    const userId = await getCurrentUserId();
+    const company = await getVisibleCompany(userId, companyId);
     if (!company) return fail("Entreprise introuvable.");
     if (!company.ticker) return fail("Renseigne d'abord un ticker sur la fiche.");
 
     const symbol = company.ticker.toUpperCase();
-    const existing = await prisma.watchlistItem.findUnique({ where: { symbol } });
+    const existing = await prisma.watchlistItem.findFirst({ where: { userId, symbol } });
     if (existing) return fail("Cette valeur est déjà dans la liste de suivi.");
 
     const quote = await getQuote(symbol);
@@ -145,12 +170,17 @@ export async function followCompany(companyId: string): Promise<ActionResult<{ i
         addedPrice: quote?.price ?? null,
         currency: quote?.currency ?? null,
         companyId,
+        userId,
       },
     });
-    if (company.status === "A_DECOUVRIR") {
-      await prisma.company.update({
-        where: { id: companyId },
-        data: { status: "A_SURVEILLER" },
+    const research = await prisma.userCompany.findUnique({
+      where: { userId_companyId: { userId, companyId } },
+    });
+    if (!research || research.status === "A_DECOUVRIR") {
+      await prisma.userCompany.upsert({
+        where: { userId_companyId: { userId, companyId } },
+        create: { userId, companyId, status: "A_SURVEILLER" },
+        update: { status: "A_SURVEILLER" },
       });
       revalidatePath("/companies");
     }

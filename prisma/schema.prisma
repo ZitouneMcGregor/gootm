@@ -108,8 +108,40 @@ enum RelationStrength {
 // Modèles
 // ---------------------------------------------------------------------------
 
+// Utilisateur propriétaire des données.
+// Pour l'instant l'application est mono-utilisateur (un seul user créé
+// automatiquement, sans écran de connexion — cf. lib/auth.ts). Le champ userId
+// est déjà présent partout pour préparer l'authentification multi-utilisateurs.
+model User {
+  id        String   @id @default(cuid())
+  email     String?  @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  companies         Company[] // entreprises privées (non partagées au catalogue)
+  companyResearch   UserCompany[]
+  themes            Theme[]
+  notes             Note[]
+  tags              Tag[]
+  sources           Source[]
+  risks             Risk[]
+  graphNodes        GraphNode[]
+  researchGraphs    ResearchGraph[]
+  graphPublications GraphPublication[]
+  relations         Relation[]
+  positions         PortfolioPosition[]
+  watchlistItems    WatchlistItem[]
+}
+
+// Catalogue d'entreprises. Les infos générales (nom, ticker, secteur…) sont
+// factuelles et partagées entre les utilisateurs.
+// - userId NULL   → entreprise du catalogue commun (ticker validé via Yahoo).
+// - userId rempli → entreprise privée, visible uniquement par son créateur
+//   (ex. société non cotée ou ticker introuvable).
+// La recherche personnelle (statut, conviction, thèse…) vit dans UserCompany.
 model Company {
-  id          String        @id @default(cuid())
+  id          String   @id @default(cuid())
   name        String
   ticker      String?
   country     String?
@@ -117,8 +149,41 @@ model Company {
   sector      String?
   website     String?
   description String?
-  status      CompanyStatus @default(A_DECOUVRIR)
-  conviction  Conviction    @default(NON_DEFINIE)
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  research       UserCompany[]
+  notes          Note[]
+  sources        Source[]
+  risks          Risk[]
+  graphNodes     GraphNode[]
+  positions      PortfolioPosition[]
+  watchlistItems WatchlistItem[]
+
+  @@index([userId])
+  @@index([name])
+  @@index([ticker])
+}
+
+// La fiche de recherche personnelle d'un utilisateur sur une entreprise du
+// catalogue : suivi (statut, conviction), travail Markdown, et surcharges
+// facultatives des infos générales (custom* — NULL = on affiche le catalogue).
+// Plus tard, un volet « social » permettra de consulter les fiches des autres.
+model UserCompany {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  status     CompanyStatus @default(A_DECOUVRIR)
+  conviction Conviction    @default(NON_DEFINIE)
 
   // Champs Markdown (onglet Synthèse + Thèse)
   businessOverview     String?
@@ -131,18 +196,19 @@ model Company {
   openQuestions        String?
   investmentThesis     String?
 
+  // Surcharges personnelles des infos générales du catalogue.
+  customName        String?
+  customCountry     String?
+  customSector      String?
+  customWebsite     String?
+  customDescription String?
+  customPeaEligible Boolean?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  notes          Note[]
-  sources        Source[]
-  risks          Risk[]
-  graphNodes     GraphNode[]
-  positions      PortfolioPosition[]
-  watchlistItems WatchlistItem[]
-
-  @@index([name])
-  @@index([ticker])
+  @@unique([userId, companyId])
+  @@index([companyId])
 }
 
 // Position en portefeuille (une ligne = un lot ; plusieurs lots possibles par titre).
@@ -160,9 +226,13 @@ model PortfolioPosition {
   companyId String?
   company   Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
 
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@index([userId])
   @@index([symbol])
   @@index([companyId])
 }
@@ -170,7 +240,7 @@ model PortfolioPosition {
 // Valeur suivie dans la liste de suivi (un seul élément par symbole).
 model WatchlistItem {
   id          String  @id @default(cuid())
-  symbol      String  @unique
+  symbol      String
   name        String
   targetPrice Float? // objectif de cours, dans la devise de cotation
   addedPrice  Float? // cours au moment de l'ajout (pour la variation depuis l'ajout)
@@ -180,16 +250,21 @@ model WatchlistItem {
   companyId String?
   company   Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
 
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@unique([userId, symbol])
+  @@index([userId])
   @@index([companyId])
 }
 
 model Theme {
   id          String      @id @default(cuid())
   name        String
-  slug        String      @unique
+  slug        String
   description String?
   status      ThemeStatus @default(IDEE)
 
@@ -203,6 +278,9 @@ model Theme {
   bearArguments  String?
   openQuestions  String?
 
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -210,6 +288,8 @@ model Theme {
   sources    Source[]
   graphNodes GraphNode[]
 
+  @@unique([userId, slug])
+  @@index([userId])
   @@index([name])
 }
 
@@ -225,12 +305,16 @@ model Note {
   themeId String?
   theme   Theme?  @relation(fields: [themeId], references: [id], onDelete: SetNull)
 
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   tags    Tag[]
   sources Source[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@index([userId])
   @@index([title])
   @@index([companyId])
   @@index([themeId])
@@ -238,10 +322,16 @@ model Note {
 
 model Tag {
   id        String   @id @default(cuid())
-  name      String   @unique
+  name      String
   createdAt DateTime @default(now())
 
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   notes Note[]
+
+  @@unique([userId, name])
+  @@index([userId])
 }
 
 model Source {
@@ -264,9 +354,13 @@ model Source {
   noteId String?
   note   Note?   @relation(fields: [noteId], references: [id], onDelete: SetNull)
 
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@index([userId])
   @@index([companyId])
   @@index([themeId])
 }
@@ -283,9 +377,13 @@ model Risk {
   companyId String
   company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@index([userId])
   @@index([companyId])
 }
 
@@ -305,6 +403,9 @@ model GraphNode {
   themeId String?
   theme   Theme?  @relation(fields: [themeId], references: [id], onDelete: Cascade)
 
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -312,6 +413,7 @@ model GraphNode {
   incoming         Relation[]          @relation("TargetNode")
   graphMemberships ResearchGraphNode[]
 
+  @@index([userId])
   @@index([type])
 }
 
@@ -324,9 +426,39 @@ model ResearchGraph {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  nodes ResearchGraphNode[]
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  nodes        ResearchGraphNode[]
+  publications GraphPublication[]
+
+  @@index([userId])
   @@index([updatedAt])
+}
+
+// Copie figée et explicitement partageable d'un graphe. Le lien public ne lit
+// jamais les données de recherche privées : uniquement le snapshot JSON.
+model GraphPublication {
+  id       String @id @default(cuid())
+  token    String @unique
+  title    String
+  snapshot Json
+
+  isActive Boolean @default(true)
+  version  Int     @default(1)
+
+  userId String
+  owner  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  graphId String
+  graph   ResearchGraph @relation(fields: [graphId], references: [id], onDelete: Cascade)
+
+  publishedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, graphId])
+  @@index([userId])
+  @@index([graphId])
 }
 
 model ResearchGraphNode {
@@ -355,9 +487,13 @@ model Relation {
   targetNodeId String
   targetNode   GraphNode @relation("TargetNode", fields: [targetNodeId], references: [id], onDelete: Cascade)
 
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@index([userId])
   @@index([sourceNodeId])
   @@index([targetNodeId])
 }

@@ -2,8 +2,25 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { FolderKanban, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import {
+  Ban,
+  Copy,
+  ExternalLink,
+  FolderKanban,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Search,
+  Share2,
+  Trash2,
+} from "lucide-react";
 import { createResearchGraph, deleteResearchGraph, updateResearchGraph } from "@/app/actions/graph";
+import {
+  getGraphPublicationStatus,
+  publishGraphPublication,
+  revokeGraphPublication,
+  type GraphPublicationStatus,
+} from "@/app/actions/graph-publication";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
@@ -72,6 +89,27 @@ export function ResearchGraphBar({
       deleteDescription:
         "Les entreprises, les thèmes et leurs relations resteront disponibles ailleurs.",
       deleted: "Graphe supprimé.",
+      share: "Partager",
+      shareGraph: "Partager le graphe",
+      shareDescription:
+        "Crée un lien non répertorié vers une copie figée du graphe, sans notes, sources ni portefeuille.",
+      checkingShare: "Vérification du partage…",
+      notShared: "Ce graphe n'est pas encore partagé.",
+      notSharedDescription:
+        "La publication crée un snapshot en lecture seule. Les modifications futures restent privées jusqu'à l'actualisation.",
+      publish: "Créer le lien de partage",
+      published: "Lien actif",
+      shareVersion: "Version",
+      shareLink: "Lien non répertorié",
+      copyLink: "Copier le lien",
+      copied: "Lien copié.",
+      copyFailed: "Impossible de copier automatiquement le lien.",
+      preview: "Ouvrir l'aperçu",
+      refreshShare: "Actualiser le snapshot",
+      shareCreated: "Lien de partage créé.",
+      shareRefreshed: "Snapshot public actualisé.",
+      stopSharing: "Désactiver le lien",
+      shareStopped: "Lien de partage désactivé.",
     },
     en: {
       researchGraph: "Research graph",
@@ -104,6 +142,27 @@ export function ResearchGraphBar({
       deleteDescription:
         "Companies, themes, and their relationships will remain available elsewhere.",
       deleted: "Graph deleted.",
+      share: "Share",
+      shareGraph: "Share graph",
+      shareDescription:
+        "Create an unlisted link to a frozen copy of the graph, without notes, sources, or portfolio data.",
+      checkingShare: "Checking share status…",
+      notShared: "This graph is not shared yet.",
+      notSharedDescription:
+        "Publishing creates a read-only snapshot. Future changes stay private until you refresh it.",
+      publish: "Create share link",
+      published: "Active link",
+      shareVersion: "Version",
+      shareLink: "Unlisted link",
+      copyLink: "Copy link",
+      copied: "Link copied.",
+      copyFailed: "The link could not be copied automatically.",
+      preview: "Open preview",
+      refreshShare: "Refresh snapshot",
+      shareCreated: "Share link created.",
+      shareRefreshed: "Public snapshot refreshed.",
+      stopSharing: "Disable link",
+      shareStopped: "Share link disabled.",
     },
     de: {
       researchGraph: "Recherchegraph",
@@ -136,11 +195,37 @@ export function ResearchGraphBar({
       deleteDescription:
         "Unternehmen, Themen und ihre Beziehungen bleiben an anderer Stelle verfügbar.",
       deleted: "Graph gelöscht.",
+      share: "Teilen",
+      shareGraph: "Graph teilen",
+      shareDescription:
+        "Erstellt einen nicht gelisteten Link zu einer eingefrorenen Kopie ohne Notizen, Quellen oder Portfoliodaten.",
+      checkingShare: "Freigabe wird geprüft…",
+      notShared: "Dieser Graph ist noch nicht geteilt.",
+      notSharedDescription:
+        "Die Veröffentlichung erstellt einen schreibgeschützten Snapshot. Spätere Änderungen bleiben bis zur Aktualisierung privat.",
+      publish: "Freigabelink erstellen",
+      published: "Aktiver Link",
+      shareVersion: "Version",
+      shareLink: "Nicht gelisteter Link",
+      copyLink: "Link kopieren",
+      copied: "Link kopiert.",
+      copyFailed: "Der Link konnte nicht automatisch kopiert werden.",
+      preview: "Vorschau öffnen",
+      refreshShare: "Snapshot aktualisieren",
+      shareCreated: "Freigabelink erstellt.",
+      shareRefreshed: "Öffentlicher Snapshot aktualisiert.",
+      stopSharing: "Link deaktivieren",
+      shareStopped: "Freigabelink deaktiviert.",
     },
   }[locale];
   const [pending, startTransition] = React.useTransition();
+  const [sharePending, startShareTransition] = React.useTransition();
   const [editorMode, setEditorMode] = React.useState<"create" | "manage" | null>(null);
   const [deleteOpen, setDeleteOpen] = React.useState(false);
+  const [shareOpen, setShareOpen] = React.useState(false);
+  const [shareLoading, setShareLoading] = React.useState(false);
+  const [shareStatus, setShareStatus] = React.useState<GraphPublicationStatus | null>(null);
+  const [shareUrl, setShareUrl] = React.useState("");
   const [name, setName] = React.useState("");
   const [query, setQuery] = React.useState("");
   const [selected, setSelected] = React.useState<Set<string>>(new Set());
@@ -166,6 +251,59 @@ export function ResearchGraphBar({
     setQuery("");
     setSelected(new Set(includedNodeIds));
     setEditorMode("manage");
+  }
+
+  function applyShareStatus(status: GraphPublicationStatus) {
+    setShareStatus(status);
+    setShareUrl(
+      status.active && status.token
+        ? `${window.location.origin}/shared/graphs/${encodeURIComponent(status.token)}`
+        : ""
+    );
+  }
+
+  async function openShare() {
+    setShareOpen(true);
+    setShareLoading(true);
+    setShareStatus(null);
+    setShareUrl("");
+    const result = await getGraphPublicationStatus(activeGraph.id);
+    setShareLoading(false);
+    if (!result.ok) {
+      toast(result.error, "error");
+      setShareOpen(false);
+      return;
+    }
+    applyShareStatus(result.data);
+  }
+
+  function publishShare() {
+    const refreshing = shareStatus?.active === true;
+    startShareTransition(async () => {
+      const result = await publishGraphPublication(activeGraph.id);
+      if (!result.ok) return toast(result.error, "error");
+      applyShareStatus(result.data);
+      toast(refreshing ? copy.shareRefreshed : copy.shareCreated);
+    });
+  }
+
+  function revokeShare() {
+    startShareTransition(async () => {
+      const result = await revokeGraphPublication(activeGraph.id);
+      if (!result.ok) return toast(result.error, "error");
+      applyShareStatus(result.data);
+      toast(copy.shareStopped);
+    });
+  }
+
+  async function copyShareLink() {
+    if (!shareUrl) return;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      toast(copy.copied);
+    } catch {
+      toast(copy.copyFailed, "error");
+    }
   }
 
   function toggleNode(id: string) {
@@ -259,6 +397,9 @@ export function ResearchGraphBar({
             </Button>
           </>
         )}
+        <Button size="sm" variant="secondary" onClick={() => void openShare()}>
+          <Share2 size={13} /> {copy.share}
+        </Button>
         <Button size="sm" variant="primary" onClick={openCreate}>
           <Plus size={13} /> {copy.newGraph}
         </Button>
@@ -360,6 +501,88 @@ export function ResearchGraphBar({
             </Button>
           </div>
         </div>
+      </Dialog>
+
+      <Dialog
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        title={copy.shareGraph}
+        description={copy.shareDescription}
+        className="max-w-xl"
+      >
+        {shareLoading ? (
+          <div className="flex items-center justify-center gap-2 py-10 text-sm text-text-muted">
+            <RefreshCw size={15} className="animate-spin" aria-hidden="true" />
+            {copy.checkingShare}
+          </div>
+        ) : shareStatus?.active && shareUrl ? (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-3 rounded-lg border border-positive/30 bg-positive-soft px-3 py-2.5">
+              <div className="flex items-center gap-2 text-sm font-medium text-positive">
+                <span className="h-2 w-2 rounded-full bg-positive" aria-hidden="true" />
+                {copy.published}
+              </div>
+              <span className="text-xs text-text-faint">
+                {copy.shareVersion} {shareStatus.version}
+              </span>
+            </div>
+
+            <label className="block space-y-1.5">
+              <span className="text-sm font-medium text-text">{copy.shareLink}</span>
+              <div className="flex gap-2">
+                <Input
+                  value={shareUrl}
+                  readOnly
+                  onFocus={(event) => event.currentTarget.select()}
+                  className="font-mono text-xs"
+                />
+                <Button
+                  size="icon"
+                  variant="secondary"
+                  onClick={() => void copyShareLink()}
+                  aria-label={copy.copyLink}
+                  title={copy.copyLink}
+                >
+                  <Copy size={15} />
+                </Button>
+              </div>
+            </label>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
+              <Button variant="danger" onClick={revokeShare} disabled={sharePending}>
+                <Ban size={14} /> {copy.stopSharing}
+              </Button>
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href={shareUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-surface-2 px-3.5 text-sm font-medium text-text transition-colors hover:border-border-strong"
+                >
+                  <ExternalLink size={14} /> {copy.preview}
+                </a>
+                <Button variant="primary" onClick={publishShare} disabled={sharePending}>
+                  <RefreshCw size={14} className={sharePending ? "animate-spin" : undefined} />
+                  {copy.refreshShare}
+                </Button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="rounded-lg border border-border bg-surface-2 px-4 py-3">
+              <p className="text-sm font-medium text-text">{copy.notShared}</p>
+              <p className="mt-1 text-sm leading-relaxed text-text-muted">
+                {copy.notSharedDescription}
+              </p>
+            </div>
+            <div className="flex justify-end">
+              <Button variant="primary" onClick={publishShare} disabled={sharePending}>
+                <Share2 size={14} /> {sharePending ? "…" : copy.publish}
+              </Button>
+            </div>
+          </div>
+        )}
       </Dialog>
 
       <ConfirmDialog

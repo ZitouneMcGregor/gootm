@@ -22,9 +22,19 @@ async function main() {
   await prisma.note.deleteMany();
   await prisma.tag.deleteMany();
   await prisma.theme.deleteMany();
+  await prisma.userCompany.deleteMany();
   await prisma.company.deleteMany();
 
+  // Utilisateur par défaut (application mono-utilisateur pour l'instant).
+  const { id: userId } = await prisma.user.upsert({
+    where: { id: "default-user" },
+    update: {},
+    create: { id: "default-user", email: "me@gootm.local", name: "Moi" },
+  });
+
   console.log("Création des entreprises…");
+  // Les entreprises du seed ont toutes un ticker coté → catalogue commun
+  // (userId: null). La recherche personnelle va dans UserCompany plus bas.
   const nvidia = await prisma.company.create({
     data: {
       name: "NVIDIA",
@@ -33,6 +43,12 @@ async function main() {
       sector: "Semi-conducteurs",
       website: "https://www.nvidia.com",
       description: "Concepteur de GPU et de plateformes de calcul accéléré pour l'IA.",
+    },
+  });
+  await prisma.userCompany.create({
+    data: {
+      userId,
+      companyId: nvidia.id,
       status: "THESE_COMPLETE",
       conviction: "FORTE",
       businessOverview:
@@ -62,6 +78,12 @@ async function main() {
       sector: "Équipements semi-conducteurs",
       website: "https://www.asml.com",
       description: "Fournisseur exclusif des machines de lithographie EUV.",
+    },
+  });
+  await prisma.userCompany.create({
+    data: {
+      userId,
+      companyId: asml.id,
       status: "EN_RECHERCHE",
       conviction: "FORTE",
       businessOverview:
@@ -83,6 +105,12 @@ async function main() {
       sector: "Logiciel & Cloud",
       website: "https://www.microsoft.com",
       description: "Éditeur logiciel et hyperscaler (Azure), acteur majeur de l'IA.",
+    },
+  });
+  await prisma.userCompany.create({
+    data: {
+      userId,
+      companyId: microsoft.id,
       status: "A_SURVEILLER",
       conviction: "MOYENNE",
       businessOverview:
@@ -101,6 +129,12 @@ async function main() {
       sector: "Équipements électriques",
       website: "https://www.se.com",
       description: "Gestion de l'énergie et automatismes, exposé aux data centers.",
+    },
+  });
+  await prisma.userCompany.create({
+    data: {
+      userId,
+      companyId: schneider.id,
       status: "EN_RECHERCHE",
       conviction: "MOYENNE",
       businessOverview:
@@ -117,6 +151,12 @@ async function main() {
       sector: "Infrastructure data center",
       website: "https://www.vertiv.com",
       description: "Solutions d'alimentation et de refroidissement pour data centers.",
+    },
+  });
+  await prisma.userCompany.create({
+    data: {
+      userId,
+      companyId: vertiv.id,
       status: "EN_RECHERCHE",
       conviction: "MOYENNE",
       businessOverview:
@@ -165,7 +205,7 @@ async function main() {
   const themes: Record<string, { id: string }> = {};
   for (const t of themeData) {
     const created = await prisma.theme.create({
-      data: { ...t, slug: slugify(t.name) },
+      data: { ...t, slug: slugify(t.name), userId },
     });
     themes[t.name] = created;
   }
@@ -192,6 +232,7 @@ async function main() {
         description: c.description,
         positionX: x,
         positionY: y,
+        userId,
       },
     });
     companyNodes[name] = node;
@@ -208,7 +249,14 @@ async function main() {
   for (const [name, theme] of Object.entries(themes)) {
     const p = themePos[name];
     const node = await prisma.graphNode.create({
-      data: { label: name, type: "THEME", themeId: theme.id, positionX: p.x, positionY: p.y },
+      data: {
+        label: name,
+        type: "THEME",
+        themeId: theme.id,
+        positionX: p.x,
+        positionY: p.y,
+        userId,
+      },
     });
     themeNodes[name] = node;
   }
@@ -221,6 +269,7 @@ async function main() {
       description: "Secteur de la conception et fabrication de puces.",
       positionX: 900,
       positionY: 20,
+      userId,
     },
   });
 
@@ -233,7 +282,7 @@ async function main() {
     description?: string
   ) =>
     prisma.relation.create({
-      data: { sourceNodeId: sourceId, targetNodeId: targetId, type, strength, description },
+      data: { sourceNodeId: sourceId, targetNodeId: targetId, type, strength, description, userId },
     });
 
   await rel(companyNodes.NVIDIA.id, themeNodes["Intelligence artificielle"].id, "BENEFICIE_DE");
@@ -262,13 +311,14 @@ async function main() {
   await rel(companyNodes.Microsoft.id, themeNodes["Intelligence artificielle"].id, "EXPOSE_A");
 
   console.log("Création des notes…");
-  const tagIA = await prisma.tag.create({ data: { name: "IA" } });
-  const tagInfra = await prisma.tag.create({ data: { name: "infrastructure" } });
-  const tagSemi = await prisma.tag.create({ data: { name: "semi-conducteurs" } });
-  const tagEnergie = await prisma.tag.create({ data: { name: "énergie" } });
+  const tagIA = await prisma.tag.create({ data: { name: "IA", userId } });
+  const tagInfra = await prisma.tag.create({ data: { name: "infrastructure", userId } });
+  const tagSemi = await prisma.tag.create({ data: { name: "semi-conducteurs", userId } });
+  const tagEnergie = await prisma.tag.create({ data: { name: "énergie", userId } });
 
   await prisma.note.create({
     data: {
+      userId,
       title: "Thèse NVIDIA",
       type: "THESE",
       companyId: nvidia.id,
@@ -280,6 +330,7 @@ async function main() {
 
   await prisma.note.create({
     data: {
+      userId,
       title: "Pourquoi les data centers deviennent un goulot électrique",
       type: "ANALYSE_SECTORIELLE",
       themeId: themes["Centres de données"].id,
@@ -291,6 +342,7 @@ async function main() {
 
   await prisma.note.create({
     data: {
+      userId,
       title: "ASML et la chaîne de valeur des semi-conducteurs",
       type: "LIBRE",
       companyId: asml.id,
@@ -302,6 +354,7 @@ async function main() {
 
   await prisma.note.create({
     data: {
+      userId,
       title: "Refroidissement liquide : hypothèse de recherche",
       type: "IDEE",
       themeId: themes["Refroidissement des centres de données"].id,
@@ -314,6 +367,7 @@ async function main() {
   console.log("Création des sources (exemples)…");
   await prisma.source.create({
     data: {
+      userId,
       title: "[Exemple] Rapport annuel NVIDIA",
       url: "https://www.nvidia.com",
       type: "RAPPORT_ANNUEL",
@@ -325,6 +379,7 @@ async function main() {
   });
   await prisma.source.create({
     data: {
+      userId,
       title: "[Exemple] Note sectorielle data centers",
       type: "RAPPORT_SECTORIEL",
       confidence: "MOYENNE",
@@ -336,6 +391,7 @@ async function main() {
   console.log("Création des risques…");
   await prisma.risk.create({
     data: {
+      userId,
       title: "Concurrence des accélérateurs internes",
       description: "Les hyperscalers développent leurs propres puces (TPU, Trainium, Maia).",
       probability: "MOYEN",
@@ -347,6 +403,7 @@ async function main() {
   });
   await prisma.risk.create({
     data: {
+      userId,
       title: "Cyclicité du capex IA",
       description: "Un ralentissement des investissements data center pèserait sur la demande.",
       probability: "FAIBLE",
@@ -365,6 +422,7 @@ async function main() {
       id: "default-graph",
       name: "Vue complète",
       isDefault: true,
+      userId,
       nodes: {
         create: seededNodes.map((node) => ({
           nodeId: node.id,

@@ -1,238 +1,116 @@
-# gootm
+# Gootm
 
-`gootm` est un espace personnel de recherche sur les entreprises cotées et les tendances
-économiques. C'est un outil local, mono-utilisateur, pensé pour **prendre des notes**, **créer des
-fiches d'entreprises**, **organiser des thèmes de recherche**, **rédiger des thèses
-d'investissement**, **enregistrer des sources** et **relier visuellement** entreprises, secteurs,
-tendances, clients et fournisseurs dans un **graphe interactif**.
+Gootm est un espace de recherche d’investissement centré sur une idée simple : relier les faits
+avant de prendre une décision. Une entreprise, ses fournisseurs, ses concurrents, ses risques, ses
+sources et la thèse associée restent consultables dans un même système.
 
-L'application inclut aussi un **portefeuille** et une **liste de suivi** avec cours de Bourse en
-direct (API publique Yahoo Finance, sans clé) : chaque fiche entreprise dont le ticker est
-renseigné affiche automatiquement son cours et son graphique.
+## Ce que l’application permet
 
----
+- **Piloter la recherche** depuis un tableau de bord : priorités, questions ouvertes, signaux de
+  risque, sources à consolider et prochaines actions.
+- **Trouver instantanément** une société, une thèse, un fournisseur, une publication, un risque ou
+  un nœud du graphe avec `Ctrl/Cmd + K`.
+- **Construire une fiche entreprise** structurée autour de sa couverture de recherche, sa chaîne de
+  valeur, sa thèse, ses invalidants, ses sources et ses notes. Le marché reste accessible dans un
+  onglet dédié.
+- **Écrire sans connaître Markdown** grâce à un éditeur visuel avec titres, listes, checklist,
+  citations, liens et tableaux. Le Markdown demeure disponible comme format source portable.
+- **Démarrer plus vite** avec des modèles : capture rapide, thèse d’investissement, lecture d’une
+  source, résultats trimestriels, carte d’écosystème ou question de recherche.
+- **Centraliser les preuves** dans une bibliothèque de sources filtrable, reliée aux entreprises,
+  thèmes et notes, avec niveau de confiance et enseignement personnel.
+- **Cartographier les dépendances** dans plusieurs graphes de recherche avec relations typées,
+  vues chaîne de valeur, concurrence, partenariat et exposition.
+- **Partager un graphe** via un lien non répertorié, en lecture seule et révocable. Le partage est un
+  snapshot figé qui exclut les notes, les sources, le portefeuille et les identifiants internes.
+- **Suivre les décisions** avec portefeuille, watchlist et données de marché.
 
-## Stack technique
+L’interface est responsive, utilisable au clavier et disponible en français, anglais et allemand.
 
-- **Next.js 15** (App Router) + **React 19** + **TypeScript strict**
-- **Tailwind CSS 4** pour l'interface (thème sombre sur mesure)
-- **Lucide React** pour les icônes
-- **React Flow** (`@xyflow/react`) pour le graphe de relations
-- **Prisma ORM** + **Postgres** hébergé sur **Neon** (base cloud) pour la persistance
-- **Zod** pour la validation des formulaires et des Server Actions
-- **react-markdown** + **remark-gfm** pour le rendu Markdown
-- **ESLint** + **Prettier**
+## Stack
 
-Aucun Docker, aucun Redis, aucune authentification. La base est un Postgres cloud (Neon), les cours
-proviennent de l'API publique Yahoo Finance.
+- Next.js 15, React 19 et TypeScript strict
+- Tailwind CSS 4 et Lucide
+- Tiptap 3 pour l’édition visuelle et la conversion Markdown bidirectionnelle
+- React Flow pour les graphes
+- Prisma 6 et PostgreSQL/Neon
+- Zod pour la validation des formulaires et Server Actions
 
----
-
-## Prérequis
-
-- **Node.js 18.18+** (recommandé : Node 20 ou 22)
-- **npm**
-
----
+Les données sont isolées par utilisateur dans le modèle. La version locale actuelle utilise un
+profil par défaut ; elle ne propose pas encore d’écran de connexion.
 
 ## Installation
 
-Depuis un dossier vide contenant le projet :
+Prérequis : Node.js 20 ou 22 et npm.
 
 ```bash
 npm install
 ```
 
-L'installation génère automatiquement le client Prisma (`postinstall`).
+Créer un fichier `.env` contenant la connexion PostgreSQL :
 
-Renseigne dans `.env` la chaîne de connexion de ta base Postgres (Neon) :
-
-```
-DATABASE_URL="postgresql://user:password@ep-xxx.eu-west-2.aws.neon.tech/neondb?sslmode=require"
+```dotenv
+DATABASE_URL="postgresql://user:password@host/database?sslmode=require"
 ```
 
-> Créer un projet gratuit sur [neon.tech](https://neon.tech) prend deux minutes ; la chaîne de
-> connexion est affichée dans le tableau de bord.
-
----
-
-## Initialisation de la base
-
-Applique les migrations sur la base configurée :
+Appliquer les migrations, puis charger éventuellement les données de démonstration :
 
 ```bash
 npm run db:migrate
-```
-
-Charge le jeu de données de démonstration (entreprises, thèmes, notes, sources, risques, graphe) :
-
-```bash
 npm run db:seed
 ```
 
-> Le seed **réinitialise** les tables avant d'insérer les données d'exemple.
+> `db:seed` réinitialise les données avant d’insérer le jeu de démonstration.
 
----
-
-## Lancement
-
-En développement :
+## Développement
 
 ```bash
 npm run dev
 ```
 
-Puis ouvre <http://localhost:3000>.
+Gootm est ensuite disponible sur <http://localhost:3000>.
 
-En production :
+Vérification de production :
 
 ```bash
+npm run lint
 npm run build
-npm run start
 ```
 
----
+## Commandes utiles
 
-## Prisma Studio
+| Commande             | Usage                                    |
+| -------------------- | ---------------------------------------- |
+| `npm run dev`        | Lance le serveur de développement        |
+| `npm run build`      | Génère Prisma et compile la production   |
+| `npm run lint`       | Vérifie les règles de qualité            |
+| `npm run format`     | Formate le projet                        |
+| `npm run db:migrate` | Crée/applique les migrations en dev      |
+| `npm run db:seed`    | Recharge les données de démonstration    |
+| `npm run db:studio`  | Ouvre Prisma Studio                      |
+| `npm run db:backup`  | Produit une sauvegarde JSON locale datée |
 
-Pour inspecter et éditer les données directement :
+L’export JSON complet est également disponible depuis **Paramètres** ou via `GET /api/export`.
 
-```bash
-npm run db:studio
+## Raccourcis
+
+- `Ctrl/Cmd + K` : recherche universelle
+- `Ctrl/Cmd + N` : ouvrir le choix d’un modèle de note
+- `Ctrl/Cmd + S` : enregistrer immédiatement la note active
+
+## Organisation
+
+```text
+app/                    Pages, API et Server Actions
+components/dashboard/  Cockpit de recherche
+components/companies/  Fiches entreprises et couverture
+components/notes/      Éditeur, modèles et listes
+components/sources/    Bibliothèque de preuves
+components/graph/      Graphe privé et lecteur public
+components/layout/     Navigation, recherche et shell responsive
+lib/                    Requêtes, sécurité, vues fusionnées et validations
+prisma/                 Schéma, migrations et seed
 ```
 
----
-
-## Base de données & sauvegarde
-
-- **Hébergement** : Postgres géré par **Neon**. L'hôte et le nom de base sont affichés dans l'écran
-  **Paramètres** de l'application (jamais les identifiants).
-- **Sauvegardes automatiques** : Neon assure des sauvegardes et la restauration à un instant donné
-  (_point-in-time restore_) depuis son tableau de bord.
-- **Sauvegarde datée locale** (export JSON complet de toutes les tables) :
-
-  ```bash
-  npm run db:backup
-  ```
-
-  Une copie horodatée est écrite dans le dossier `backups/`.
-
----
-
-## Export JSON
-
-Depuis l'écran **Paramètres**, le bouton _« Télécharger l'export JSON »_ récupère l'intégralité des
-données (entreprises, thèmes, notes, tags, sources, risques, nœuds, relations) dans un seul fichier.
-
-L'endpoint correspondant est `GET /api/export`.
-
-> L'import JSON n'est volontairement pas implémenté dans cette première version.
-
----
-
-## Structure du projet
-
-```
-gootm/
-├── app/
-│   ├── page.tsx              # Vue d'ensemble
-│   ├── graph/                # Graphe de relations (React Flow)
-│   ├── companies/            # Liste + fiche entreprise
-│   ├── portfolio/            # Portefeuille (positions, valeur, performance)
-│   ├── watchlist/            # Liste de suivi (cours, objectifs)
-│   ├── themes/               # Liste + fiche thème
-│   ├── notes/                # Liste + éditeur de notes
-│   ├── settings/             # Export & informations base
-│   ├── api/export/           # Route handler d'export JSON
-│   ├── api/quotes/           # Cours en direct (Yahoo Finance)
-│   ├── api/history/          # Historique de cours (graphiques)
-│   ├── api/ticker-search/    # Recherche de symboles (autocomplétion)
-│   └── actions/              # Server Actions (CRUD)
-├── components/
-│   ├── layout/               # Sidebar, TopBar, recherche globale, shell
-│   ├── graph/                # Canevas, nœuds, filtres, panneau, formulaires
-│   ├── companies/            # Formulaires & vues entreprises (+ panneau Bourse)
-│   ├── portfolio/            # Vue portefeuille, formulaire de position, encart marchés
-│   ├── watchlist/            # Vue et formulaire de la liste de suivi
-│   ├── themes/               # Formulaires & vues thèmes
-│   ├── notes/                # Éditeur, listes, filtres
-│   ├── sources/              # Formulaire & liste de sources
-│   ├── shared/               # Composants transverses (badges, Markdown, graphique de cours…)
-│   └── ui/                   # Primitives (Button, Input, Dialog, Tabs…)
-├── lib/
-│   ├── prisma.ts             # Client Prisma
-│   ├── queries.ts            # Requêtes de lecture
-│   ├── quotes.ts             # Accès Yahoo Finance (cours, historique, recherche) + cache
-│   ├── validations.ts        # Schémas Zod
-│   ├── labels.ts             # Libellés FR des enums
-│   ├── format.ts             # Formatage montants / pourcentages
-│   └── utils.ts              # Utilitaires (dates, slug…)
-├── prisma/
-│   ├── schema.prisma         # Modèle de données
-│   ├── migrations/           # Migrations Prisma
-│   └── seed.ts               # Données de démonstration
-├── scripts/
-│   └── backup-db.mjs         # Sauvegarde datée de la base
-└── README.md
-```
-
----
-
-## Principales commandes npm
-
-| Commande             | Description                                   |
-| -------------------- | --------------------------------------------- |
-| `npm run dev`        | Lance l'application en développement          |
-| `npm run build`      | Génère le client Prisma puis compile l'app    |
-| `npm run start`      | Lance l'application compilée                  |
-| `npm run lint`       | Lance ESLint                                  |
-| `npm run format`     | Formate les fichiers avec Prettier            |
-| `npm run db:migrate` | Applique les migrations Prisma                |
-| `npm run db:seed`    | Charge les données de démonstration           |
-| `npm run db:studio`  | Ouvre Prisma Studio                           |
-| `npm run db:backup`  | Écrit un export JSON daté dans `backups/`     |
-
----
-
-## Fonctionnalités
-
-- **Vue d'ensemble** : reprise de recherche, thèmes actifs, entreprises suivies, notes récentes.
-- **Graphe** : nœuds entreprises / thèmes / secteurs / tendances / organisations / sources,
-  relations typées (directes ou indirectes), déplacement des nœuds **persisté**, filtres par type,
-  voisins directs, recherche, panneau de détails, création et suppression de relations.
-- **Entreprises** : liste filtrable/triable, fiche à onglets (Synthèse, Thèse, Risques, Relations,
-  Sources, Notes) avec édition Markdown inline. Si un ticker est renseigné, la fiche affiche
-  automatiquement le **cours en direct**, la fourchette 52 semaines, un **graphique historique**
-  (1 mois à max) et des raccourcis « Ajouter au portefeuille » / « Suivre ».
-- **Portefeuille** : lignes avec quantité, PRU et date d'achat ; valeur, variation du jour,
-  plus/moins-value latente et poids calculés en direct (conversion en euros pour les titres en
-  devises). Liaison automatique avec la fiche entreprise quand le ticker correspond.
-- **Liste de suivi** : cours en direct, variation du jour et depuis l'ajout, objectif de cours et
-  potentiel. Ajout en un clic depuis une fiche entreprise (bouton « Suivre »).
-- **Cours de Bourse** : API publique Yahoo Finance côté serveur (aucune clé requise), cache
-  mémoire, autocomplétion des symboles dans tous les formulaires (recherche par nom possible).
-- **Thèmes** : liste et fiche à onglets, sections Markdown, relations, sources, notes.
-- **Notes** : éditeur Markdown avec aperçu, **sauvegarde automatique**, tags, association à une
-  entreprise / un thème, sources liées.
-- **Recherche globale** (`Ctrl/Cmd + K`) sur entreprises, thèmes et contenu des notes.
-- **Export JSON** et sauvegarde locale de la base.
-
-### Raccourcis clavier
-
-- `Ctrl/Cmd + K` — ouvrir la recherche globale
-- `Ctrl/Cmd + N` — créer une nouvelle note
-- `Ctrl/Cmd + S` — enregistrer la note active
-
----
-
-## Limites volontaires de la V1
-
-Ne sont **pas** inclus (par choix, pour rester simple) :
-
-- authentification, comptes, multi-utilisateur ;
-- alertes de cours, ordres, historique de transactions, dividendes ;
-- IA, résumé automatique, RAG, scraping ;
-- import JSON, collaboration, commentaires, partage public ;
-- application mobile / Electron, Docker, temps réel, files de messages.
-
-L'objectif est un MVP personnel propre, sobre et directement utilisable.
+Le partage social reste volontairement limité aux graphes publiés explicitement. Les commentaires,
+le suivi d’auteurs et les fils publics pourront venir ensuite sans fragiliser le cœur de recherche.

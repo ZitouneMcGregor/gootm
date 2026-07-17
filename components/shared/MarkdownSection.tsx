@@ -2,9 +2,9 @@
 
 import * as React from "react";
 import { Pencil } from "lucide-react";
-import { Textarea } from "@/components/ui/Textarea";
 import { Button } from "@/components/ui/Button";
 import { MarkdownPreview } from "./MarkdownPreview";
+import { RichTextEditor } from "./RichTextEditor";
 import { useToast } from "@/components/ui/Toast";
 import type { ActionResult } from "@/lib/action-result";
 
@@ -15,7 +15,7 @@ export function MarkdownSection({
   field,
   action,
   emptyLabel = "Non renseigné.",
-  placeholder = "Rédige en Markdown…",
+  placeholder = "Écris naturellement…",
   minRows = 6,
 }: {
   title: string;
@@ -30,10 +30,18 @@ export function MarkdownSection({
   const { toast } = useToast();
   const [editing, setEditing] = React.useState(false);
   const [draft, setDraft] = React.useState(value ?? "");
+  const [displayValue, setDisplayValue] = React.useState(value ?? "");
   const [pending, setPending] = React.useState(false);
 
+  React.useEffect(() => {
+    if (!editing) {
+      setDisplayValue(value ?? "");
+      setDraft(value ?? "");
+    }
+  }, [editing, value]);
+
   function start() {
-    setDraft(value ?? "");
+    setDraft(displayValue);
     setEditing(true);
   }
 
@@ -43,6 +51,7 @@ export function MarkdownSection({
       const res = await action(entityId, field, draft);
       if (res.ok) {
         toast("Enregistré.");
+        setDisplayValue(draft);
         setEditing(false);
       } else {
         toast(res.error, "error");
@@ -64,16 +73,23 @@ export function MarkdownSection({
       </div>
       <div className="px-4 py-3">
         {editing ? (
-          <div className="space-y-2">
-            <Textarea
+          <div className="space-y-3">
+            <RichTextEditor
               value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              rows={minRows}
+              onChange={setDraft}
               placeholder={placeholder}
+              ariaLabel={title}
+              minHeight={Math.max(180, minRows * 26)}
+              compact={minRows < 10}
               autoFocus
             />
             <div className="flex justify-end gap-2">
-              <Button size="sm" variant="ghost" onClick={() => setEditing(false)} disabled={pending}>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setEditing(false)}
+                disabled={pending}
+              >
                 Annuler
               </Button>
               <Button size="sm" variant="primary" onClick={save} disabled={pending}>
@@ -82,7 +98,7 @@ export function MarkdownSection({
             </div>
           </div>
         ) : (
-          <MarkdownPreview content={value} emptyLabel={emptyLabel} />
+          <MarkdownPreview content={displayValue} emptyLabel={emptyLabel} />
         )}
       </div>
     </section>

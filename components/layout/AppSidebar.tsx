@@ -5,13 +5,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
-  Share2,
+  Network,
   Building2,
   Briefcase,
   Eye,
   Layers,
   StickyNote,
-  Download,
+  BookOpen,
   Settings,
   PanelLeftClose,
   PanelLeft,
@@ -22,20 +22,36 @@ import { cn } from "@/lib/utils";
 import { Logo } from "@/components/shared/Logo";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 
-const mainNav = [
-  { href: "/", labelKey: "overview", icon: LayoutDashboard, exact: true },
-  { href: "/graph", labelKey: "graph", icon: Share2 },
-  { href: "/companies", labelKey: "companies", icon: Building2 },
-  { href: "/portfolio", labelKey: "portfolio", icon: Briefcase },
-  { href: "/watchlist", labelKey: "watchlist", icon: Eye },
-  { href: "/themes", labelKey: "themes", icon: Layers },
-  { href: "/notes", labelKey: "notes", icon: StickyNote },
+const navSections = [
+  {
+    label: { fr: "Pilotage", en: "Workspace", de: "Arbeitsbereich" },
+    items: [{ href: "/", labelKey: "overview", icon: LayoutDashboard, exact: true }],
+  },
+  {
+    label: { fr: "Recherche", en: "Research", de: "Recherche" },
+    items: [
+      { href: "/companies", labelKey: "companies", icon: Building2 },
+      { href: "/themes", labelKey: "themes", icon: Layers },
+      { href: "/graph", labelKey: "graph", icon: Network },
+    ],
+  },
+  {
+    label: { fr: "Bibliothèque", en: "Library", de: "Bibliothek" },
+    items: [
+      { href: "/notes", labelKey: "notes", icon: StickyNote },
+      { href: "/sources", labelKey: "sources", icon: BookOpen },
+    ],
+  },
+  {
+    label: { fr: "Décisions", en: "Decisions", de: "Entscheidungen" },
+    items: [
+      { href: "/portfolio", labelKey: "portfolio", icon: Briefcase },
+      { href: "/watchlist", labelKey: "watchlist", icon: Eye },
+    ],
+  },
 ] as const;
 
-const bottomNav = [
-  { href: "/settings", labelKey: "exportData", icon: Download },
-  { href: "/settings", labelKey: "settings", icon: Settings },
-] as const;
+const bottomNav = [{ href: "/settings", labelKey: "settings", icon: Settings }] as const;
 
 export function AppSidebar({
   collapsed,
@@ -51,7 +67,7 @@ export function AppSidebar({
   onNavigate: (href: string) => void;
 }) {
   const pathname = usePathname();
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
 
   function isActive(href: string, exact?: boolean) {
     if (exact) return pathname === href;
@@ -106,30 +122,40 @@ export function AppSidebar({
         </button>
       </div>
 
-      <nav className="flex-1 space-y-0.5 overflow-y-auto p-2">
-        {mainNav.map((item) => {
-          const active = isActive(item.href, "exact" in item ? item.exact : undefined);
-          const Icon = item.icon;
-          const label = t(item.labelKey);
-          return (
-            <Link
-              key={item.labelKey}
-              href={item.href}
-              onClick={(event) => handleNavigation(event, item.href)}
-              title={collapsed ? label : undefined}
-              className={cn(
-                "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150",
-                collapsed && "justify-center px-0",
-                active
-                  ? "bg-surface-2 text-text"
-                  : "text-text-muted hover:bg-surface-2 hover:text-text"
-              )}
-            >
-              <Icon size={18} aria-hidden="true" className="flex-shrink-0" />
-              {!collapsed && <span className="truncate">{label}</span>}
-            </Link>
-          );
-        })}
+      <nav className="flex-1 space-y-4 overflow-y-auto p-2 py-3">
+        {navSections.map((section) => (
+          <div key={section.label.fr} className="space-y-0.5">
+            {!collapsed && (
+              <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-text-faint">
+                {section.label[locale]}
+              </p>
+            )}
+            {section.items.map((item) => {
+              const active = isActive(item.href, "exact" in item ? item.exact : undefined);
+              const Icon = item.icon;
+              const label = t(item.labelKey);
+              return (
+                <Link
+                  key={item.labelKey}
+                  href={item.href}
+                  onClick={(event) => handleNavigation(event, item.href)}
+                  aria-current={active ? "page" : undefined}
+                  title={collapsed ? label : undefined}
+                  className={cn(
+                    "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150",
+                    collapsed && "justify-center px-0",
+                    active
+                      ? "bg-surface-2 text-text shadow-sm"
+                      : "text-text-muted hover:bg-surface-2 hover:text-text"
+                  )}
+                >
+                  <Icon size={18} aria-hidden="true" className="flex-shrink-0" />
+                  {!collapsed && <span className="truncate">{label}</span>}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
       <div className="space-y-0.5 border-t border-border p-2">
@@ -157,15 +183,20 @@ export function AppSidebar({
         {bottomNav.map((item) => {
           const Icon = item.icon;
           const label = t(item.labelKey);
+          const active = item.labelKey === "settings" && isActive(item.href);
           return (
             <Link
               key={item.labelKey}
               href={item.href}
               onClick={(event) => handleNavigation(event, item.href)}
+              aria-current={active ? "page" : undefined}
               title={collapsed ? label : undefined}
               className={cn(
-                "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-text",
-                collapsed && "justify-center px-0"
+                "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150",
+                collapsed && "justify-center px-0",
+                active
+                  ? "bg-surface-2 text-text"
+                  : "text-text-muted hover:bg-surface-2 hover:text-text"
               )}
             >
               <Icon size={18} aria-hidden="true" className="flex-shrink-0" />

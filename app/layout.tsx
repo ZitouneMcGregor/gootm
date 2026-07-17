@@ -7,8 +7,12 @@ import { AppShell } from "@/components/layout/AppShell";
 import { LanguageProvider } from "@/components/i18n/LanguageProvider";
 
 export const metadata: Metadata = {
-  title: "gootm",
-  description: "Espace personnel de recherche sur les entreprises cotées et les tendances.",
+  title: {
+    default: "Gootm",
+    template: "%s · Gootm",
+  },
+  description:
+    "Espace de recherche d'investissement pour relier entreprises, chaînes de valeur, sources et convictions.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

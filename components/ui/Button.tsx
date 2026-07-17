@@ -10,13 +10,12 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const variantClasses: Record<Variant, string> = {
-  primary:
-    "bg-accent/90 text-white hover:bg-accent border border-accent/60 shadow-sm",
+  primary: "bg-accent/90 text-white hover:bg-accent border border-accent/60 shadow-sm",
   secondary:
     "bg-surface-2 text-text hover:bg-border/60 border border-border hover:border-border-strong",
-  ghost: "bg-transparent text-text-muted hover:text-text hover:bg-surface-2 border border-transparent",
-  danger:
-    "bg-negative-soft text-negative hover:bg-negative/25 border border-negative/40",
+  ghost:
+    "bg-transparent text-text-muted hover:text-text hover:bg-surface-2 border border-transparent",
+  danger: "bg-negative-soft text-negative hover:bg-negative/25 border border-negative/40",
 };
 
 const sizeClasses: Record<Size, string> = {
@@ -33,7 +32,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         type={type}
         className={cn(
           "inline-flex items-center rounded-md font-medium transition-colors duration-150",
-          "focus-visible:outline-none disabled:opacity-50 disabled:pointer-events-none",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
+          "disabled:pointer-events-none disabled:opacity-50",
           variantClasses[variant],
           sizeClasses[size],
           className

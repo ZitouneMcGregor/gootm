@@ -14,6 +14,7 @@ import { useToast } from "@/components/ui/Toast";
 import type { ActionResult } from "@/lib/action-result";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { confidenceLabels, sourceTypeLabels } from "@/components/i18n/domainLabels";
+import type { SourceLibraryOptions } from "@/lib/source-queries";
 
 function toDateInput(d: Date | null | undefined): string {
   if (!d) return "";
@@ -25,12 +26,14 @@ export function SourceForm({
   companyId,
   themeId,
   noteId,
+  associationOptions,
   onDone,
 }: {
   source?: Source;
   companyId?: string;
   themeId?: string;
   noteId?: string;
+  associationOptions?: SourceLibraryOptions;
   onDone?: () => void;
 }) {
   const router = useRouter();
@@ -46,7 +49,15 @@ export function SourceForm({
       author: "Auteur / Organisation",
       published: "Date de publication",
       confidence: "Niveau de confiance",
-      comment: "Commentaire personnel",
+      comment: "À retenir / commentaire personnel",
+      associations: "Contexte de recherche",
+      company: "Entreprise associée",
+      noCompany: "Aucune entreprise",
+      theme: "Thème associé",
+      noTheme: "Aucun thème",
+      note: "Note associée",
+      noNote: "Aucune note",
+      keepAssociation: "Conserver l'association actuelle",
       save: "Enregistrer",
       add: "Ajouter la source",
     },
@@ -59,7 +70,15 @@ export function SourceForm({
       author: "Author / Organisation",
       published: "Publication date",
       confidence: "Confidence level",
-      comment: "Personal comment",
+      comment: "Key takeaway / personal comment",
+      associations: "Research context",
+      company: "Linked company",
+      noCompany: "No company",
+      theme: "Linked theme",
+      noTheme: "No theme",
+      note: "Linked note",
+      noNote: "No note",
+      keepAssociation: "Keep current link",
       save: "Save",
       add: "Add source",
     },
@@ -72,7 +91,15 @@ export function SourceForm({
       author: "Autor / Organisation",
       published: "Veröffentlichungsdatum",
       confidence: "Vertrauensniveau",
-      comment: "Persönlicher Kommentar",
+      comment: "Kernaussage / persönlicher Kommentar",
+      associations: "Recherchekontext",
+      company: "Verknüpftes Unternehmen",
+      noCompany: "Kein Unternehmen",
+      theme: "Verknüpftes Thema",
+      noTheme: "Kein Thema",
+      note: "Verknüpfte Notiz",
+      noNote: "Keine Notiz",
+      keepAssociation: "Aktuelle Verknüpfung beibehalten",
       save: "Speichern",
       add: "Quelle hinzufügen",
     },
@@ -105,9 +132,13 @@ export function SourceForm({
 
   return (
     <form action={formAction} className="space-y-4">
-      {companyId && <input type="hidden" name="companyId" value={companyId} />}
-      {themeId && <input type="hidden" name="themeId" value={themeId} />}
-      {noteId && <input type="hidden" name="noteId" value={noteId} />}
+      {!associationOptions && (
+        <>
+          {companyId && <input type="hidden" name="companyId" value={companyId} />}
+          {themeId && <input type="hidden" name="themeId" value={themeId} />}
+          {noteId && <input type="hidden" name="noteId" value={noteId} />}
+        </>
+      )}
 
       <Field label={copy.title} htmlFor="src-title" required error={fe?.title}>
         <Input
@@ -165,6 +196,47 @@ export function SourceForm({
       <Field label={copy.comment} htmlFor="src-comment" error={fe?.comment}>
         <Textarea id="src-comment" name="comment" defaultValue={source?.comment ?? ""} rows={2} />
       </Field>
+      {associationOptions && (
+        <fieldset className="space-y-3 rounded-lg border border-border bg-surface-2/40 p-3">
+          <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-text-faint">
+            {copy.associations}
+          </legend>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Field label={copy.company} htmlFor="src-company" error={fe?.companyId}>
+              <Select
+                id="src-company"
+                name="companyId"
+                defaultValue={source?.companyId ?? companyId ?? ""}
+                options={associationOptions.companies}
+                placeholder={source?.companyId ? copy.keepAssociation : copy.noCompany}
+              />
+            </Field>
+            <Field label={copy.theme} htmlFor="src-theme" error={fe?.themeId}>
+              <Select
+                id="src-theme"
+                name="themeId"
+                defaultValue={source?.themeId ?? themeId ?? ""}
+                options={associationOptions.themes}
+                placeholder={source?.themeId ? copy.keepAssociation : copy.noTheme}
+              />
+            </Field>
+            <Field
+              label={copy.note}
+              htmlFor="src-note"
+              error={fe?.noteId}
+              className="sm:col-span-2"
+            >
+              <Select
+                id="src-note"
+                name="noteId"
+                defaultValue={source?.noteId ?? noteId ?? ""}
+                options={associationOptions.notes}
+                placeholder={source?.noteId ? copy.keepAssociation : copy.noNote}
+              />
+            </Field>
+          </div>
+        </fieldset>
+      )}
       <div className="flex justify-end gap-2">
         <Button type="submit" variant="primary" disabled={pending}>
           {pending ? "…" : isEdit ? copy.save : copy.add}

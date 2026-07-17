@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useActionState } from "react";
 import { useRouter } from "next/navigation";
-import type { Company } from "@prisma/client";
+import type { CompanyView } from "@/lib/company-view";
 import { createCompany, updateCompany } from "@/app/actions/company";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
@@ -20,7 +20,7 @@ export function CompanyForm({
   company,
   onDone,
 }: {
-  company?: Company;
+  company?: CompanyView;
   onDone?: (id: string) => void;
 }) {
   const router = useRouter();
