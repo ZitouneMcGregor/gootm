@@ -8,6 +8,7 @@ import { ok, fail, zodFieldErrors, type ActionResult } from "@/lib/action-result
 import { getQuote } from "@/lib/quotes";
 import { symbolsMatch } from "@/lib/symbols";
 import { getCurrentUserId } from "@/lib/auth";
+import { invalidate, TAG } from "@/lib/cache";
 import { getVisibleCompany } from "@/lib/ownership";
 
 function parseForm(formData: FormData) {
@@ -29,6 +30,7 @@ async function findCompanyBySymbol(userId: string, symbol: string): Promise<stri
 }
 
 function revalidateWatchlist(companyId?: string | null) {
+  invalidate(TAG.watchlist, TAG.companies);
   revalidatePath("/watchlist");
   revalidatePath("/");
   if (companyId) revalidatePath(`/companies/${companyId}`);

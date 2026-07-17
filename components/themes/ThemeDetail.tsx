@@ -49,7 +49,7 @@ export function ThemeDetail({
   const [deleteOpen, setDeleteOpen] = React.useState(false);
 
   return (
-    <div className="mx-auto w-full max-w-[1920px] space-y-5 p-6">
+    <div className="mx-auto w-full max-w-[1500px] space-y-5 px-4 py-5 sm:px-6 sm:py-6 lg:px-7">
       <div className="space-y-3">
         <Link href="/themes" className="text-xs text-text-faint hover:text-text">
           ← Thèmes

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { useToast } from "@/components/ui/Toast";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { EntityMark } from "@/components/shared/EntityMark";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { useQuotes } from "@/components/shared/useQuotes";
 import { PositionForm, type CompanyOption } from "./PositionForm";
@@ -28,6 +29,17 @@ export function changeClass(v: number | null | undefined): string {
   if (v > 0) return "text-positive";
   if (v < 0) return "text-negative";
   return "text-text-muted";
+}
+
+function AllocationBar({ value }: { value: number }) {
+  return (
+    <div className="h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
+      <div
+        className="h-full rounded-full bg-accent/75"
+        style={{ width: `${Math.max(0, Math.min(100, value))}%` }}
+      />
+    </div>
+  );
 }
 
 export function PortfolioView({
@@ -57,6 +69,7 @@ export function PortfolioView({
       security: "Valeur",
       price: "Cours",
       day: "Jour",
+      holding: "Position",
       quantity: "Qté",
       averagePrice: "PRU",
       value: "Valeur (€)",
@@ -86,6 +99,7 @@ export function PortfolioView({
       security: "Security",
       price: "Price",
       day: "Day",
+      holding: "Position",
       quantity: "Qty",
       averagePrice: "Avg. price",
       value: "Value (€)",
@@ -116,6 +130,7 @@ export function PortfolioView({
       security: "Wert",
       price: "Kurs",
       day: "Tag",
+      holding: "Position",
       quantity: "Anz.",
       averagePrice: "Einstand",
       value: "Wert (€)",
@@ -131,6 +146,9 @@ export function PortfolioView({
       removed: "Position gelöscht.",
     },
   }[locale];
+  const numberLocale = locale === "fr" ? "fr-FR" : locale === "de" ? "de-DE" : "en-GB";
+  const formatWeight = (value: number | null) =>
+    value === null ? "—" : `${value.toLocaleString(numberLocale, { maximumFractionDigits: 1 })} %`;
   const symbols = React.useMemo(() => positions.map((p) => p.symbol), [positions]);
   const { quotes, fx, loading, updatedAt, refresh } = useQuotes(symbols, { convert: true });
 
@@ -226,7 +244,7 @@ export function PortfolioView({
         </div>
       </div>
 
-      {/* Tableau */}
+      {/* Liste */}
       {positions.length === 0 ? (
         <EmptyState
           icon={Briefcase}
@@ -239,20 +257,117 @@ export function PortfolioView({
           }
         />
       ) : (
-        <Card className="overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
+        <>
+          <div className="grid grid-cols-1 gap-3 xl:hidden">
+            {rows.map(({ position: p, quote, price, currency, valueEur, costEur, plPct }) => {
+              const plEur = valueEur !== null && costEur !== null ? valueEur - costEur : null;
+              const weight =
+                valueEur !== null && totalValue > 0 ? (valueEur / totalValue) * 100 : null;
+
+              return (
+                <Card key={p.id} className="p-4">
+                  <div className="flex items-start gap-3">
+                    <EntityMark name={p.name} ticker={p.symbol} />
+                    <div className="min-w-0 flex-1">
+                      {p.company ? (
+                        <Link
+                          href={`/companies/${p.company.id}`}
+                          className="block truncate font-semibold text-text hover:text-accent"
+                        >
+                          {p.name}
+                        </Link>
+                      ) : (
+                        <span className="block truncate font-semibold text-text">{p.name}</span>
+                      )}
+                      <span className="mt-0.5 block text-xs font-medium uppercase tracking-wide text-text-faint">
+                        {p.symbol}
+                      </span>
+                    </div>
+                    <div className="flex-shrink-0 text-right">
+                      <div className="font-semibold tabular-nums text-text">
+                        {formatMoney(price, currency)}
+                      </div>
+                      <div
+                        className={cn(
+                          "mt-0.5 text-xs font-medium tabular-nums",
+                          changeClass(quote?.changePercent)
+                        )}
+                      >
+                        {formatPercent(quote?.changePercent)}
+                      </div>
+                    </div>
+                  </div>
+
+                  <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border pt-4">
+                    <div>
+                      <dt className="text-xs text-text-faint">{copy.holding}</dt>
+                      <dd className="mt-1 font-medium tabular-nums text-text">
+                        {formatQuantity(p.quantity)}
+                      </dd>
+                      <dd className="mt-0.5 text-xs tabular-nums text-text-muted">
+                        {copy.averagePrice} {formatMoney(p.buyPrice, currency)}
+                      </dd>
+                    </div>
+                    <div className="text-right">
+                      <dt className="text-xs text-text-faint">{copy.value}</dt>
+                      <dd className="mt-1 font-semibold tabular-nums text-text">
+                        {formatMoney(valueEur, "EUR")}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-text-faint">{copy.gainLoss}</dt>
+                      <dd className={cn("mt-1 font-semibold tabular-nums", changeClass(plEur))}>
+                        {formatSignedMoney(plEur, "EUR")}
+                      </dd>
+                      {plPct !== null && (
+                        <dd className={cn("mt-0.5 text-xs tabular-nums", changeClass(plPct))}>
+                          {formatPercent(plPct)}
+                        </dd>
+                      )}
+                    </div>
+                    <div className="text-right">
+                      <dt className="text-xs text-text-faint">{copy.weight}</dt>
+                      <dd className="mt-1 font-medium tabular-nums text-text">
+                        {formatWeight(weight)}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  {weight !== null && (
+                    <div className="mt-3">
+                      <AllocationBar value={weight} />
+                    </div>
+                  )}
+
+                  <div className="mt-4 flex justify-end gap-1 border-t border-border pt-3">
+                    <Button size="sm" variant="ghost" onClick={() => setEditing(p)}>
+                      <Pencil size={14} /> {copy.edit}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="text-negative hover:bg-negative-soft hover:text-negative"
+                      onClick={() => setDeleting(p)}
+                    >
+                      <Trash2 size={14} /> {copy.remove}
+                    </Button>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+
+          <Card className="hidden xl:block">
+            <table className="w-full table-fixed text-sm">
+              <thead className="sticky top-0 z-10 bg-surface">
                 <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-text-faint">
-                  <th className="px-4 py-2.5 font-medium">{copy.security}</th>
-                  <th className="px-4 py-2.5 text-right font-medium">{copy.price}</th>
-                  <th className="px-4 py-2.5 text-right font-medium">{copy.day}</th>
-                  <th className="px-4 py-2.5 text-right font-medium">{copy.quantity}</th>
-                  <th className="px-4 py-2.5 text-right font-medium">{copy.averagePrice}</th>
-                  <th className="px-4 py-2.5 text-right font-medium">{copy.value}</th>
-                  <th className="px-4 py-2.5 text-right font-medium">{copy.gainLoss}</th>
-                  <th className="px-4 py-2.5 text-right font-medium">{copy.weight}</th>
-                  <th className="px-4 py-2.5" />
+                  <th className="w-[25%] px-5 py-3 font-medium">{copy.security}</th>
+                  <th className="w-[13%] px-4 py-3 text-right font-medium">{copy.price}</th>
+                  <th className="w-[15%] px-4 py-3 text-right font-medium">{copy.holding}</th>
+                  <th className="w-[14%] px-4 py-3 text-right font-medium">{copy.value}</th>
+                  <th className="w-[15%] px-4 py-3 text-right font-medium">{copy.gainLoss}</th>
+                  <th className="w-[14%] px-4 py-3 text-right font-medium">{copy.weight}</th>
+                  <th className="w-[4%] px-3 py-3" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -260,61 +375,76 @@ export function PortfolioView({
                   const plEur = valueEur !== null && costEur !== null ? valueEur - costEur : null;
                   const weight =
                     valueEur !== null && totalValue > 0 ? (valueEur / totalValue) * 100 : null;
+
                   return (
-                    <tr key={p.id} className="group transition-colors hover:bg-surface-2">
-                      <td className="px-4 py-2.5">
-                        {p.company ? (
-                          <Link
-                            href={`/companies/${p.company.id}`}
-                            className="font-medium text-text hover:text-accent"
-                          >
-                            {p.name}
-                          </Link>
-                        ) : (
-                          <span className="font-medium text-text">{p.name}</span>
-                        )}
-                        <div className="text-xs text-text-faint">{p.symbol}</div>
+                    <tr
+                      key={p.id}
+                      className="group transition-colors hover:bg-surface-2/70 focus-within:bg-surface-2/70"
+                    >
+                      <td className="px-5 py-3.5">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <EntityMark name={p.name} ticker={p.symbol} size="sm" />
+                          <div className="min-w-0">
+                            {p.company ? (
+                              <Link
+                                href={`/companies/${p.company.id}`}
+                                className="block truncate font-semibold text-text hover:text-accent"
+                              >
+                                {p.name}
+                              </Link>
+                            ) : (
+                              <span className="block truncate font-semibold text-text">
+                                {p.name}
+                              </span>
+                            )}
+                            <span className="mt-0.5 block text-xs font-medium uppercase tracking-wide text-text-faint">
+                              {p.symbol}
+                            </span>
+                          </div>
+                        </div>
                       </td>
-                      <td className="px-4 py-2.5 text-right tabular-nums text-text">
-                        {formatMoney(price, currency)}
+                      <td className="px-4 py-3.5 text-right tabular-nums">
+                        <div className="font-medium text-text">{formatMoney(price, currency)}</div>
+                        <div className={cn("mt-0.5 text-xs", changeClass(quote?.changePercent))}>
+                          {formatPercent(quote?.changePercent)}
+                        </div>
                       </td>
-                      <td
-                        className={cn(
-                          "px-4 py-2.5 text-right tabular-nums",
-                          changeClass(quote?.changePercent)
-                        )}
-                      >
-                        {formatPercent(quote?.changePercent)}
+                      <td className="px-4 py-3.5 text-right tabular-nums">
+                        <div className="font-medium text-text-muted">
+                          {formatQuantity(p.quantity)}
+                        </div>
+                        <div className="mt-0.5 truncate text-xs text-text-faint">
+                          {copy.averagePrice} {formatMoney(p.buyPrice, currency)}
+                        </div>
                       </td>
-                      <td className="px-4 py-2.5 text-right tabular-nums text-text-muted">
-                        {formatQuantity(p.quantity)}
-                      </td>
-                      <td className="px-4 py-2.5 text-right tabular-nums text-text-muted">
-                        {formatMoney(p.buyPrice, currency)}
-                      </td>
-                      <td className="px-4 py-2.5 text-right tabular-nums text-text">
+                      <td className="px-4 py-3.5 text-right font-semibold tabular-nums text-text">
                         {formatMoney(valueEur, "EUR")}
                       </td>
-                      <td className={cn("px-4 py-2.5 text-right tabular-nums", changeClass(plEur))}>
-                        {formatSignedMoney(plEur, "EUR")}
-                        {plPct !== null && <div className="text-xs">{formatPercent(plPct)}</div>}
+                      <td className={cn("px-4 py-3.5 text-right tabular-nums", changeClass(plEur))}>
+                        <div className="font-semibold">{formatSignedMoney(plEur, "EUR")}</div>
+                        {plPct !== null && (
+                          <div className="mt-0.5 text-xs">{formatPercent(plPct)}</div>
+                        )}
                       </td>
-                      <td className="px-4 py-2.5 text-right tabular-nums text-text-muted">
-                        {weight !== null
-                          ? `${weight.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %`
-                          : "—"}
+                      <td className="px-4 py-3.5 text-right tabular-nums text-text-muted">
+                        <div className="font-medium">{formatWeight(weight)}</div>
+                        {weight !== null && (
+                          <div className="ml-auto mt-2 w-24">
+                            <AllocationBar value={weight} />
+                          </div>
+                        )}
                       </td>
-                      <td className="px-4 py-2.5">
-                        <div className="flex justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                      <td className="px-3 py-3.5">
+                        <div className="flex justify-end gap-1 opacity-40 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
                           <button
-                            className="rounded p-1 text-text-faint hover:bg-border/60 hover:text-text"
+                            className="rounded p-1.5 text-text-faint hover:bg-border/60 hover:text-text"
                             onClick={() => setEditing(p)}
                             aria-label={`${copy.edit} ${p.name}`}
                           >
                             <Pencil size={14} />
                           </button>
                           <button
-                            className="rounded p-1 text-text-faint hover:bg-negative-soft hover:text-negative"
+                            className="rounded p-1.5 text-text-faint hover:bg-negative-soft hover:text-negative"
                             onClick={() => setDeleting(p)}
                             aria-label={`${copy.remove} ${p.name}`}
                           >
@@ -327,8 +457,8 @@ export function PortfolioView({
                 })}
               </tbody>
             </table>
-          </div>
-        </Card>
+          </Card>
+        </>
       )}
 
       {/* Dialogs */}

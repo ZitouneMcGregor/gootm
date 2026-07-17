@@ -3,6 +3,7 @@ import { Building2 } from "lucide-react";
 import { listCompanies, getSectors, type CompanyFilters } from "@/lib/queries";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { EntityMark } from "@/components/shared/EntityMark";
 import { Card } from "@/components/ui/Card";
 import { CompanyStatusBadge, ConvictionBadge } from "@/components/shared/Badges";
 import { CompaniesFilters } from "@/components/companies/CompaniesFilters";
@@ -39,7 +40,6 @@ const copy = {
     de: "Füge dein erstes Unternehmen hinzu, um deine Recherchekarte aufzubauen.",
   },
   name: { fr: "Nom", en: "Name", de: "Name" },
-  ticker: { fr: "Ticker", en: "Ticker", de: "Ticker" },
   sector: { fr: "Secteur", en: "Sector", de: "Sektor" },
   status: { fr: "Statut", en: "Status", de: "Status" },
   conviction: { fr: "Conviction", en: "Conviction", de: "Überzeugung" },
@@ -67,7 +67,7 @@ export default async function CompaniesPage({
   const hasFilters = !!(sp.q || sp.sector || sp.status || sp.conviction);
 
   return (
-    <div className="mx-auto w-full max-w-[1920px] space-y-5 p-6">
+    <div className="mx-auto w-full max-w-[1500px] space-y-5 px-4 py-5 sm:px-6 sm:py-6">
       <PageHeader
         title={<T id="title" />}
         subtitle={<T id="subtitle" />}
@@ -92,59 +92,97 @@ export default async function CompaniesPage({
           />
         )
       ) : (
-        <Card className="overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
+        <>
+          <div className="grid grid-cols-1 gap-3 md:hidden">
+            {companies.map((c) => (
+              <Link key={c.id} href={`/companies/${c.id}`} className="group">
+                <Card className="p-4 transition-colors group-hover:border-border-strong group-hover:bg-surface-2/35">
+                  <div className="flex items-start gap-3">
+                    <EntityMark name={c.name} ticker={c.ticker} />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <h2 className="truncate font-semibold text-text group-hover:text-accent">
+                            {c.name}
+                          </h2>
+                          <p className="mt-0.5 text-xs font-medium uppercase tracking-wide text-text-faint">
+                            {c.ticker ?? "—"}
+                          </p>
+                        </div>
+                        <CompanyStatusBadge status={c.status} />
+                      </div>
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
+                        <ConvictionBadge conviction={c.conviction} />
+                        {c.sector && (
+                          <span className="truncate text-sm text-text-muted">{c.sector}</span>
+                        )}
+                      </div>
+                      <p className="mt-3 text-xs text-text-faint">
+                        <T id="modified" /> · <LocalizedDate value={c.updatedAt} />
+                      </p>
+                    </div>
+                  </div>
+                </Card>
+              </Link>
+            ))}
+          </div>
+
+          <Card className="hidden md:block">
+            <table className="w-full table-fixed text-sm">
+              <thead className="sticky top-0 z-10 bg-surface">
                 <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-text-faint">
-                  <th className="px-4 py-2.5 font-medium">
+                  <th className="w-[34%] px-5 py-3 font-medium">
                     <T id="name" />
                   </th>
-                  <th className="px-4 py-2.5 font-medium">
-                    <T id="ticker" />
-                  </th>
-                  <th className="px-4 py-2.5 font-medium">
+                  <th className="w-[22%] px-4 py-3 font-medium">
                     <T id="sector" />
                   </th>
-                  <th className="px-4 py-2.5 font-medium">
+                  <th className="w-[17%] px-4 py-3 font-medium">
                     <T id="status" />
                   </th>
-                  <th className="px-4 py-2.5 font-medium">
+                  <th className="w-[15%] px-4 py-3 font-medium">
                     <T id="conviction" />
                   </th>
-                  <th className="px-4 py-2.5 font-medium">
+                  <th className="w-[12%] px-4 py-3 text-right font-medium">
                     <T id="modified" />
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {companies.map((c) => (
-                  <tr key={c.id} className="group transition-colors hover:bg-surface-2">
-                    <td className="px-4 py-2.5">
-                      <Link
-                        href={`/companies/${c.id}`}
-                        className="font-medium text-text hover:text-accent"
-                      >
-                        {c.name}
-                      </Link>
+                  <tr key={c.id} className="group transition-colors hover:bg-surface-2/70">
+                    <td className="px-5 py-3.5">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <EntityMark name={c.name} ticker={c.ticker} size="sm" />
+                        <div className="min-w-0">
+                          <Link
+                            href={`/companies/${c.id}`}
+                            className="block truncate font-semibold text-text hover:text-accent"
+                          >
+                            {c.name}
+                          </Link>
+                          <span className="mt-0.5 block text-xs font-medium uppercase tracking-wide text-text-faint">
+                            {c.ticker ?? "—"}
+                          </span>
+                        </div>
+                      </div>
                     </td>
-                    <td className="px-4 py-2.5 text-text-muted">{c.ticker ?? "—"}</td>
-                    <td className="px-4 py-2.5 text-text-muted">{c.sector ?? "—"}</td>
-                    <td className="px-4 py-2.5">
+                    <td className="truncate px-4 py-3.5 text-text-muted">{c.sector ?? "—"}</td>
+                    <td className="px-4 py-3.5">
                       <CompanyStatusBadge status={c.status} />
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-4 py-3.5">
                       <ConvictionBadge conviction={c.conviction} />
                     </td>
-                    <td className="px-4 py-2.5 text-text-faint">
+                    <td className="px-4 py-3.5 text-right text-text-faint">
                       <LocalizedDate value={c.updatedAt} />
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
-        </Card>
+          </Card>
+        </>
       )}
     </div>
   );

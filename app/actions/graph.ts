@@ -6,6 +6,7 @@ import { nodeSchema, relationSchema, nodePositionSchema } from "@/lib/validation
 import { ok, fail, zodFieldErrors, type ActionResult } from "@/lib/action-result";
 import { addNodeToDefaultGraph, nextNodePosition, nodePositionAt } from "@/lib/graph-helpers";
 import { getCurrentUserId } from "@/lib/auth";
+import { invalidate, TAG } from "@/lib/cache";
 import { z } from "zod";
 
 /** Enregistre les positions des nœuds après déplacement (drag). */
@@ -31,6 +32,7 @@ export async function saveNodePositions(
         })
       )
     );
+    invalidate(TAG.graph);
     return ok(null);
   } catch {
     return fail("Impossible d'enregistrer les positions.");
@@ -78,6 +80,7 @@ export async function createNode(
         });
       }
     }
+    invalidate(TAG.graph);
     revalidatePath("/graph");
     return ok({ id: node.id });
   } catch {
@@ -154,6 +157,7 @@ export async function createGraphBlock(input: {
       return created;
     });
 
+    invalidate(TAG.graph);
     revalidatePath("/graph");
     return ok({ id: node.id });
   } catch {
@@ -192,6 +196,7 @@ export async function createResearchGraph(input: {
         },
       },
     });
+    invalidate(TAG.graph);
     revalidatePath("/graph");
     return ok({ id: graph.id });
   } catch {
@@ -242,6 +247,7 @@ export async function updateResearchGraph(input: {
         skipDuplicates: true,
       }),
     ]);
+    invalidate(TAG.graph);
     revalidatePath("/graph");
     return ok(null);
   } catch {
@@ -261,6 +267,7 @@ export async function deleteResearchGraph(id: string): Promise<ActionResult<{ id
       select: { id: true },
     });
     if (!fallback) return fail("Aucun graphe disponible.");
+    invalidate(TAG.graph);
     revalidatePath("/graph");
     return ok({ id: fallback.id });
   } catch {
@@ -277,6 +284,7 @@ export async function deleteNode(id: string): Promise<ActionResult<null>> {
       return fail("Ce nœud est lié à une entreprise ou un thème : supprime l'entité elle-même.");
     }
     await prisma.graphNode.delete({ where: { id } });
+    invalidate(TAG.graph);
     revalidatePath("/graph");
     return ok(null);
   } catch {
@@ -299,6 +307,7 @@ export async function createRelation(
       return fail("Nœuds introuvables.");
     }
     const relation = await prisma.relation.create({ data: { ...parsed.data, userId } });
+    invalidate(TAG.graph);
     revalidatePath("/graph");
     revalidatePath("/companies");
     revalidatePath("/themes");
@@ -334,6 +343,7 @@ export async function createRelationDirect(input: {
       return fail("Nœuds introuvables.");
     }
     const relation = await prisma.relation.create({ data: { ...parsed.data, userId } });
+    invalidate(TAG.graph);
     revalidatePath("/graph");
     return ok({ id: relation.id });
   } catch {
@@ -346,6 +356,7 @@ export async function deleteRelation(id: string): Promise<ActionResult<null>> {
     const userId = await getCurrentUserId();
     const deleted = await prisma.relation.deleteMany({ where: { id, userId } });
     if (deleted.count === 0) return fail("Relation introuvable.");
+    invalidate(TAG.graph);
     revalidatePath("/graph");
     revalidatePath("/companies");
     revalidatePath("/themes");

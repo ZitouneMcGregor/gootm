@@ -123,6 +123,8 @@ model User {
   companyResearch   UserCompany[]
   themes            Theme[]
   notes             Note[]
+  noteFolders       NoteFolder[]
+  attachments       Attachment[]
   tags              Tag[]
   sources           Source[]
   risks             Risk[]
@@ -293,11 +295,39 @@ model Theme {
   @@index([name])
 }
 
+// Dossier de notes (hiérarchique, façon Notion). La suppression d'un dossier
+// supprime ses sous-dossiers ; les notes qu'ils contenaient reviennent à la
+// racine (folderId remis à NULL).
+model NoteFolder {
+  id       String  @id @default(cuid())
+  name     String
+  emoji    String?
+  position Int     @default(0)
+
+  parentId String?
+  parent   NoteFolder?  @relation("NoteFolderTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children NoteFolder[] @relation("NoteFolderTree")
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  notes Note[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([parentId])
+}
+
 model Note {
   id      String   @id @default(cuid())
   title   String
   type    NoteType @default(LIBRE)
   content String   @default("")
+
+  folderId String?
+  folder   NoteFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
 
   companyId String?
   company   Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
@@ -308,8 +338,9 @@ model Note {
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  tags    Tag[]
-  sources Source[]
+  tags        Tag[]
+  sources     Source[]
+  attachments Attachment[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -318,6 +349,28 @@ model Note {
   @@index([title])
   @@index([companyId])
   @@index([themeId])
+}
+
+// Fichier téléversé (image de note…). `key` est le chemin de l'objet dans le
+// bucket S3/R2 (ou sur disque en dev). La somme des `size` par utilisateur
+// est comparée au quota (STORAGE_QUOTA_MB) avant chaque téléversement.
+model Attachment {
+  id       String @id @default(cuid())
+  key      String @unique
+  filename String
+  mimeType String
+  size     Int
+
+  noteId String?
+  note   Note?   @relation(fields: [noteId], references: [id], onDelete: SetNull)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([noteId])
 }
 
 model Tag {

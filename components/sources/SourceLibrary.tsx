@@ -352,7 +352,7 @@ export function SourceLibrary({
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1920px] space-y-6 p-4 sm:p-6">
+    <div className="mx-auto w-full max-w-[1500px] space-y-6 p-4 sm:p-6 lg:p-7">
       <PageHeader
         title={copy.title}
         subtitle={copy.subtitle}

@@ -51,7 +51,7 @@ export function Tabs({ tabs, value, onValueChange, className }: TabsProps) {
       role="tablist"
       aria-orientation="horizontal"
       className={cn(
-        "flex max-w-full gap-1 overflow-x-auto overscroll-x-contain border-b border-border",
+        "flex max-w-full gap-1 overflow-x-auto overscroll-x-contain rounded-xl border border-border bg-surface-2/55 p-1",
         className
       )}
     >
@@ -70,13 +70,18 @@ export function Tabs({ tabs, value, onValueChange, className }: TabsProps) {
             onClick={() => onValueChange(t.value)}
             onKeyDown={(event) => handleKeyDown(event, index)}
             className={cn(
-              "relative -mb-px shrink-0 whitespace-nowrap px-3 py-2 text-sm font-medium transition-colors duration-150",
-              "border-b-2",
+              "relative shrink-0 whitespace-nowrap rounded-lg border px-3 py-1.5 text-sm font-medium transition-all duration-150",
               active
-                ? "border-accent text-text"
-                : "border-transparent text-text-muted hover:text-text"
+                ? "border-border-strong bg-surface text-text shadow-sm"
+                : "border-transparent text-text-muted hover:bg-surface/55 hover:text-text"
             )}
           >
+            {active && (
+              <span
+                className="absolute inset-x-3 -bottom-px h-px rounded-full bg-accent"
+                aria-hidden="true"
+              />
+            )}
             {t.label}
           </button>
         );

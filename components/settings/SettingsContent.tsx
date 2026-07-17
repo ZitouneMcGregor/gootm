@@ -4,11 +4,18 @@ import { Database, Download, HardDriveDownload, Languages } from "lucide-react";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { Select } from "@/components/ui/Select";
+import { StorageCard } from "@/components/settings/StorageCard";
 import { useLanguage, type Locale, type TranslationKey } from "@/components/i18n/LanguageProvider";
 
 interface SettingsContentProps {
   database: { host: string; name: string };
   stats: Array<{ key: TranslationKey; value: number }>;
+  storage: {
+    usedBytes: number;
+    quotaBytes: number;
+    fileCount: number;
+    s3Configured: boolean;
+  };
 }
 
 const languageOptions = [
@@ -17,7 +24,7 @@ const languageOptions = [
   { value: "de", label: "Deutsch" },
 ];
 
-export function SettingsContent({ database, stats }: SettingsContentProps) {
+export function SettingsContent({ database, stats, storage }: SettingsContentProps) {
   const { locale, setLocale, t } = useLanguage();
 
   return (
@@ -58,6 +65,13 @@ export function SettingsContent({ database, stats }: SettingsContentProps) {
           </a>
         </CardBody>
       </Card>
+
+      <StorageCard
+        usedBytes={storage.usedBytes}
+        quotaBytes={storage.quotaBytes}
+        fileCount={storage.fileCount}
+        s3Configured={storage.s3Configured}
+      />
 
       <Card>
         <CardHeader className="flex items-center gap-2">

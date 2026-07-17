@@ -62,7 +62,7 @@ export default async function ThemesPage({
   const themes = await listThemes(sp.q);
 
   return (
-    <div className="mx-auto w-full max-w-[1920px] space-y-5 p-6">
+    <div className="mx-auto w-full max-w-[1500px] space-y-5 px-4 py-5 sm:px-6 sm:py-6 lg:px-7">
       <PageHeader
         title={<T id="title" />}
         subtitle={<T id="subtitle" />}

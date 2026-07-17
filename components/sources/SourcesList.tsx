@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ExternalLink, Trash2, Pencil, Plus, Link2 } from "lucide-react";
+import { ExternalLink, Trash2, Pencil, Plus, Link2, FileText } from "lucide-react";
 import type { Source } from "@prisma/client";
 import { deleteSource } from "@/app/actions/source";
 import { Badge } from "@/components/ui/Badge";
@@ -80,11 +80,13 @@ export function SourcesList({
 
   return (
     <div className="space-y-3">
-      <div className="flex justify-end">
-        <Button size="sm" variant="secondary" onClick={() => setAdding(true)}>
-          <Plus size={14} /> {copy.add}
-        </Button>
-      </div>
+      {sources.length > 0 && (
+        <div className="flex justify-end">
+          <Button size="sm" variant="secondary" onClick={() => setAdding(true)}>
+            <Plus size={14} /> {copy.add}
+          </Button>
+        </div>
+      )}
 
       {sources.length === 0 ? (
         <EmptyState
@@ -98,25 +100,36 @@ export function SourcesList({
           }
         />
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border">
+        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
           {sources.map((s) => (
-            <li key={s.id} className="px-4 py-3 hover:bg-surface-2">
+            <li key={s.id} className="group px-4 py-3 transition-colors hover:bg-surface-2">
               <div className="flex items-start gap-3">
+                <span className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-lg border border-border bg-surface-2 text-text-faint">
+                  <FileText size={14} aria-hidden="true" />
+                </span>
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="min-w-0">
                     {s.url ? (
                       <a
                         href={s.url}
                         target="_blank"
                         rel="noreferrer noopener"
-                        className="inline-flex items-center gap-1 font-medium text-text hover:text-accent"
+                        className="flex max-w-full min-w-0 items-start gap-1 font-medium leading-snug text-text hover:text-accent"
                       >
-                        {s.title}
-                        <ExternalLink size={12} className="text-text-faint" aria-hidden="true" />
+                        <span className="line-clamp-2 min-w-0 break-words">{s.title}</span>
+                        <ExternalLink
+                          size={12}
+                          className="mt-1 flex-shrink-0 text-text-faint"
+                          aria-hidden="true"
+                        />
                       </a>
                     ) : (
-                      <span className="font-medium text-text">{s.title}</span>
+                      <span className="line-clamp-2 break-words font-medium leading-snug text-text">
+                        {s.title}
+                      </span>
                     )}
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
                     <Badge tone="neutral">{labelFor(sourceTypeLabels, locale, s.type)}</Badge>
                     <Badge tone={s.confidence === "FORTE" ? "positive" : "neutral"}>
                       {copy.confidence}: {labelFor(confidenceLabels, locale, s.confidence)}
@@ -133,9 +146,13 @@ export function SourcesList({
                       {copy.accessed} <LocalizedDate value={s.accessedAt} />
                     </span>
                   </div>
-                  {s.comment && <p className="mt-1.5 text-sm text-text-muted">{s.comment}</p>}
+                  {s.comment && (
+                    <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-text-muted">
+                      {s.comment}
+                    </p>
+                  )}
                 </div>
-                <div className="flex flex-shrink-0 gap-1">
+                <div className="flex flex-shrink-0 gap-1 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100">
                   <button
                     onClick={() => setEditing(s)}
                     className="rounded p-1 text-text-faint hover:text-text"

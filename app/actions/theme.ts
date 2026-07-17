@@ -8,6 +8,11 @@ import { ok, fail, zodFieldErrors, type ActionResult } from "@/lib/action-result
 import { slugify } from "@/lib/utils";
 import { addNodeToDefaultGraph, nextNodePosition } from "@/lib/graph-helpers";
 import { getCurrentUserId } from "@/lib/auth";
+import { invalidate, TAG } from "@/lib/cache";
+
+function invalidateThemes() {
+  invalidate(TAG.themes, TAG.notes, TAG.graph);
+}
 
 async function uniqueSlug(userId: string, name: string, excludeId?: string): Promise<string> {
   const base = slugify(name) || "theme";
@@ -50,6 +55,7 @@ export async function createTheme(
       },
     });
     await addNodeToDefaultGraph(userId, graphNode.id, pos);
+    invalidateThemes();
     revalidatePath("/themes");
     revalidatePath("/graph");
     revalidatePath("/");
@@ -75,6 +81,7 @@ export async function updateTheme(
     const slug = await uniqueSlug(userId, parsed.data.name, id);
     const theme = await prisma.theme.update({ where: { id }, data: { ...parsed.data, slug } });
     await prisma.graphNode.updateMany({ where: { themeId: id }, data: { label: theme.name } });
+    invalidateThemes();
     revalidatePath("/themes");
     revalidatePath(`/themes/${id}`);
     revalidatePath("/graph");
@@ -109,6 +116,7 @@ export async function updateThemeField(
       data: { [field]: value },
     });
     if (updated.count === 0) return fail("Thème introuvable.");
+    invalidateThemes();
     revalidatePath(`/themes/${id}`);
     return ok(null);
   } catch {
@@ -121,6 +129,7 @@ export async function deleteTheme(id: string): Promise<ActionResult<null>> {
     const userId = await getCurrentUserId();
     const deleted = await prisma.theme.deleteMany({ where: { id, userId } });
     if (deleted.count === 0) return fail("Thème introuvable.");
+    invalidateThemes();
     revalidatePath("/themes");
     revalidatePath("/graph");
     revalidatePath("/");

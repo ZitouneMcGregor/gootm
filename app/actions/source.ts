@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { sourceSchema } from "@/lib/validations";
 import { ok, fail, zodFieldErrors, type ActionResult } from "@/lib/action-result";
 import { getCurrentUserId } from "@/lib/auth";
+import { invalidate, TAG } from "@/lib/cache";
 import { getVisibleCompany, isNoteOwnedByUser, isThemeOwnedByUser } from "@/lib/ownership";
 
 function parseForm(formData: FormData) {
@@ -13,6 +14,7 @@ function parseForm(formData: FormData) {
 }
 
 function revalidateFor(data: { companyId?: string; themeId?: string; noteId?: string }) {
+  invalidate(TAG.sources);
   revalidatePath("/");
   if (data.companyId) revalidatePath(`/companies/${data.companyId}`);
   if (data.themeId) revalidatePath(`/themes/${data.themeId}`);

@@ -1,13 +1,16 @@
 import { prisma } from "./prisma";
 import type { Prisma } from "@prisma/client";
 import { getCurrentUserId } from "./auth";
+import { cachedQuery, TAG } from "./cache";
 import { mergeCompanyView, type CompanyView } from "./company-view";
 
 // ---------------------------------------------------------------------------
 // Vue d'ensemble
 // ---------------------------------------------------------------------------
-export async function getOverview() {
-  const userId = await getCurrentUserId();
+export const getOverview = cachedQuery(
+  "getOverview",
+  [TAG.companies, TAG.themes, TAG.notes, TAG.sources, TAG.risks, TAG.graph],
+  async (userId) => {
   const [
     recentResearch,
     recentThemes,
@@ -315,7 +318,8 @@ export async function getOverview() {
       averageCoverage,
     },
   };
-}
+  }
+);
 
 function extractMarkdownItems(value: string | null | undefined): string[] {
   if (!value) return [];
@@ -345,8 +349,10 @@ export interface CompanyFilters {
 }
 
 /** Les entreprises suivies par l'utilisateur (fiches de recherche), fusionnées. */
-export async function listCompanies(filters: CompanyFilters = {}): Promise<CompanyView[]> {
-  const userId = await getCurrentUserId();
+export const listCompanies = cachedQuery(
+  "listCompanies",
+  [TAG.companies],
+  async (userId, filters: CompanyFilters = {}): Promise<CompanyView[]> => {
   const research = await prisma.userCompany.findMany({
     where: { userId },
     include: { company: true },
@@ -373,7 +379,8 @@ export async function listCompanies(filters: CompanyFilters = {}): Promise<Compa
       return convictionOrder[b.conviction] - convictionOrder[a.conviction];
     return b.updatedAt.getTime() - a.updatedAt.getTime();
   });
-}
+  }
+);
 
 export async function getSectors(): Promise<string[]> {
   const companies = await listCompanies();
@@ -387,8 +394,10 @@ export async function getSectors(): Promise<string[]> {
  * ou privée à lui), fusionnée avec sa recherche. Les données liées (notes,
  * sources, risques…) sont strictement les siennes.
  */
-export async function getCompany(id: string) {
-  const userId = await getCurrentUserId();
+export const getCompany = cachedQuery(
+  "getCompany",
+  [TAG.companies, TAG.notes, TAG.sources, TAG.risks, TAG.graph, TAG.portfolio, TAG.watchlist],
+  async (userId, id: string) => {
   const [company, research] = await Promise.all([
     prisma.company.findFirst({
       where: { id, OR: [{ userId: null }, { userId }] },
@@ -416,28 +425,27 @@ export async function getCompany(id: string) {
     positions,
     watchlistItems,
   };
-}
+  }
+);
 
 // ---------------------------------------------------------------------------
 // Portefeuille & liste de suivi
 // ---------------------------------------------------------------------------
-export async function getPortfolio() {
-  const userId = await getCurrentUserId();
-  return prisma.portfolioPosition.findMany({
+export const getPortfolio = cachedQuery("getPortfolio", [TAG.portfolio, TAG.companies], (userId) =>
+  prisma.portfolioPosition.findMany({
     where: { userId },
     orderBy: [{ name: "asc" }, { createdAt: "asc" }],
     include: { company: { select: { id: true, name: true } } },
-  });
-}
+  })
+);
 
-export async function getWatchlist() {
-  const userId = await getCurrentUserId();
-  return prisma.watchlistItem.findMany({
+export const getWatchlist = cachedQuery("getWatchlist", [TAG.watchlist, TAG.companies], (userId) =>
+  prisma.watchlistItem.findMany({
     where: { userId },
     orderBy: { name: "asc" },
     include: { company: { select: { id: true, name: true } } },
-  });
-}
+  })
+);
 
 // ---------------------------------------------------------------------------
 // Relations directes d'un nœud (pour fiches + panneau de graphe)
@@ -455,8 +463,7 @@ export interface RelationView {
   otherThemeId: string | null;
 }
 
-export async function getRelationsForNode(nodeId: string): Promise<RelationView[]> {
-  const userId = await getCurrentUserId();
+async function relationsForNodeImpl(userId: string, nodeId: string): Promise<RelationView[]> {
   const rels = await prisma.relation.findMany({
     where: { userId, OR: [{ sourceNodeId: nodeId }, { targetNodeId: nodeId }] },
     include: { sourceNode: true, targetNode: true },
@@ -480,50 +487,67 @@ export async function getRelationsForNode(nodeId: string): Promise<RelationView[
   });
 }
 
-export async function getRelationsForCompany(companyId: string): Promise<RelationView[]> {
-  const userId = await getCurrentUserId();
-  const node = await prisma.graphNode.findFirst({ where: { companyId, userId } });
-  if (!node) return [];
-  return getRelationsForNode(node.id);
-}
+export const getRelationsForNode = cachedQuery(
+  "getRelationsForNode",
+  [TAG.graph],
+  relationsForNodeImpl
+);
 
-export async function getRelationsForTheme(themeId: string): Promise<RelationView[]> {
-  const userId = await getCurrentUserId();
-  const node = await prisma.graphNode.findFirst({ where: { themeId, userId } });
-  if (!node) return [];
-  return getRelationsForNode(node.id);
-}
+export const getRelationsForCompany = cachedQuery(
+  "getRelationsForCompany",
+  [TAG.graph],
+  async (userId, companyId: string): Promise<RelationView[]> => {
+    const node = await prisma.graphNode.findFirst({ where: { companyId, userId } });
+    if (!node) return [];
+    return relationsForNodeImpl(userId, node.id);
+  }
+);
+
+export const getRelationsForTheme = cachedQuery(
+  "getRelationsForTheme",
+  [TAG.graph],
+  async (userId, themeId: string): Promise<RelationView[]> => {
+    const node = await prisma.graphNode.findFirst({ where: { themeId, userId } });
+    if (!node) return [];
+    return relationsForNodeImpl(userId, node.id);
+  }
+);
 
 // ---------------------------------------------------------------------------
 // Thèmes
 // ---------------------------------------------------------------------------
-export async function listThemes(q?: string) {
-  const userId = await getCurrentUserId();
-  const where: Prisma.ThemeWhereInput = { userId };
-  if (q) {
-    where.OR = [
-      { name: { contains: q, mode: "insensitive" } },
-      { description: { contains: q, mode: "insensitive" } },
-    ];
+export const listThemes = cachedQuery(
+  "listThemes",
+  [TAG.themes, TAG.notes],
+  async (userId, q?: string) => {
+    const where: Prisma.ThemeWhereInput = { userId };
+    if (q) {
+      where.OR = [
+        { name: { contains: q, mode: "insensitive" } },
+        { description: { contains: q, mode: "insensitive" } },
+      ];
+    }
+    return prisma.theme.findMany({
+      where,
+      orderBy: { updatedAt: "desc" },
+      include: { _count: { select: { notes: true } } },
+    });
   }
-  return prisma.theme.findMany({
-    where,
-    orderBy: { updatedAt: "desc" },
-    include: { _count: { select: { notes: true } } },
-  });
-}
+);
 
-export async function getTheme(id: string) {
-  const userId = await getCurrentUserId();
-  return prisma.theme.findFirst({
-    where: { id, userId },
-    include: {
-      notes: { orderBy: { updatedAt: "desc" } },
-      sources: { orderBy: { updatedAt: "desc" } },
-      graphNodes: true,
-    },
-  });
-}
+export const getTheme = cachedQuery(
+  "getTheme",
+  [TAG.themes, TAG.notes, TAG.sources, TAG.graph],
+  (userId, id: string) =>
+    prisma.theme.findFirst({
+      where: { id, userId },
+      include: {
+        notes: { orderBy: { updatedAt: "desc" } },
+        sources: { orderBy: { updatedAt: "desc" } },
+        graphNodes: true,
+      },
+    })
+);
 
 // ---------------------------------------------------------------------------
 // Notes
@@ -534,119 +558,195 @@ export interface NoteFilters {
   companyId?: string;
   themeId?: string;
   tag?: string;
+  /** Id d'un dossier, ou "root" pour les notes hors dossier. */
+  folderId?: string;
 }
 
-export async function listNotes(filters: NoteFilters = {}) {
-  const userId = await getCurrentUserId();
-  const where: Prisma.NoteWhereInput = { userId };
-  const and: Prisma.NoteWhereInput[] = [];
-  if (filters.q) {
-    and.push({
-      OR: [
-        { title: { contains: filters.q, mode: "insensitive" } },
-        { content: { contains: filters.q, mode: "insensitive" } },
-      ],
+// La liste ne charge pas `content` : inutile pour l'affichage et coûteux à
+// transférer depuis Neon quand les notes s'allongent.
+export const listNotes = cachedQuery(
+  "listNotes",
+  [TAG.notes, TAG.folders, TAG.companies, TAG.themes, TAG.tags],
+  async (userId, filters: NoteFilters = {}) => {
+    const where: Prisma.NoteWhereInput = { userId };
+    const and: Prisma.NoteWhereInput[] = [];
+    if (filters.q) {
+      and.push({
+        OR: [
+          { title: { contains: filters.q, mode: "insensitive" } },
+          { content: { contains: filters.q, mode: "insensitive" } },
+        ],
+      });
+    }
+    if (filters.type) and.push({ type: filters.type as Prisma.NoteWhereInput["type"] });
+    if (filters.companyId) and.push({ companyId: filters.companyId });
+    if (filters.themeId) and.push({ themeId: filters.themeId });
+    if (filters.tag) and.push({ tags: { some: { name: filters.tag } } });
+    if (filters.folderId === "root") and.push({ folderId: null });
+    else if (filters.folderId) and.push({ folderId: filters.folderId });
+    if (and.length) where.AND = and;
+
+    return prisma.note.findMany({
+      where,
+      orderBy: { updatedAt: "desc" },
+      select: {
+        id: true,
+        title: true,
+        type: true,
+        folderId: true,
+        createdAt: true,
+        updatedAt: true,
+        company: { select: { id: true, name: true } },
+        theme: { select: { id: true, name: true } },
+        tags: { select: { id: true, name: true } },
+      },
     });
   }
-  if (filters.type) and.push({ type: filters.type as Prisma.NoteWhereInput["type"] });
-  if (filters.companyId) and.push({ companyId: filters.companyId });
-  if (filters.themeId) and.push({ themeId: filters.themeId });
-  if (filters.tag) and.push({ tags: { some: { name: filters.tag } } });
-  if (and.length) where.AND = and;
+);
 
-  return prisma.note.findMany({
-    where,
-    orderBy: { updatedAt: "desc" },
-    include: { company: true, theme: true, tags: true },
-  });
+export type NoteListItem = Awaited<ReturnType<typeof listNotes>>[number];
+
+export const getNote = cachedQuery(
+  "getNote",
+  [TAG.notes, TAG.folders, TAG.companies, TAG.themes, TAG.tags, TAG.sources],
+  (userId, id: string) =>
+    prisma.note.findFirst({
+      where: { id, userId },
+      include: { company: true, theme: true, tags: true, sources: true, folder: true },
+    })
+);
+
+export const getAllTags = cachedQuery("getAllTags", [TAG.tags], (userId) =>
+  prisma.tag.findMany({ where: { userId }, orderBy: { name: "asc" } })
+);
+
+// ---------------------------------------------------------------------------
+// Dossiers de notes
+// ---------------------------------------------------------------------------
+export interface NoteFolderItem {
+  id: string;
+  name: string;
+  emoji: string | null;
+  parentId: string | null;
+  position: number;
+  noteCount: number;
 }
 
-export async function getNote(id: string) {
-  const userId = await getCurrentUserId();
-  return prisma.note.findFirst({
-    where: { id, userId },
-    include: { company: true, theme: true, tags: true, sources: true },
-  });
-}
+export const listNoteFolders = cachedQuery(
+  "listNoteFolders",
+  [TAG.folders, TAG.notes],
+  async (userId): Promise<NoteFolderItem[]> => {
+    const folders = await prisma.noteFolder.findMany({
+      where: { userId },
+      orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+      include: { _count: { select: { notes: true } } },
+    });
+    return folders.map((folder) => ({
+      id: folder.id,
+      name: folder.name,
+      emoji: folder.emoji,
+      parentId: folder.parentId,
+      position: folder.position,
+      noteCount: folder._count.notes,
+    }));
+  }
+);
 
-export async function getAllTags() {
-  const userId = await getCurrentUserId();
-  return prisma.tag.findMany({ where: { userId }, orderBy: { name: "asc" } });
-}
+// ---------------------------------------------------------------------------
+// Stockage (images téléversées)
+// ---------------------------------------------------------------------------
+export const getStorageUsage = cachedQuery("getStorageUsage", [TAG.storage], async (userId) => {
+  const [aggregate, fileCount] = await Promise.all([
+    prisma.attachment.aggregate({ where: { userId }, _sum: { size: true } }),
+    prisma.attachment.count({ where: { userId } }),
+  ]);
+  return { usedBytes: aggregate._sum.size ?? 0, fileCount };
+});
+
+export const getNoteCounts = cachedQuery("getNoteCounts", [TAG.notes], async (userId) => {
+  const [total, unfiled] = await Promise.all([
+    prisma.note.count({ where: { userId } }),
+    prisma.note.count({ where: { userId, folderId: null } }),
+  ]);
+  return { total, unfiled };
+});
 
 // ---------------------------------------------------------------------------
 // Options (formulaires : listes d'entreprises / thèmes / nœuds)
 // ---------------------------------------------------------------------------
-export async function getCompanyOptions() {
-  const userId = await getCurrentUserId();
-  const research = await prisma.userCompany.findMany({
-    where: { userId },
-    include: { company: { select: { id: true, name: true } } },
-  });
-  return research
-    .map((r) => ({ value: r.company.id, label: r.customName ?? r.company.name }))
-    .sort((a, b) => a.label.localeCompare(b.label, "fr"));
-}
+export const getCompanyOptions = cachedQuery(
+  "getCompanyOptions",
+  [TAG.companies],
+  async (userId) => {
+    const research = await prisma.userCompany.findMany({
+      where: { userId },
+      include: { company: { select: { id: true, name: true } } },
+    });
+    return research
+      .map((r) => ({ value: r.company.id, label: r.customName ?? r.company.name }))
+      .sort((a, b) => a.label.localeCompare(b.label, "fr"));
+  }
+);
 
 /** Options d'entreprises avec ticker (pour lier automatiquement une position). */
-export async function getCompanyOptionsWithTicker() {
-  const userId = await getCurrentUserId();
-  const research = await prisma.userCompany.findMany({
-    where: { userId },
-    include: { company: { select: { id: true, name: true, ticker: true } } },
-  });
-  return research
-    .map((r) => ({
-      value: r.company.id,
-      label: r.customName ?? r.company.name,
-      ticker: r.company.ticker,
-    }))
-    .sort((a, b) => a.label.localeCompare(b.label, "fr"));
-}
+export const getCompanyOptionsWithTicker = cachedQuery(
+  "getCompanyOptionsWithTicker",
+  [TAG.companies],
+  async (userId) => {
+    const research = await prisma.userCompany.findMany({
+      where: { userId },
+      include: { company: { select: { id: true, name: true, ticker: true } } },
+    });
+    return research
+      .map((r) => ({
+        value: r.company.id,
+        label: r.customName ?? r.company.name,
+        ticker: r.company.ticker,
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label, "fr"));
+  }
+);
 
-export async function getThemeOptions() {
-  const userId = await getCurrentUserId();
+export const getThemeOptions = cachedQuery("getThemeOptions", [TAG.themes], async (userId) => {
   const rows = await prisma.theme.findMany({
     where: { userId },
     orderBy: { name: "asc" },
     select: { id: true, name: true },
   });
   return rows.map((r) => ({ value: r.id, label: r.name }));
-}
+});
 
-export async function getNodeOptions() {
-  const userId = await getCurrentUserId();
-  const rows = await prisma.graphNode.findMany({
+export const getNodeOptions = cachedQuery("getNodeOptions", [TAG.graph], (userId) =>
+  prisma.graphNode.findMany({
     where: { userId },
     orderBy: { label: "asc" },
     select: { id: true, label: true, type: true },
-  });
-  return rows;
-}
+  })
+);
 
 // ---------------------------------------------------------------------------
 // Graphe
 // ---------------------------------------------------------------------------
-export async function getResearchGraphs() {
-  const userId = await getCurrentUserId();
-  return prisma.researchGraph.findMany({
+export const getResearchGraphs = cachedQuery("getResearchGraphs", [TAG.graph], (userId) =>
+  prisma.researchGraph.findMany({
     where: { userId },
     orderBy: [{ isDefault: "desc" }, { updatedAt: "desc" }],
     include: { _count: { select: { nodes: true } } },
-  });
-}
+  })
+);
 
-export async function getGraphCatalogNodes() {
-  const userId = await getCurrentUserId();
-  return prisma.graphNode.findMany({
+export const getGraphCatalogNodes = cachedQuery("getGraphCatalogNodes", [TAG.graph], (userId) =>
+  prisma.graphNode.findMany({
     where: { userId },
     orderBy: { label: "asc" },
     select: { id: true, label: true, type: true },
-  });
-}
+  })
+);
 
-export async function getGraphData(graphId?: string) {
-  const userId = await getCurrentUserId();
+export const getGraphData = cachedQuery(
+  "getGraphData",
+  [TAG.graph, TAG.companies],
+  async (userId, graphId?: string) => {
   const graph =
     (graphId ? await prisma.researchGraph.findFirst({ where: { id: graphId, userId } }) : null) ??
     (await prisma.researchGraph.findFirst({
@@ -682,7 +782,8 @@ export async function getGraphData(graphId?: string) {
     positionY: membership.positionY,
   }));
   return { graph, nodes, relations };
-}
+  }
+);
 
 // ---------------------------------------------------------------------------
 // Recherche globale

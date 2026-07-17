@@ -2,7 +2,9 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { ArrowRight, BriefcaseBusiness, Eye } from "lucide-react";
 import { useQuotes } from "@/components/shared/useQuotes";
+import { EntityMark } from "@/components/shared/EntityMark";
 import { Card } from "@/components/ui/Card";
 import { changeClass, type PositionRow } from "@/components/portfolio/PortfolioView";
 import type { WatchlistRow } from "@/components/watchlist/WatchlistView";
@@ -83,117 +85,114 @@ export function MarketSnapshot({
     .slice(0, 3);
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      {/* Portefeuille */}
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-text-muted">{copy.portfolio}</h2>
-          <Link href="/portfolio" className="text-xs text-accent hover:underline">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <Card className="relative overflow-hidden lg:col-span-7">
+        <div className="relative flex items-center justify-between border-b border-border px-4 py-3.5 sm:px-5">
+          <div className="flex items-center gap-2.5">
+            <span className="grid h-8 w-8 place-items-center rounded-lg border border-accent/25 bg-accent-soft text-accent">
+              <BriefcaseBusiness size={16} aria-hidden="true" />
+            </span>
+            <h2 className="text-sm font-semibold text-text">{copy.portfolio}</h2>
+          </div>
+          <Link
+            href="/portfolio"
+            className="group flex items-center gap-1 text-xs font-medium text-accent hover:text-text"
+          >
             {copy.viewPortfolio}
+            <ArrowRight
+              size={12}
+              className="transition-transform group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
           </Link>
         </div>
-        <Card>
-          {positions.length === 0 ? (
-            <div className="px-4 py-6 text-sm text-text-faint">
-              {copy.noPosition}{" "}
-              <Link href="/portfolio" className="text-accent hover:underline">
-                {copy.addFirst}
-              </Link>
-            </div>
-          ) : (
-            <>
-              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-border px-4 py-3">
-                <span className="text-xl font-semibold tabular-nums text-text">
+
+        {positions.length === 0 ? (
+          <div className="relative px-5 py-10 text-sm text-text-faint">
+            {copy.noPosition}{" "}
+            <Link href="/portfolio" className="font-medium text-accent hover:underline">
+              {copy.addFirst}
+            </Link>
+          </div>
+        ) : (
+          <>
+            <div className="relative grid gap-4 px-4 py-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:px-5">
+              <div>
+                <p className="text-xs font-medium text-text-muted">{copy.portfolio}</p>
+                <p className="mt-1 text-3xl font-semibold tabular-nums tracking-tight text-text">
                   {hasData ? formatMoney(totalValue, "EUR") : "…"}
-                </span>
-                {hasData && (
-                  <>
-                    <span className={cn("text-sm tabular-nums", changeClass(totalDay))}>
-                      {formatSignedMoney(totalDay, "EUR")} {copy.today}
-                    </span>
-                    <span className={cn("text-sm tabular-nums", changeClass(totalPl))}>
-                      {formatSignedMoney(totalPl, "EUR")} {copy.unrealized}
-                    </span>
-                  </>
-                )}
+                </p>
               </div>
-              <ul className="divide-y divide-border">
-                {topPositions.map(({ p, quote, valueEur }) => (
-                  <li key={p.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
-                    <div className="min-w-0 flex-1">
-                      {p.company ? (
-                        <Link
-                          href={`/companies/${p.company.id}`}
-                          className="truncate font-medium text-text hover:text-accent"
-                        >
-                          {p.name}
-                        </Link>
-                      ) : (
-                        <span className="truncate font-medium text-text">{p.name}</span>
+              {hasData && (
+                <div className="grid grid-cols-2 gap-2 sm:min-w-64">
+                  <div className="rounded-xl border border-border bg-bg/45 px-3 py-2.5">
+                    <p className="text-[11px] text-text-faint">{copy.today}</p>
+                    <p
+                      className={cn(
+                        "mt-1 text-sm font-semibold tabular-nums",
+                        changeClass(totalDay)
                       )}
-                      <span className="ml-2 text-xs text-text-faint">{p.symbol}</span>
+                    >
+                      {formatSignedMoney(totalDay, "EUR")}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-border bg-bg/45 px-3 py-2.5">
+                    <p className="text-[11px] text-text-faint">{copy.unrealized}</p>
+                    <p
+                      className={cn(
+                        "mt-1 text-sm font-semibold tabular-nums",
+                        changeClass(totalPl)
+                      )}
+                    >
+                      {formatSignedMoney(totalPl, "EUR")}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+            <ul className="border-t border-border px-2 py-2">
+              {topPositions.map(({ p, quote, valueEur }) => {
+                const weight =
+                  valueEur !== null && totalValue > 0
+                    ? Math.max(3, (valueEur / totalValue) * 100)
+                    : 0;
+                return (
+                  <li
+                    key={p.id}
+                    className="group relative flex items-center gap-3 overflow-hidden rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-surface-2"
+                  >
+                    <span
+                      className="absolute inset-y-1 left-0 w-0.5 rounded-full bg-accent/55"
+                      aria-hidden="true"
+                    />
+                    <EntityMark name={p.name} ticker={p.symbol} size="sm" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        {p.company ? (
+                          <Link
+                            href={`/companies/${p.company.id}`}
+                            className="truncate font-medium text-text hover:text-accent"
+                          >
+                            {p.name}
+                          </Link>
+                        ) : (
+                          <span className="truncate font-medium text-text">{p.name}</span>
+                        )}
+                        <span className="text-xs text-text-faint">{p.symbol}</span>
+                      </div>
+                      <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-bg">
+                        <div
+                          className="h-full rounded-full bg-accent/55"
+                          style={{ width: `${Math.min(weight, 100)}%` }}
+                        />
+                      </div>
                     </div>
-                    <span className="tabular-nums text-text-muted">
+                    <span className="hidden tabular-nums text-text-muted sm:block">
                       {formatMoney(valueEur, "EUR")}
                     </span>
                     <span
                       className={cn(
-                        "w-16 text-right tabular-nums",
-                        changeClass(quote?.changePercent)
-                      )}
-                    >
-                      {formatPercent(quote?.changePercent)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </Card>
-      </section>
-
-      {/* Liste de suivi */}
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-text-muted">{copy.watchlist}</h2>
-          <Link href="/watchlist" className="text-xs text-accent hover:underline">
-            {copy.fullList}
-          </Link>
-        </div>
-        <Card>
-          {watchlist.length === 0 ? (
-            <div className="px-4 py-6 text-sm text-text-faint">
-              {copy.noWatch}{" "}
-              <Link href="/watchlist" className="text-accent hover:underline">
-                {copy.addWatch}
-              </Link>
-            </div>
-          ) : (
-            <ul className="divide-y divide-border">
-              {watchlist.slice(0, 5).map((item) => {
-                const quote = quotes[item.symbol] ?? null;
-                const currency = quote?.currency ?? item.currency ?? null;
-                return (
-                  <li key={item.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
-                    <div className="min-w-0 flex-1">
-                      {item.company ? (
-                        <Link
-                          href={`/companies/${item.company.id}`}
-                          className="truncate font-medium text-text hover:text-accent"
-                        >
-                          {item.name}
-                        </Link>
-                      ) : (
-                        <span className="truncate font-medium text-text">{item.name}</span>
-                      )}
-                      <span className="ml-2 text-xs text-text-faint">{item.symbol}</span>
-                    </div>
-                    <span className="tabular-nums text-text-muted">
-                      {formatMoney(quote?.price, currency)}
-                    </span>
-                    <span
-                      className={cn(
-                        "w-16 text-right tabular-nums",
+                        "w-16 text-right font-medium tabular-nums",
                         changeClass(quote?.changePercent)
                       )}
                     >
@@ -203,9 +202,80 @@ export function MarketSnapshot({
                 );
               })}
             </ul>
-          )}
-        </Card>
-      </section>
+          </>
+        )}
+      </Card>
+
+      <Card className="overflow-hidden lg:col-span-5">
+        <div className="flex items-center justify-between border-b border-border px-4 py-3.5 sm:px-5">
+          <div className="flex items-center gap-2.5">
+            <span className="grid h-8 w-8 place-items-center rounded-lg border border-border-strong bg-surface-2 text-text-muted">
+              <Eye size={16} aria-hidden="true" />
+            </span>
+            <h2 className="text-sm font-semibold text-text">{copy.watchlist}</h2>
+          </div>
+          <Link
+            href="/watchlist"
+            className="group flex items-center gap-1 text-xs font-medium text-accent hover:text-text"
+          >
+            {copy.fullList}
+            <ArrowRight
+              size={12}
+              className="transition-transform group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
+          </Link>
+        </div>
+        {watchlist.length === 0 ? (
+          <div className="px-5 py-10 text-sm text-text-faint">
+            {copy.noWatch}{" "}
+            <Link href="/watchlist" className="font-medium text-accent hover:underline">
+              {copy.addWatch}
+            </Link>
+          </div>
+        ) : (
+          <ul className="divide-y divide-border px-2 py-2">
+            {watchlist.slice(0, 5).map((item) => {
+              const quote = quotes[item.symbol] ?? null;
+              const currency = quote?.currency ?? item.currency ?? null;
+              return (
+                <li
+                  key={item.id}
+                  className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-surface-2"
+                >
+                  <EntityMark name={item.name} ticker={item.symbol} size="sm" />
+                  <div className="min-w-0 flex-1">
+                    {item.company ? (
+                      <Link
+                        href={`/companies/${item.company.id}`}
+                        className="block truncate font-medium text-text hover:text-accent"
+                      >
+                        {item.name}
+                      </Link>
+                    ) : (
+                      <span className="block truncate font-medium text-text">{item.name}</span>
+                    )}
+                    <span className="text-xs text-text-faint">{item.symbol}</span>
+                  </div>
+                  <span className="text-right">
+                    <span className="block font-medium tabular-nums text-text">
+                      {formatMoney(quote?.price, currency)}
+                    </span>
+                    <span
+                      className={cn(
+                        "mt-0.5 block text-xs font-medium tabular-nums",
+                        changeClass(quote?.changePercent)
+                      )}
+                    >
+                      {formatPercent(quote?.changePercent)}
+                    </span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Card>
     </div>
   );
 }

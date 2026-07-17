@@ -1,35 +1,45 @@
 "use client";
 
 import * as React from "react";
-import { EditorContent, useEditor } from "@tiptap/react";
+import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
 import { Placeholder } from "@tiptap/extension-placeholder";
+import { Image } from "@tiptap/extension-image";
 import { TableKit } from "@tiptap/extension-table";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
 import {
+  BetweenHorizontalEnd,
+  BetweenVerticalEnd,
   Bold,
   Braces,
   CheckSquare,
   Code2,
+  Grid2x2X,
   Heading2,
   Heading3,
+  ImagePlus,
   Italic,
   Link2,
   List,
   ListOrdered,
+  Loader2,
   Minus,
+  PanelTopClose,
   Pilcrow,
   Quote,
   Redo2,
   Strikethrough,
   Table2,
+  TableColumnsSplit,
+  TableRowsSplit,
   Underline,
   Undo2,
   Unlink,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useToast } from "@/components/ui/Toast";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 export interface RichTextEditorProps {
@@ -41,6 +51,8 @@ export interface RichTextEditorProps {
   autoFocus?: boolean;
   compact?: boolean;
   className?: string;
+  /** Note à laquelle rattacher les images téléversées (quota + nettoyage). */
+  noteId?: string;
 }
 
 /**
@@ -59,8 +71,10 @@ export function RichTextEditor({
   autoFocus = false,
   compact = false,
   className,
+  noteId,
 }: RichTextEditorProps) {
   const { locale } = useLanguage();
+  const { toast } = useToast();
   const copy = {
     fr: {
       visual: "Édition visuelle",
@@ -80,6 +94,15 @@ export function RichTextEditor({
       link: "Ajouter un lien",
       unlink: "Retirer le lien",
       table: "Insérer un tableau",
+      image: "Insérer une image",
+      uploading: "Envoi de l'image…",
+      uploadFailed: "Impossible d'envoyer l'image.",
+      addRow: "Ajouter une ligne",
+      deleteRow: "Supprimer la ligne",
+      addColumn: "Ajouter une colonne",
+      deleteColumn: "Supprimer la colonne",
+      toggleHeader: "Ligne d'en-tête",
+      deleteTable: "Supprimer le tableau",
       divider: "Séparateur",
       undo: "Annuler",
       redo: "Rétablir",
@@ -107,6 +130,15 @@ export function RichTextEditor({
       link: "Add link",
       unlink: "Remove link",
       table: "Insert table",
+      image: "Insert image",
+      uploading: "Uploading image…",
+      uploadFailed: "Could not upload the image.",
+      addRow: "Add row",
+      deleteRow: "Delete row",
+      addColumn: "Add column",
+      deleteColumn: "Delete column",
+      toggleHeader: "Header row",
+      deleteTable: "Delete table",
       divider: "Divider",
       undo: "Undo",
       redo: "Redo",
@@ -134,6 +166,15 @@ export function RichTextEditor({
       link: "Link hinzufügen",
       unlink: "Link entfernen",
       table: "Tabelle einfügen",
+      image: "Bild einfügen",
+      uploading: "Bild wird hochgeladen…",
+      uploadFailed: "Bild konnte nicht hochgeladen werden.",
+      addRow: "Zeile hinzufügen",
+      deleteRow: "Zeile löschen",
+      addColumn: "Spalte hinzufügen",
+      deleteColumn: "Spalte löschen",
+      toggleHeader: "Kopfzeile",
+      deleteTable: "Tabelle löschen",
       divider: "Trennlinie",
       undo: "Rückgängig",
       redo: "Wiederholen",
@@ -148,10 +189,58 @@ export function RichTextEditor({
   const [mode, setMode] = React.useState<"visual" | "source">("visual");
   const [linkOpen, setLinkOpen] = React.useState(false);
   const [linkValue, setLinkValue] = React.useState("");
+  const [uploading, setUploading] = React.useState(false);
   const lastEmitted = React.useRef(value);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const editorRef = React.useRef<Editor | null>(null);
+
+  // Téléverse des images vers /api/uploads puis les insère à la position du
+  // curseur. Utilisé par le bouton de la barre d'outils, le collage et le
+  // glisser-déposer.
+  const uploadImages = React.useCallback(
+    async (files: File[]) => {
+      const images = files.filter((file) => file.type.startsWith("image/"));
+      if (images.length === 0) return;
+      setUploading(true);
+      try {
+        for (const file of images) {
+          const data = new FormData();
+          data.append("file", file);
+          if (noteId) data.append("noteId", noteId);
+          try {
+            const response = await fetch("/api/uploads", { method: "POST", body: data });
+            const json = (await response.json().catch(() => null)) as
+              | { url?: string; error?: string }
+              | null;
+            if (!response.ok || !json?.url) {
+              toast(json?.error ?? copy.uploadFailed, "error");
+              continue;
+            }
+            editorRef.current
+              ?.chain()
+              .focus()
+              .setImage({ src: json.url, alt: file.name.replace(/\.[a-z0-9]+$/i, "") })
+              .run();
+          } catch {
+            toast(copy.uploadFailed, "error");
+          }
+        }
+      } finally {
+        setUploading(false);
+      }
+    },
+    [noteId, toast, copy.uploadFailed]
+  );
+  // Les gestionnaires de collage / drop sont capturés une seule fois par
+  // TipTap : on passe par une ref pour toujours appeler la version à jour.
+  const uploadImagesRef = React.useRef(uploadImages);
+  uploadImagesRef.current = uploadImages;
 
   const editor = useEditor({
     immediatelyRender: false,
+    // Les états actifs de la barre d'outils (gras, tableau…) doivent suivre la
+    // sélection : on rend à chaque transaction (défaut désactivé en TipTap v3).
+    shouldRerenderOnTransaction: true,
     extensions: [
       StarterKit.configure({
         heading: { levels: [1, 2, 3] },
@@ -172,6 +261,7 @@ export function RichTextEditor({
       TableKit.configure({
         table: { resizable: false },
       }),
+      Image.configure({ allowBase64: false }),
     ],
     content: value,
     contentType: "markdown",
@@ -181,6 +271,25 @@ export function RichTextEditor({
         class: "rich-editor__content prose-gootm focus:outline-none",
         "aria-label": ariaLabel ?? placeholder ?? "Éditeur de texte",
       },
+      handlePaste: (_view, event) => {
+        const files = Array.from(event.clipboardData?.files ?? []);
+        if (files.some((file) => file.type.startsWith("image/"))) {
+          event.preventDefault();
+          void uploadImagesRef.current(files);
+          return true;
+        }
+        return false;
+      },
+      handleDrop: (_view, event, _slice, moved) => {
+        if (moved) return false;
+        const files = Array.from(event.dataTransfer?.files ?? []);
+        if (files.some((file) => file.type.startsWith("image/"))) {
+          event.preventDefault();
+          void uploadImagesRef.current(files);
+          return true;
+        }
+        return false;
+      },
     },
     onUpdate: ({ editor: currentEditor }) => {
       const markdown = currentEditor.getMarkdown();
@@ -188,6 +297,7 @@ export function RichTextEditor({
       onChange(markdown);
     },
   });
+  editorRef.current = editor;
 
   // Synchronise seulement les changements externes (changement de note,
   // annulation d'un formulaire…), jamais chaque frappe renvoyée au parent.
@@ -371,10 +481,22 @@ export function RichTextEditor({
                 <Unlink size={15} />
               </ToolbarButton>
             )}
+            <ToolbarButton
+              label={uploading ? copy.uploading : copy.image}
+              disabled={uploading}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              {uploading ? (
+                <Loader2 size={15} className="animate-spin" />
+              ) : (
+                <ImagePlus size={15} />
+              )}
+            </ToolbarButton>
             {!compact && (
               <>
                 <ToolbarButton
                   label={copy.table}
+                  active={editor.isActive("table")}
                   onClick={() =>
                     editor
                       .chain()
@@ -390,6 +512,49 @@ export function RichTextEditor({
                   onClick={() => editor.chain().focus().setHorizontalRule().run()}
                 >
                   <Minus size={15} />
+                </ToolbarButton>
+              </>
+            )}
+            {editor.isActive("table") && (
+              <>
+                <ToolbarDivider />
+                <ToolbarButton
+                  label={copy.addRow}
+                  onClick={() => editor.chain().focus().addRowAfter().run()}
+                >
+                  <BetweenHorizontalEnd size={15} />
+                </ToolbarButton>
+                <ToolbarButton
+                  label={copy.deleteRow}
+                  disabled={!editor.can().deleteRow()}
+                  onClick={() => editor.chain().focus().deleteRow().run()}
+                >
+                  <TableRowsSplit size={15} />
+                </ToolbarButton>
+                <ToolbarButton
+                  label={copy.addColumn}
+                  onClick={() => editor.chain().focus().addColumnAfter().run()}
+                >
+                  <BetweenVerticalEnd size={15} />
+                </ToolbarButton>
+                <ToolbarButton
+                  label={copy.deleteColumn}
+                  disabled={!editor.can().deleteColumn()}
+                  onClick={() => editor.chain().focus().deleteColumn().run()}
+                >
+                  <TableColumnsSplit size={15} />
+                </ToolbarButton>
+                <ToolbarButton
+                  label={copy.toggleHeader}
+                  onClick={() => editor.chain().focus().toggleHeaderRow().run()}
+                >
+                  <PanelTopClose size={15} />
+                </ToolbarButton>
+                <ToolbarButton
+                  label={copy.deleteTable}
+                  onClick={() => editor.chain().focus().deleteTable().run()}
+                >
+                  <Grid2x2X size={15} />
                 </ToolbarButton>
               </>
             )}
@@ -472,6 +637,19 @@ export function RichTextEditor({
           {wordCount} {copy.words}
         </span>
       </div>
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/gif,image/webp,image/avif"
+        multiple
+        hidden
+        onChange={(event) => {
+          const files = Array.from(event.target.files ?? []);
+          event.target.value = "";
+          void uploadImages(files);
+        }}
+      />
     </div>
   );
 }

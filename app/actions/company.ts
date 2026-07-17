@@ -8,6 +8,7 @@ import { companySchema, type CompanyInput } from "@/lib/validations";
 import { ok, fail, zodFieldErrors, type ActionResult } from "@/lib/action-result";
 import { addNodeToDefaultGraph, nextNodePosition } from "@/lib/graph-helpers";
 import { getCurrentUserId } from "@/lib/auth";
+import { invalidate, TAG } from "@/lib/cache";
 import { getQuote } from "@/lib/quotes";
 
 function parseForm(formData: FormData) {
@@ -64,6 +65,8 @@ async function ensureCompanyGraphNode(userId: string, companyId: string, label: 
 }
 
 function revalidateCompanies(id?: string) {
+  // Une entreprise touche à presque tout (recherche, graphe, notes liées…).
+  invalidate(TAG.companies, TAG.notes, TAG.sources, TAG.risks, TAG.graph);
   revalidatePath("/companies");
   if (id) revalidatePath(`/companies/${id}`);
   revalidatePath("/graph");
@@ -233,6 +236,7 @@ export async function updateCompanyField(
       create: { userId, companyId: id, [field]: value },
       update: { [field]: value },
     });
+    invalidate(TAG.companies);
     revalidatePath(`/companies/${id}`);
     return ok(null);
   } catch {

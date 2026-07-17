@@ -8,7 +8,11 @@ import { Dialog } from "@/components/ui/Dialog";
 import { CompanyForm } from "./CompanyForm";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 
-export function NewCompanyButton() {
+export function NewCompanyButton({
+  variant = "primary",
+}: {
+  variant?: "primary" | "secondary";
+} = {}) {
   const router = useRouter();
   const { locale } = useLanguage();
   const copy = {
@@ -25,7 +29,7 @@ export function NewCompanyButton() {
   const [open, setOpen] = React.useState(false);
   return (
     <>
-      <Button variant="primary" size="sm" onClick={() => setOpen(true)}>
+      <Button variant={variant} size="sm" onClick={() => setOpen(true)}>
         <Plus size={15} /> {copy.title}
       </Button>
       <Dialog

@@ -73,14 +73,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex h-dvh overflow-hidden">
+    <div className="flex h-dvh overflow-hidden bg-transparent">
       <a
         href="#main-content"
         className="sr-only fixed left-3 top-3 z-[100] rounded-md bg-accent px-3 py-2 text-sm font-medium text-white focus:not-sr-only"
       >
         {{ fr: "Aller au contenu", en: "Skip to content", de: "Zum Inhalt springen" }[locale]}
       </a>
-      <div className="hidden lg:block">
+      <div className="relative z-40 hidden lg:block">
         <AppSidebar
           collapsed={collapsed}
           onToggle={() => setCollapsed((v) => !v)}
@@ -91,10 +91,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           }}
         />
       </div>
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative flex min-w-0 flex-1 flex-col">
         <TopBar onOpenSearch={() => setSearchOpen(true)} />
         <div className="relative min-h-0 flex-1">
-          <main id="main-content" tabIndex={-1} className="h-full overflow-y-auto">
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="h-full overflow-y-auto overscroll-contain"
+          >
             {children}
           </main>
           {isNavigating && <LogoLoader label={t("loadingPage")} overlay />}

@@ -5,8 +5,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowRight,
-  BookOpen,
-  FileText,
   Globe,
   Handshake,
   Network,
@@ -14,8 +12,6 @@ import {
   Pencil,
   Plus,
   Share2,
-  ShieldAlert,
-  StickyNote,
   Swords,
   Trash2,
   Users,
@@ -30,6 +26,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { Tabs } from "@/components/ui/Tabs";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { CompanyStatusBadge, ConvictionBadge } from "@/components/shared/Badges";
+import { EntityMark } from "@/components/shared/EntityMark";
 import { MarkdownSection } from "@/components/shared/MarkdownSection";
 import { RelationsList } from "@/components/shared/RelationsList";
 import { SourcesList } from "@/components/sources/SourcesList";
@@ -125,31 +122,26 @@ function RelationshipLandscape({
   const groups: Array<{
     key: LandscapeGroup;
     label: string;
-    emptyLabel: string;
     icon: LucideIcon;
   }> = [
     {
       key: "suppliers",
       label: "Fournisseurs",
-      emptyLabel: "Aucun fournisseur cartographié",
       icon: PackageOpen,
     },
     {
       key: "customers",
       label: "Clients",
-      emptyLabel: "Aucun client cartographié",
       icon: Users,
     },
     {
       key: "competitors",
       label: "Concurrents",
-      emptyLabel: "Aucun concurrent cartographié",
       icon: Swords,
     },
     {
       key: "partners",
       label: "Partenaires",
-      emptyLabel: "Aucun partenaire cartographié",
       icon: Handshake,
     },
   ];
@@ -183,24 +175,22 @@ function RelationshipLandscape({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-px bg-border sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-px bg-border xl:grid-cols-4">
         {groups.map((group) => {
           const Icon = group.icon;
           const items = grouped[group.key];
-          const visibleItems = items.slice(0, 5);
+          const visibleItems = items.slice(0, 3);
           return (
-            <div key={group.key} className="min-w-0 bg-surface px-4 py-3">
-              <div className="flex items-center gap-2">
-                <Icon size={15} className="text-text-faint" aria-hidden="true" />
-                <h3 className="text-sm font-medium text-text">{group.label}</h3>
-                <span className="ml-auto rounded-full bg-surface-2 px-2 py-0.5 text-[11px] tabular-nums text-text-muted">
+            <div key={group.key} className="min-w-0 bg-surface px-3 py-3 sm:px-4">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <Icon size={15} className="flex-shrink-0 text-text-faint" aria-hidden="true" />
+                <h3 className="min-w-0 truncate text-sm font-medium text-text">{group.label}</h3>
+                <span className="ml-auto flex-shrink-0 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] tabular-nums text-text-muted">
                   {items.length}
                 </span>
               </div>
-              {visibleItems.length === 0 ? (
-                <p className="mt-3 text-xs text-text-faint">{group.emptyLabel}</p>
-              ) : (
-                <ul className="mt-2 space-y-1.5">
+              {visibleItems.length > 0 && (
+                <ul className="mt-2 divide-y divide-border/70">
                   {visibleItems.map((relation) => {
                     const href = relationHref(relation);
                     const content = (
@@ -216,7 +206,7 @@ function RelationshipLandscape({
                       </>
                     );
                     return (
-                      <li key={relation.id} className="rounded-md bg-surface-2/60 px-2.5 py-2">
+                      <li key={relation.id} className="py-2 first:pt-0 last:pb-0">
                         {href ? (
                           <Link href={href} className="group block">
                             {content}
@@ -381,67 +371,54 @@ export function CompanyDetail({
                     tab: "these",
                   };
 
-  const counters: Array<{
-    label: string;
-    value: string | number;
-    tab: CompanyTab;
-    icon: LucideIcon;
-  }> = [
-    {
-      label: "Champs clés",
-      value: `${completedKeyFields}/${keyFields.length}`,
-      tab: "synthese",
-      icon: BookOpen,
-    },
-    { label: "Sources", value: company.sources.length, tab: "sources", icon: FileText },
-    { label: "Relations", value: relations.length, tab: "relations", icon: Network },
-    { label: "Risques", value: company.risks.length, tab: "risques", icon: ShieldAlert },
-    { label: "Notes", value: company.notes.length, tab: "notes", icon: StickyNote },
-  ];
-
   return (
-    <div className="mx-auto w-full max-w-[1920px] space-y-5 p-4 sm:p-6">
+    <div className="mx-auto w-full max-w-[1500px] space-y-5 p-4 sm:p-6 lg:p-7">
       {/* En-tête */}
       <div className="space-y-3">
         <Link href="/companies" className="text-xs text-text-faint hover:text-text">
           ← Entreprises
         </Link>
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl font-semibold tracking-tight text-text">{company.name}</h1>
-              {company.ticker && (
-                <span className="rounded border border-border px-1.5 py-0.5 text-xs text-text-muted">
-                  {company.ticker}
-                </span>
+          <div className="flex min-w-0 items-start gap-3">
+            <EntityMark name={company.name} ticker={company.ticker} size="lg" className="mt-0.5" />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-2xl font-semibold tracking-tight text-text">{company.name}</h1>
+                {company.ticker && (
+                  <span className="rounded border border-border px-1.5 py-0.5 text-xs text-text-muted">
+                    {company.ticker}
+                  </span>
+                )}
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <CompanyStatusBadge status={company.status} />
+                <ConvictionBadge conviction={company.conviction} />
+                {company.sector && (
+                  <span className="text-sm text-text-muted">{company.sector}</span>
+                )}
+                {company.country && (
+                  <span className="text-sm text-text-faint">· {company.country}</span>
+                )}
+                {company.peaEligible === true && (
+                  <span className="rounded-full border border-positive/40 bg-positive-soft px-2 py-0.5 text-[11px] font-medium text-positive">
+                    PEA
+                  </span>
+                )}
+                {company.website && (
+                  <a
+                    href={company.website}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="inline-flex items-center gap-1 text-sm text-accent hover:underline"
+                  >
+                    <Globe size={13} /> Site
+                  </a>
+                )}
+              </div>
+              {company.description && (
+                <p className="mt-2 max-w-2xl text-sm text-text-muted">{company.description}</p>
               )}
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <CompanyStatusBadge status={company.status} />
-              <ConvictionBadge conviction={company.conviction} />
-              {company.sector && <span className="text-sm text-text-muted">{company.sector}</span>}
-              {company.country && (
-                <span className="text-sm text-text-faint">· {company.country}</span>
-              )}
-              {company.peaEligible === true && (
-                <span className="rounded-full border border-positive/40 bg-positive-soft px-2 py-0.5 text-[11px] font-medium text-positive">
-                  PEA
-                </span>
-              )}
-              {company.website && (
-                <a
-                  href={company.website}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="inline-flex items-center gap-1 text-sm text-accent hover:underline"
-                >
-                  <Globe size={13} /> Site
-                </a>
-              )}
-            </div>
-            {company.description && (
-              <p className="mt-2 max-w-2xl text-sm text-text-muted">{company.description}</p>
-            )}
           </div>
           <div className="flex flex-shrink-0 flex-wrap items-center gap-2">
             <Button size="sm" variant="secondary" onClick={() => setEditOpen(true)}>
@@ -465,9 +442,9 @@ export function CompanyDetail({
 
       <section
         aria-label="État de la recherche"
-        className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(220px,0.75fr),minmax(0,2fr)]"
+        className="grid grid-cols-1 overflow-hidden rounded-lg border border-border bg-surface lg:grid-cols-[minmax(220px,0.75fr),minmax(0,2fr)]"
       >
-        <div className="rounded-lg border border-border bg-surface p-4">
+        <div className="border-b border-border p-4 lg:border-b-0 lg:border-r">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-xs font-medium uppercase tracking-wide text-text-faint">
@@ -497,7 +474,7 @@ export function CompanyDetail({
           </p>
         </div>
 
-        <div className="rounded-lg border border-border bg-surface p-4">
+        <div className="p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-xs font-medium uppercase tracking-wide text-text-faint">
@@ -516,30 +493,6 @@ export function CompanyDetail({
             >
               Continuer <ArrowRight size={14} aria-hidden="true" />
             </Button>
-          </div>
-
-          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
-            {counters.map((counter) => {
-              const Icon = counter.icon;
-              return (
-                <button
-                  key={counter.label}
-                  type="button"
-                  onClick={() => setTab(counter.tab)}
-                  className="flex min-w-0 items-center gap-2 rounded-md border border-border bg-surface-2/60 px-3 py-2 text-left transition-colors hover:border-border-strong hover:bg-surface-2"
-                >
-                  <Icon size={15} className="flex-shrink-0 text-text-faint" aria-hidden="true" />
-                  <span className="min-w-0">
-                    <span className="block text-sm font-semibold tabular-nums text-text">
-                      {counter.value}
-                    </span>
-                    <span className="block truncate text-[11px] text-text-faint">
-                      {counter.label}
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
           </div>
         </div>
       </section>

@@ -6,6 +6,8 @@ import { prisma } from "@/lib/prisma";
 import { noteSchema } from "@/lib/validations";
 import { ok, fail, zodFieldErrors, type ActionResult } from "@/lib/action-result";
 import { getCurrentUserId } from "@/lib/auth";
+import { invalidate, TAG } from "@/lib/cache";
+import { deleteObject } from "@/lib/storage";
 import { getVisibleCompany, isThemeOwnedByUser } from "@/lib/ownership";
 import { getNoteTemplate, type NoteTemplateId } from "@/lib/note-templates";
 
@@ -30,19 +32,28 @@ export interface NotePayload {
   content: string;
   companyId?: string | null;
   themeId?: string | null;
+  folderId?: string | null;
   tags?: string[];
+}
+
+function invalidateNotes() {
+  invalidate(TAG.notes, TAG.tags, TAG.folders);
 }
 
 async function noteTargetError(
   userId: string,
-  data: { companyId?: string | null; themeId?: string | null }
+  data: { companyId?: string | null; themeId?: string | null; folderId?: string | null }
 ): Promise<string | null> {
-  const [company, themeOwned] = await Promise.all([
+  const [company, themeOwned, folder] = await Promise.all([
     data.companyId ? getVisibleCompany(userId, data.companyId) : null,
     data.themeId ? isThemeOwnedByUser(userId, data.themeId) : true,
+    data.folderId
+      ? prisma.noteFolder.findFirst({ where: { id: data.folderId, userId }, select: { id: true } })
+      : null,
   ]);
   if (data.companyId && !company) return "Entreprise introuvable.";
   if (!themeOwned) return "Thème introuvable.";
+  if (data.folderId && !folder) return "Dossier introuvable.";
   return null;
 }
 
@@ -53,6 +64,7 @@ export async function createNote(payload: NotePayload): Promise<ActionResult<{ i
     content: payload.content ?? "",
     companyId: payload.companyId ?? undefined,
     themeId: payload.themeId ?? undefined,
+    folderId: payload.folderId ?? undefined,
     tags: payload.tags ?? [],
   });
   if (!parsed.success) {
@@ -70,10 +82,12 @@ export async function createNote(payload: NotePayload): Promise<ActionResult<{ i
         content: parsed.data.content,
         companyId: parsed.data.companyId ?? null,
         themeId: parsed.data.themeId ?? null,
+        folderId: parsed.data.folderId ?? null,
         tags: { connect: tagIds },
         userId,
       },
     });
+    invalidateNotes();
     revalidatePath("/notes");
     revalidatePath("/");
     return ok({ id: note.id });
@@ -92,6 +106,7 @@ export async function updateNote(
     content: payload.content ?? "",
     companyId: payload.companyId ?? undefined,
     themeId: payload.themeId ?? undefined,
+    folderId: payload.folderId ?? undefined,
     tags: payload.tags ?? [],
   });
   if (!parsed.success) {
@@ -112,9 +127,11 @@ export async function updateNote(
         content: parsed.data.content,
         companyId: parsed.data.companyId ?? null,
         themeId: parsed.data.themeId ?? null,
+        folderId: parsed.data.folderId ?? null,
         tags: { set: tagIds },
       },
     });
+    invalidateNotes();
     revalidatePath("/notes");
     revalidatePath(`/notes/${id}`);
     revalidatePath("/");
@@ -128,6 +145,7 @@ export async function updateNote(
 export async function quickCreateNote(opts?: {
   companyId?: string;
   themeId?: string;
+  folderId?: string;
   templateId?: NoteTemplateId;
 }): Promise<void> {
   const userId = await getCurrentUserId();
@@ -141,9 +159,11 @@ export async function quickCreateNote(opts?: {
       content: template.content,
       companyId: opts?.companyId ?? null,
       themeId: opts?.themeId ?? null,
+      folderId: opts?.folderId ?? null,
       userId,
     },
   });
+  invalidateNotes();
   revalidatePath("/notes");
   redirect(`/notes/${note.id}`);
 }
@@ -151,8 +171,19 @@ export async function quickCreateNote(opts?: {
 export async function deleteNote(id: string, redirectTo?: string): Promise<ActionResult<null>> {
   try {
     const userId = await getCurrentUserId();
+    // Les images téléversées depuis cette note sont libérées avec elle.
+    const attachments = await prisma.attachment.findMany({
+      where: { noteId: id, userId },
+      select: { id: true, key: true },
+    });
     const deleted = await prisma.note.deleteMany({ where: { id, userId } });
     if (deleted.count === 0) return fail("Note introuvable.");
+    if (attachments.length) {
+      await prisma.attachment.deleteMany({ where: { id: { in: attachments.map((a) => a.id) } } });
+      await Promise.allSettled(attachments.map((a) => deleteObject(a.key)));
+      invalidate(TAG.storage);
+    }
+    invalidateNotes();
     revalidatePath("/notes");
     revalidatePath("/");
   } catch {

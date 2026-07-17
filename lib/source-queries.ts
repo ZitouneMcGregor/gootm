@@ -1,6 +1,6 @@
 import type { Confidence, Prisma, Source, SourceType } from "@prisma/client";
 import { prisma } from "./prisma";
-import { getCurrentUserId } from "./auth";
+import { cachedQuery, TAG } from "./cache";
 
 const SOURCE_TYPES: SourceType[] = [
   "RAPPORT_ANNUEL",
@@ -64,12 +64,17 @@ function isConfidence(value: string | undefined): value is Confidence {
  * d'association sont chargés ensemble afin que la page reste cohérente après
  * chaque création ou modification.
  */
-export async function getSourceLibrary(filters: SourceLibraryFilters = {}): Promise<{
-  sources: SourceLibraryItem[];
-  stats: SourceLibraryStats;
-  options: SourceLibraryOptions;
-}> {
-  const userId = await getCurrentUserId();
+export const getSourceLibrary = cachedQuery(
+  "getSourceLibrary",
+  [TAG.sources, TAG.companies, TAG.themes, TAG.notes],
+  async (
+    userId,
+    filters: SourceLibraryFilters = {}
+  ): Promise<{
+    sources: SourceLibraryItem[];
+    stats: SourceLibraryStats;
+    options: SourceLibraryOptions;
+  }> => {
   const where: Prisma.SourceWhereInput = { userId };
   const query = filters.q?.trim();
 
@@ -188,4 +193,5 @@ export async function getSourceLibrary(filters: SourceLibraryFilters = {}): Prom
   };
 
   return { sources, stats, options };
-}
+  }
+);

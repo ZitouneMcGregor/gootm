@@ -31,3 +31,6 @@ next-env.d.ts
 /prisma/dev.db
 /prisma/dev.db-journal
 /backups
+
+# fichiers téléversés en dev (driver de stockage local)
+/.uploads

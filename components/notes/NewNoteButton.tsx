@@ -40,6 +40,7 @@ const accentClasses = {
 export function NewNoteButton({
   companyId,
   themeId,
+  folderId,
   label,
   variant = "primary",
   iconOnly = false,
@@ -47,6 +48,7 @@ export function NewNoteButton({
 }: {
   companyId?: string;
   themeId?: string;
+  folderId?: string;
   label?: string;
   variant?: "primary" | "secondary";
   iconOnly?: boolean;
@@ -102,7 +104,7 @@ export function NewNoteButton({
 
   function create(templateId: NoteTemplateId) {
     setPendingTemplate(templateId);
-    startTransition(() => quickCreateNote({ companyId, themeId, templateId }));
+    startTransition(() => quickCreateNote({ companyId, themeId, folderId, templateId }));
   }
 
   return (

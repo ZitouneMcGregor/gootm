@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowLeft, Trash2, ExternalLink } from "lucide-react";
+import { ArrowRight, ArrowLeft, Trash2, ExternalLink, Share2 } from "lucide-react";
 import type { RelationView } from "@/lib/queries";
 import { deleteRelation } from "@/app/actions/graph";
 import { RELATION_TYPE_LABELS, NODE_TYPE_LABELS } from "@/lib/labels";
@@ -11,7 +11,6 @@ import { ConfirmDialog } from "./ConfirmDialog";
 import { useToast } from "@/components/ui/Toast";
 import { useRouter } from "next/navigation";
 import { EmptyState } from "./EmptyState";
-import { Share2 } from "lucide-react";
 
 export function RelationsList({ relations }: { relations: RelationView[] }) {
   const router = useRouter();
@@ -36,35 +35,57 @@ export function RelationsList({ relations }: { relations: RelationView[] }) {
 
   return (
     <>
-      <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border">
+      <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
         {relations.map((r) => {
           const href = hrefFor(r);
           return (
-            <li key={r.id} className="flex items-center gap-3 px-4 py-2.5 hover:bg-surface-2">
-              {r.direction === "out" ? (
-                <ArrowRight size={14} className="flex-shrink-0 text-text-faint" aria-hidden="true" />
-              ) : (
-                <ArrowLeft size={14} className="flex-shrink-0 text-text-faint" aria-hidden="true" />
-              )}
-              <span className="text-xs text-text-muted">{RELATION_TYPE_LABELS[r.type] ?? r.type}</span>
-              <div className="min-w-0 flex-1">
+            <li
+              key={r.id}
+              className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 px-4 py-3 transition-colors hover:bg-surface-2"
+            >
+              <span className="mt-1">
+                {r.direction === "out" ? (
+                  <ArrowRight size={14} className="text-text-faint" aria-hidden="true" />
+                ) : (
+                  <ArrowLeft size={14} className="text-text-faint" aria-hidden="true" />
+                )}
+              </span>
+              <div className="min-w-0">
                 {href ? (
-                  <Link href={href} className="inline-flex items-center gap-1 truncate font-medium text-text hover:text-accent">
-                    {r.otherLabel}
-                    <ExternalLink size={12} className="text-text-faint" aria-hidden="true" />
+                  <Link
+                    href={href}
+                    className="inline-flex max-w-full min-w-0 items-center gap-1 font-semibold text-text hover:text-accent"
+                  >
+                    <span className="truncate">{r.otherLabel}</span>
+                    <ExternalLink
+                      size={12}
+                      className="flex-shrink-0 text-text-faint"
+                      aria-hidden="true"
+                    />
                   </Link>
                 ) : (
-                  <span className="truncate font-medium text-text">{r.otherLabel}</span>
+                  <span className="block truncate font-semibold text-text">{r.otherLabel}</span>
                 )}
-                {r.description && <p className="truncate text-xs text-text-faint">{r.description}</p>}
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                  <span className="text-xs text-text-muted">
+                    {RELATION_TYPE_LABELS[r.type] ?? r.type}
+                  </span>
+                  <Badge tone="neutral">{NODE_TYPE_LABELS[r.otherType] ?? r.otherType}</Badge>
+                  {r.strength === "INDIRECTE" && (
+                    <span className="text-[10px] uppercase tracking-wide text-text-faint">
+                      indirecte
+                    </span>
+                  )}
+                </div>
+                {r.description && (
+                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-text-faint">
+                    {r.description}
+                  </p>
+                )}
               </div>
-              <Badge tone="neutral">{NODE_TYPE_LABELS[r.otherType] ?? r.otherType}</Badge>
-              {r.strength === "INDIRECTE" && (
-                <span className="text-[10px] uppercase text-text-faint">indirecte</span>
-              )}
               <button
                 onClick={() => setToDelete(r.id)}
-                className="rounded p-1 text-text-faint transition-colors hover:text-negative"
+                className="rounded p-1 text-text-faint transition-[color,opacity] hover:text-negative md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
                 aria-label="Supprimer la relation"
               >
                 <Trash2 size={14} />

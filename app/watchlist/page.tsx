@@ -9,7 +9,7 @@ export default async function WatchlistPage() {
   const [items, companies] = await Promise.all([getWatchlist(), getCompanyOptionsWithTicker()]);
 
   return (
-    <div className="mx-auto w-full max-w-[1920px] space-y-5 p-6">
+    <div className="mx-auto w-full max-w-[1500px] space-y-5 px-4 py-5 sm:px-6 sm:py-6">
       <PageHeader
         title={
           <LocalizedText

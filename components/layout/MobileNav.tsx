@@ -80,7 +80,7 @@ export function MobileNav({
     <>
       <nav
         aria-label={copy.navigation}
-        className="z-30 grid h-16 flex-shrink-0 grid-cols-5 border-t border-border bg-surface/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+        className="z-30 grid h-[4.5rem] flex-shrink-0 grid-cols-5 border-t border-border/80 bg-surface/90 px-2 pb-[env(safe-area-inset-bottom)] pt-1 shadow-[0_-14px_36px_rgb(0_0_0_/_0.14)] backdrop-blur-xl lg:hidden"
       >
         {primaryNav.map((item) => {
           const active = isActive(item.href, "exact" in item ? item.exact : undefined);
@@ -93,11 +93,20 @@ export function MobileNav({
               onClick={(event) => handleNavigation(event, item.href)}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex min-w-0 flex-col items-center justify-center gap-1 rounded-md px-1 text-[10px] font-medium transition-colors",
-                active ? "text-accent" : "text-text-muted hover:bg-surface-2 hover:text-text"
+                "flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[10px] font-medium transition-colors",
+                active
+                  ? "bg-accent-soft/60 text-accent"
+                  : "text-text-muted hover:bg-surface-2/80 hover:text-text"
               )}
             >
-              <Icon size={19} aria-hidden="true" />
+              <span
+                className={cn(
+                  "grid h-8 w-9 place-items-center rounded-lg transition-colors",
+                  active && "bg-accent/10"
+                )}
+              >
+                <Icon size={19} aria-hidden="true" />
+              </span>
               <span className="max-w-full truncate">{label}</span>
             </Link>
           );
@@ -108,11 +117,20 @@ export function MobileNav({
           aria-expanded={moreOpen}
           aria-haspopup="dialog"
           className={cn(
-            "flex min-w-0 flex-col items-center justify-center gap-1 rounded-md px-1 text-[10px] font-medium transition-colors",
-            secondaryActive ? "text-accent" : "text-text-muted hover:bg-surface-2 hover:text-text"
+            "flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[10px] font-medium transition-colors",
+            secondaryActive
+              ? "bg-accent-soft/60 text-accent"
+              : "text-text-muted hover:bg-surface-2/80 hover:text-text"
           )}
         >
-          <Menu size={19} aria-hidden="true" />
+          <span
+            className={cn(
+              "grid h-8 w-9 place-items-center rounded-lg transition-colors",
+              secondaryActive && "bg-accent/10"
+            )}
+          >
+            <Menu size={19} aria-hidden="true" />
+          </span>
           <span>{copy.more}</span>
         </button>
       </nav>
@@ -125,7 +143,7 @@ export function MobileNav({
               setMoreOpen(false);
               onOpenSearch();
             }}
-            className="col-span-2 flex min-h-12 items-center gap-3 rounded-md border border-accent/40 bg-accent-soft px-3 text-left text-sm font-medium text-text transition-colors hover:border-accent"
+            className="col-span-2 flex min-h-12 items-center gap-3 rounded-xl border border-accent/35 bg-accent-soft/70 px-3 text-left text-sm font-medium text-text shadow-card transition-colors hover:border-accent/70"
           >
             <Search size={18} className="text-accent" aria-hidden="true" />
             {t("search")}
@@ -141,13 +159,20 @@ export function MobileNav({
                 onClick={(event) => handleNavigation(event, item.href)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-16 items-center gap-3 rounded-md border px-3 text-sm font-medium transition-colors",
+                  "flex min-h-16 items-center gap-3 rounded-xl border px-3 text-sm font-medium shadow-card transition-colors",
                   active
-                    ? "border-accent/40 bg-accent-soft text-text"
-                    : "border-border bg-surface-2 text-text-muted hover:border-border-strong hover:text-text"
+                    ? "border-accent/40 bg-accent-soft/70 text-text"
+                    : "border-border bg-surface text-text-muted hover:border-border-strong hover:bg-surface-2/70 hover:text-text"
                 )}
               >
-                <Icon size={18} aria-hidden="true" />
+                <span
+                  className={cn(
+                    "grid h-8 w-8 flex-shrink-0 place-items-center rounded-lg",
+                    active ? "bg-accent/10 text-accent" : "bg-surface-2 text-text-faint"
+                  )}
+                >
+                  <Icon size={18} aria-hidden="true" />
+                </span>
                 <span>{label}</span>
               </Link>
             );

@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { riskSchema } from "@/lib/validations";
 import { ok, fail, zodFieldErrors, type ActionResult } from "@/lib/action-result";
 import { getCurrentUserId } from "@/lib/auth";
+import { invalidate, TAG } from "@/lib/cache";
 import { getVisibleCompany } from "@/lib/ownership";
 
 function parseForm(formData: FormData) {
@@ -25,6 +26,7 @@ export async function createRisk(
     const company = await getVisibleCompany(userId, parsed.data.companyId);
     if (!company) return fail("Entreprise introuvable.");
     const risk = await prisma.risk.create({ data: { ...parsed.data, userId } });
+    invalidate(TAG.risks);
     revalidatePath(`/companies/${parsed.data.companyId}`);
     return ok({ id: risk.id });
   } catch {
@@ -48,6 +50,7 @@ export async function updateRisk(
     const company = await getVisibleCompany(userId, parsed.data.companyId);
     if (!company) return fail("Entreprise introuvable.");
     const risk = await prisma.risk.update({ where: { id }, data: parsed.data });
+    invalidate(TAG.risks);
     revalidatePath(`/companies/${risk.companyId}`);
     return ok({ id: risk.id });
   } catch {
@@ -61,6 +64,7 @@ export async function deleteRisk(id: string): Promise<ActionResult<null>> {
     const risk = await prisma.risk.findFirst({ where: { id, userId } });
     if (!risk) return fail("Risque introuvable.");
     await prisma.risk.delete({ where: { id } });
+    invalidate(TAG.risks);
     revalidatePath(`/companies/${risk.companyId}`);
     return ok(null);
   } catch {

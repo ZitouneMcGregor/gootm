@@ -144,6 +144,7 @@ export const noteSchema = z.object({
   content: z.string().default(""),
   companyId: optionalText,
   themeId: optionalText,
+  folderId: optionalText,
   tags: z.array(z.string().trim().min(1)).default([]),
 });
 export type NoteInput = z.infer<typeof noteSchema>;

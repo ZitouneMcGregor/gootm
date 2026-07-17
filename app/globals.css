@@ -4,26 +4,33 @@
 /* Palette gootm — sombre, sobre, éditoriale                          */
 /* ------------------------------------------------------------------ */
 @theme {
-  --color-bg: #0b0d10;
-  --color-surface: #131720;
-  --color-surface-2: #1a1f2b;
-  --color-border: #262d3a;
-  --color-border-strong: #333c4d;
+  --color-bg: #080b12;
+  --color-surface: #111722;
+  --color-surface-2: #192235;
+  --color-border: #27334a;
+  --color-border-strong: #3a4b68;
 
-  --color-text: #e7e9ee;
-  --color-text-muted: #9aa3b2;
-  --color-text-faint: #6b7482;
+  --color-text: #f1f5fb;
+  --color-text-muted: #a7b3c6;
+  --color-text-faint: #718098;
 
-  --color-accent: #5b8db8;
-  --color-accent-soft: #2b3a4a;
+  --color-accent: #527dff;
+  --color-accent-soft: #182957;
 
-  --color-positive: #5f9e7f;
-  --color-positive-soft: #223028;
-  --color-negative: #b5695f;
-  --color-negative-soft: #33231f;
+  --color-positive: #4bc38a;
+  --color-positive-soft: #123428;
+  --color-negative: #ec707c;
+  --color-negative-soft: #3b1b23;
+  --color-amber: #d7a54b;
+  --color-amber-soft: #382b17;
 
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
+  --shadow-card:
+    0 1px 2px rgb(0 0 0 / 0.24), 0 12px 32px rgb(0 0 0 / 0.08);
+  --shadow-elevated:
+    0 2px 5px rgb(0 0 0 / 0.28), 0 22px 54px rgb(0 0 0 / 0.16);
+  --shadow-shell: 0 12px 36px rgb(0 0 0 / 0.18);
 }
 
 @layer base {
@@ -33,23 +40,31 @@
 
   :root[data-theme="light"] {
     color-scheme: light;
-    --color-bg: #f7f8fa;
+    --color-bg: #f3f6fb;
     --color-surface: #ffffff;
-    --color-surface-2: #eef1f5;
-    --color-border: #d9dee7;
-    --color-border-strong: #c0c8d4;
+    --color-surface-2: #e9eef7;
+    --color-border: #d3ddeb;
+    --color-border-strong: #b8c6da;
 
-    --color-text: #172033;
-    --color-text-muted: #526074;
-    --color-text-faint: #738096;
+    --color-text: #111827;
+    --color-text-muted: #536178;
+    --color-text-faint: #74839a;
 
-    --color-accent: #2f6f9f;
-    --color-accent-soft: #dcecf8;
+    --color-accent: #285fe8;
+    --color-accent-soft: #e3ebff;
 
-    --color-positive: #267354;
-    --color-positive-soft: #e0f2e9;
-    --color-negative: #a5433c;
-    --color-negative-soft: #fae6e4;
+    --color-positive: #16855f;
+    --color-positive-soft: #def5ea;
+    --color-negative: #c8404c;
+    --color-negative-soft: #fde7ea;
+    --color-amber: #9a6514;
+    --color-amber-soft: #fff0cf;
+
+    --shadow-card:
+      0 1px 2px rgb(26 39 66 / 0.08), 0 12px 32px rgb(42 61 97 / 0.06);
+    --shadow-elevated:
+      0 2px 5px rgb(26 39 66 / 0.1), 0 22px 54px rgb(42 61 97 / 0.12);
+    --shadow-shell: 0 12px 36px rgb(42 61 97 / 0.1);
   }
 
   html,
@@ -352,4 +367,17 @@
 }
 .react-flow__controls-button:hover {
   background: var(--color-surface-2) !important;
+}
+
+/* Images dans les notes (éditeur + lecture) */
+.prose-gootm img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  margin: 0.75rem 0;
+}
+.rich-editor__content img.ProseMirror-selectednode {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }

@@ -165,14 +165,22 @@ function SectionHeader({
   link?: React.ReactNode;
 }) {
   return (
-    <div className="flex items-end justify-between gap-4">
+    <div className="flex items-start justify-between gap-4">
       <div>
-        <h2 className="text-sm font-semibold text-text">{title}</h2>
-        {help && <p className="mt-1 text-xs leading-relaxed text-text-muted">{help}</p>}
+        <h2 className="text-base font-semibold tracking-tight text-text">{title}</h2>
+        {help && <p className="mt-1 max-w-2xl text-xs leading-relaxed text-text-muted">{help}</p>}
       </div>
       {href && link && (
-        <Link href={href} className="flex-shrink-0 text-xs font-medium text-accent hover:underline">
-          {link}
+        <Link
+          href={href}
+          className="group flex flex-shrink-0 items-center gap-1 text-xs font-medium text-accent hover:text-text"
+        >
+          {link}{" "}
+          <ArrowRight
+            size={12}
+            aria-hidden="true"
+            className="transition-transform group-hover:translate-x-0.5"
+          />
         </Link>
       )}
     </div>
@@ -191,18 +199,21 @@ function StatCard({
   detail: React.ReactNode;
 }) {
   return (
-    <Card className="min-w-0 px-4 py-3.5">
-      <div className="flex items-start gap-3">
-        <span className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-lg border border-border bg-surface-2 text-accent">
-          <Icon size={16} aria-hidden="true" />
+    <div className="group relative min-w-0 overflow-hidden bg-surface px-4 py-4 sm:px-5">
+      <div className="absolute inset-x-0 top-0 h-px bg-accent/35 opacity-0 transition-opacity group-hover:opacity-100" />
+      <div className="flex items-start gap-3.5">
+        <span className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-xl border border-accent/20 bg-accent-soft/55 text-accent">
+          <Icon size={17} aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="text-xl font-semibold tabular-nums text-text">{value}</p>
-          <p className="truncate text-xs font-medium text-text-muted">{label}</p>
-          <p className="mt-0.5 truncate text-[11px] text-text-faint">{detail}</p>
+          <p className="text-2xl font-semibold leading-none tabular-nums tracking-tight text-text">
+            {value}
+          </p>
+          <p className="mt-1.5 truncate text-xs font-semibold text-text-muted">{label}</p>
+          <p className="mt-0.5 truncate text-xs text-text-faint">{detail}</p>
         </div>
       </div>
-    </Card>
+    </div>
   );
 }
 
@@ -236,10 +247,14 @@ export default async function OverviewPage() {
     overview;
 
   return (
-    <div className="mx-auto w-full max-w-[1500px] space-y-7 p-4 pb-8 sm:p-6 sm:pb-10">
+    <div className="mx-auto w-full max-w-[1460px] space-y-6 p-4 pb-8 sm:p-6 sm:pb-10 lg:p-7">
       <ResearchLauncher />
 
-      <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      {(positions.length > 0 || watchlist.length > 0) && (
+        <MarketSnapshot positions={positions} watchlist={watchlist} />
+      )}
+
+      <section className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border shadow-sm lg:grid-cols-4">
         <StatCard
           icon={Building2}
           value={stats.companies}
@@ -278,8 +293,8 @@ export default async function OverviewPage() {
         />
       </section>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <section className="space-y-3 xl:col-span-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <section className="space-y-3 lg:col-span-8">
           <SectionHeader
             title={<T id="priorities" />}
             help={<T id="prioritiesHelp" />}
@@ -293,7 +308,7 @@ export default async function OverviewPage() {
               </p>
             ) : (
               <ul className="divide-y divide-border">
-                {researchQueue.map((item) => (
+                {researchQueue.slice(0, 5).map((item) => (
                   <li key={item.id}>
                     <Link
                       href={actionHref(item.id, item.nextAction)}
@@ -348,7 +363,7 @@ export default async function OverviewPage() {
           </Card>
         </section>
 
-        <section className="space-y-3">
+        <section className="space-y-3 lg:col-span-4">
           <SectionHeader title={<T id="questions" />} help={<T id="questionsHelp" />} />
           <Card className="overflow-hidden">
             {openQuestions.length === 0 ? (
@@ -357,7 +372,7 @@ export default async function OverviewPage() {
               </p>
             ) : (
               <ul className="divide-y divide-border">
-                {openQuestions.map((item) => (
+                {openQuestions.slice(0, 4).map((item) => (
                   <li key={item.id}>
                     <Link
                       href={item.href}
@@ -390,8 +405,8 @@ export default async function OverviewPage() {
         </section>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <section className="space-y-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+        <section className="space-y-3 lg:col-span-2">
           <SectionHeader
             title={<T id="signals" />}
             help={<T id="signalsHelp" />}
@@ -400,7 +415,7 @@ export default async function OverviewPage() {
           />
           <Card className="overflow-hidden">
             <ul className="divide-y divide-border">
-              {riskSignals.map((risk) => (
+              {riskSignals.slice(0, 4).map((risk) => (
                 <li key={risk.id}>
                   <Link
                     href={`/companies/${risk.companyId}?tab=risques`}
@@ -432,7 +447,7 @@ export default async function OverviewPage() {
           </Card>
         </section>
 
-        <section className="space-y-3">
+        <section className="space-y-3 lg:col-span-3">
           <SectionHeader
             title={<T id="sourceInbox" />}
             help={<T id="sourceInboxHelp" />}
@@ -446,7 +461,7 @@ export default async function OverviewPage() {
               </p>
             ) : (
               <ul className="divide-y divide-border">
-                {sourceInbox.map((source) => (
+                {sourceInbox.slice(0, 4).map((source) => (
                   <li key={source.id}>
                     <Link
                       href={`/sources?source=${encodeURIComponent(source.id)}`}
@@ -477,12 +492,8 @@ export default async function OverviewPage() {
         </section>
       </div>
 
-      {(positions.length > 0 || watchlist.length > 0) && (
-        <MarketSnapshot positions={positions} watchlist={watchlist} />
-      )}
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <section className="space-y-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <section className="space-y-3 lg:col-span-5">
           <SectionHeader
             title={<T id="activeThemes" />}
             href="/themes"
@@ -490,7 +501,7 @@ export default async function OverviewPage() {
           />
           <Card className="overflow-hidden">
             <ul className="divide-y divide-border">
-              {activeThemes.map((theme) => (
+              {activeThemes.slice(0, 4).map((theme) => (
                 <li key={theme.id}>
                   <Link
                     href={`/themes/${theme.id}`}
@@ -517,11 +528,11 @@ export default async function OverviewPage() {
           </Card>
         </section>
 
-        <section className="space-y-3">
+        <section className="space-y-3 lg:col-span-7">
           <SectionHeader title={<T id="recent" />} />
           <Card className="overflow-hidden">
             <ul className="divide-y divide-border">
-              {recent.map((item) => {
+              {recent.slice(0, 5).map((item) => {
                 const meta = activityMeta[item.kind];
                 const Icon = meta.icon;
                 return (

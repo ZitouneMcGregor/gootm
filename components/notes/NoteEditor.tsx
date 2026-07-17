@@ -44,6 +44,7 @@ interface NoteData {
   content: string;
   companyId: string | null;
   themeId: string | null;
+  folderId: string | null;
   tags: { id: string; name: string }[];
   sources: Source[];
   createdAt: Date;
@@ -60,10 +61,12 @@ export function NoteEditor({
   note,
   companies,
   themes,
+  folders,
 }: {
   note: NoteData;
   companies: Option[];
   themes: Option[];
+  folders: Option[];
 }) {
   const router = useRouter();
   const { toast } = useToast();
@@ -79,6 +82,8 @@ export function NoteEditor({
       linkedCompany: "Entreprise associée",
       noTheme: "Aucun thème",
       linkedTheme: "Thème associé",
+      noFolder: "Aucun dossier",
+      folder: "Dossier",
       removeTag: "Retirer le tag",
       addTag: "Ajouter un tag…",
       addTagAria: "Ajouter un tag",
@@ -107,6 +112,8 @@ export function NoteEditor({
       linkedCompany: "Linked company",
       noTheme: "No theme",
       linkedTheme: "Linked theme",
+      noFolder: "No folder",
+      folder: "Folder",
       removeTag: "Remove tag",
       addTag: "Add a tag…",
       addTagAria: "Add a tag",
@@ -135,6 +142,8 @@ export function NoteEditor({
       linkedCompany: "Verknüpftes Unternehmen",
       noTheme: "Kein Thema",
       linkedTheme: "Verknüpftes Thema",
+      noFolder: "Kein Ordner",
+      folder: "Ordner",
       removeTag: "Tag entfernen",
       addTag: "Tag hinzufügen…",
       addTagAria: "Tag hinzufügen",
@@ -161,6 +170,7 @@ export function NoteEditor({
   const [content, setContent] = React.useState(note.content);
   const [companyId, setCompanyId] = React.useState(note.companyId ?? "");
   const [themeId, setThemeId] = React.useState(note.themeId ?? "");
+  const [folderId, setFolderId] = React.useState(note.folderId ?? "");
   const [tags, setTags] = React.useState<string[]>(note.tags.map((item) => item.name));
   const [tagDraft, setTagDraft] = React.useState("");
   const [mode, setMode] = React.useState<"edit" | "reading">("edit");
@@ -181,9 +191,10 @@ export function NoteEditor({
       content,
       companyId: companyId || null,
       themeId: themeId || null,
+      folderId: folderId || null,
       tags,
     }),
-    [companyId, content, copy.untitled, tags, themeId, title, type]
+    [companyId, content, copy.untitled, folderId, tags, themeId, title, type]
   );
   const serializedPayload = React.useMemo(() => JSON.stringify(payload), [payload]);
   const lastPersistedPayload = React.useRef(
@@ -193,6 +204,7 @@ export function NoteEditor({
       content: note.content,
       companyId: note.companyId,
       themeId: note.themeId,
+      folderId: note.folderId,
       tags: note.tags.map((item) => item.name),
     } satisfies NotePayload)
   );
@@ -211,6 +223,7 @@ export function NoteEditor({
         content: draft.content,
         companyId: draft.companyId ?? null,
         themeId: draft.themeId ?? null,
+        folderId: draft.folderId ?? null,
         tags: draft.tags ?? [],
       };
       if (JSON.stringify(candidate) === lastPersistedPayload.current) return;
@@ -219,6 +232,7 @@ export function NoteEditor({
       setContent(candidate.content);
       setCompanyId(candidate.companyId ?? "");
       setThemeId(candidate.themeId ?? "");
+      setFolderId(candidate.folderId ?? "");
       setTags(candidate.tags ?? []);
       toast(copy.recovered);
     } catch {
@@ -377,7 +391,7 @@ export function NoteEditor({
             <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-text-faint">
               <Layers size={13} aria-hidden="true" /> {copy.organize}
             </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
               <Select
                 value={type}
                 onChange={(event) => setType(event.target.value)}
@@ -386,6 +400,13 @@ export function NoteEditor({
                   label,
                 }))}
                 aria-label={copy.noteType}
+              />
+              <Select
+                value={folderId}
+                onChange={(event) => setFolderId(event.target.value)}
+                options={folders}
+                placeholder={copy.noFolder}
+                aria-label={copy.folder}
               />
               <Select
                 value={companyId}
@@ -445,6 +466,7 @@ export function NoteEditor({
             placeholder={copy.content}
             ariaLabel={copy.contentAria}
             minHeight={540}
+            noteId={note.id}
           />
         ) : (
           <article className="min-h-[540px] rounded-xl border border-border bg-surface px-5 py-6 sm:px-8 sm:py-8">
