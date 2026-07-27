@@ -11,6 +11,7 @@ export const companyStatusEnum = z.enum([
 ]);
 
 export const convictionEnum = z.enum(["NON_DEFINIE", "FAIBLE", "MOYENNE", "FORTE"]);
+export const decisionActionEnum = z.enum(["BUY", "HOLD", "SELL", "REJECT"]);
 
 export const themeStatusEnum = z.enum(["IDEE", "EN_RECHERCHE", "ACTIF", "ARCHIVE"]);
 
@@ -223,6 +224,44 @@ const optionalPositiveNumber = (label: string) =>
       message: `${label} doit être un nombre positif`,
     });
 
+const decisionDate = z
+  .string()
+  .trim()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Date invalide")
+  .refine((value) => !Number.isNaN(Date.parse(`${value}T12:00:00.000Z`)), {
+    message: "Date invalide",
+  })
+  .transform((value) => new Date(`${value}T12:00:00.000Z`));
+
+export const decisionEntrySchema = z
+  .object({
+    companyId: z.string().trim().min(1, "Entreprise requise"),
+    action: decisionActionEnum,
+    date: decisionDate,
+    price: optionalPositiveNumber("Le prix"),
+    conviction: convictionEnum.default("NON_DEFINIE"),
+    fairValueLow: optionalPositiveNumber("La valeur basse"),
+    fairValueHigh: optionalPositiveNumber("La valeur haute"),
+    rationale: z
+      .string()
+      .trim()
+      .min(1, "La justification est requise")
+      .max(20_000, "La justification est trop longue"),
+    invalidants: optionalText,
+    thesisSnapshot: optionalText,
+  })
+  .refine(
+    (value) =>
+      value.fairValueLow === undefined ||
+      value.fairValueHigh === undefined ||
+      value.fairValueLow <= value.fairValueHigh,
+    {
+      message: "La borne basse doit être inférieure ou égale à la borne haute",
+      path: ["fairValueHigh"],
+    }
+  );
+export type DecisionEntryInput = z.infer<typeof decisionEntrySchema>;
+
 const symbolField = z
   .string()
   .trim()
@@ -235,19 +274,45 @@ export const positionSchema = z.object({
   name: z.string().trim().min(1, "Le nom est requis"),
   quantity: requiredPositiveNumber("La quantité"),
   buyPrice: requiredPositiveNumber("Le PRU"),
+  buyFxRateToEur: optionalPositiveNumber("Le taux de change"),
   buyDate: optionalDate,
   note: optionalText,
   companyId: optionalText,
 });
 export type PositionInput = z.infer<typeof positionSchema>;
 
-export const watchlistItemSchema = z.object({
-  symbol: symbolField,
-  name: z.string().trim().min(1, "Le nom est requis"),
-  targetPrice: optionalPositiveNumber("L'objectif de cours"),
-  note: optionalText,
-  companyId: optionalText,
-});
+const priorityFromInput = z
+  .string()
+  .trim()
+  .transform((value) => (value === "" ? 0 : Number(value)))
+  .refine((value) => Number.isInteger(value) && value >= 0 && value <= 100, {
+    message: "La priorité doit être un entier entre 0 et 100",
+  });
+
+export const watchlistItemSchema = z
+  .object({
+    symbol: symbolField,
+    name: z.string().trim().min(1, "Le nom est requis"),
+    targetPrice: optionalPositiveNumber("L'objectif de cours"),
+    entryPriceLow: optionalPositiveNumber("La borne basse d'entrée"),
+    entryPriceHigh: optionalPositiveNumber("La borne haute d'entrée"),
+    catalyst: optionalText,
+    invalidation: optionalText,
+    reviewAt: optionalDate,
+    priority: priorityFromInput.default("0"),
+    note: optionalText,
+    companyId: optionalText,
+  })
+  .refine(
+    (value) =>
+      value.entryPriceLow === undefined ||
+      value.entryPriceHigh === undefined ||
+      value.entryPriceLow <= value.entryPriceHigh,
+    {
+      message: "La borne basse doit être inférieure ou égale à la borne haute",
+      path: ["entryPriceHigh"],
+    }
+  );
 export type WatchlistItemInput = z.infer<typeof watchlistItemSchema>;
 
 // ---------------------------------------------------------------------------

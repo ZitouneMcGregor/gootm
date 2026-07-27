@@ -10,6 +10,7 @@ import { addNodeToDefaultGraph, nextNodePosition } from "@/lib/graph-helpers";
 import { getCurrentUserId } from "@/lib/auth";
 import { invalidate, TAG } from "@/lib/cache";
 import { getQuote } from "@/lib/quotes";
+import { deleteObject } from "@/lib/storage";
 
 function parseForm(formData: FormData) {
   const raw = Object.fromEntries(formData.entries());
@@ -259,6 +260,11 @@ export async function deleteCompany(id: string): Promise<ActionResult<null>> {
     });
     if (!company) return fail("Entreprise introuvable.");
 
+    const attachments = await prisma.attachment.findMany({
+      where: { userId, companyId: id },
+      select: { id: true, key: true },
+    });
+
     if (company.userId === userId) {
       await prisma.company.delete({ where: { id } });
     } else {
@@ -267,6 +273,13 @@ export async function deleteCompany(id: string): Promise<ActionResult<null>> {
         prisma.risk.deleteMany({ where: { userId, companyId: id } }),
         prisma.graphNode.deleteMany({ where: { userId, companyId: id } }),
       ]);
+    }
+    if (attachments.length) {
+      await prisma.attachment.deleteMany({
+        where: { userId, id: { in: attachments.map((attachment) => attachment.id) } },
+      });
+      await Promise.allSettled(attachments.map((attachment) => deleteObject(attachment.key)));
+      invalidate(TAG.storage);
     }
     revalidateCompanies();
   } catch {

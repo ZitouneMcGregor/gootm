@@ -11,313 +11,344 @@ export const getOverview = cachedQuery(
   "getOverview",
   [TAG.companies, TAG.themes, TAG.notes, TAG.sources, TAG.risks, TAG.graph],
   async (userId) => {
-  const [
-    recentResearch,
-    recentThemes,
-    recentNotes,
-    activeThemes,
-    followedResearch,
-    allResearch,
-    companySourceCounts,
-    companyNoteCounts,
-    companyRiskCounts,
-    companyGraphNodes,
-    activeThemeCount,
-    noteCount,
-    sourceCount,
-    relationCount,
-    openRiskCount,
-    sourceInbox,
-    riskSignals,
-    questionThemes,
-  ] = await Promise.all([
-    prisma.userCompany.findMany({
-      where: { userId },
-      orderBy: { updatedAt: "desc" },
-      take: 5,
-      include: { company: true },
-    }),
-    prisma.theme.findMany({ where: { userId }, orderBy: { updatedAt: "desc" }, take: 5 }),
-    prisma.note.findMany({
-      where: { userId },
-      orderBy: { updatedAt: "desc" },
-      take: 5,
-      include: { company: true, theme: true },
-    }),
-    prisma.theme.findMany({
-      where: { userId, status: { in: ["ACTIF", "EN_RECHERCHE"] } },
-      orderBy: { updatedAt: "desc" },
-      take: 6,
-      include: {
-        _count: { select: { notes: true } },
-        graphNodes: { where: { userId }, select: { id: true } },
-      },
-    }),
-    prisma.userCompany.findMany({
-      where: {
-        userId,
-        status: { in: ["EN_RECHERCHE", "A_SURVEILLER", "THESE_COMPLETE", "EN_PORTEFEUILLE"] },
-      },
-      orderBy: { updatedAt: "desc" },
-      take: 8,
-      include: { company: true },
-    }),
-    prisma.userCompany.findMany({
-      where: { userId },
-      include: { company: true },
-    }),
-    prisma.source.groupBy({
-      by: ["companyId"],
-      where: { userId, companyId: { not: null } },
-      _count: { _all: true },
-    }),
-    prisma.note.groupBy({
-      by: ["companyId"],
-      where: { userId, companyId: { not: null } },
-      _count: { _all: true },
-    }),
-    prisma.risk.groupBy({
-      by: ["companyId"],
-      where: { userId },
-      _count: { _all: true },
-    }),
-    prisma.graphNode.findMany({
-      where: { userId, companyId: { not: null } },
-      select: {
-        companyId: true,
-        _count: { select: { outgoing: true, incoming: true } },
-      },
-    }),
-    prisma.theme.count({ where: { userId, status: { in: ["ACTIF", "EN_RECHERCHE"] } } }),
-    prisma.note.count({ where: { userId } }),
-    prisma.source.count({ where: { userId } }),
-    prisma.relation.count({ where: { userId } }),
-    prisma.risk.count({ where: { userId, status: "ACTIF" } }),
-    prisma.source.findMany({
-      where: {
-        userId,
-        OR: [{ comment: null }, { publishedAt: null }, { confidence: { not: "FORTE" } }],
-      },
-      orderBy: { accessedAt: "desc" },
-      take: 5,
-      include: {
-        company: { select: { id: true, name: true } },
-        theme: { select: { id: true, name: true } },
-        note: { select: { id: true, title: true } },
-      },
-    }),
-    prisma.risk.findMany({
-      where: { userId, status: "ACTIF" },
-      orderBy: [{ impact: "desc" }, { probability: "desc" }, { updatedAt: "desc" }],
-      take: 5,
-      include: { company: { select: { id: true, name: true } } },
-    }),
-    prisma.theme.findMany({
-      where: { userId, openQuestions: { not: null } },
-      select: { id: true, name: true, openQuestions: true, updatedAt: true },
-      orderBy: { updatedAt: "desc" },
-      take: 8,
-    }),
-  ]);
-  const recentCompanies = recentResearch.map((r) => mergeCompanyView(r.company, r));
-  const followedCompanies = followedResearch.map((r) => mergeCompanyView(r.company, r));
-
-  // Éléments récents fusionnés (entreprise / thème / note)
-  type RecentItem = {
-    id: string;
-    kind: "company" | "theme" | "note";
-    name: string;
-    description?: string | null;
-    updatedAt: Date;
-    href: string;
-  };
-  const recent: RecentItem[] = [
-    ...recentCompanies.map((c) => ({
-      id: c.id,
-      kind: "company" as const,
-      name: c.name,
-      description: c.description,
-      updatedAt: c.updatedAt,
-      href: `/companies/${c.id}`,
-    })),
-    ...recentThemes.map((t) => ({
-      id: t.id,
-      kind: "theme" as const,
-      name: t.name,
-      description: t.description,
-      updatedAt: t.updatedAt,
-      href: `/themes/${t.id}`,
-    })),
-    ...recentNotes.map((n) => ({
-      id: n.id,
-      kind: "note" as const,
-      name: n.title,
-      description: n.company?.name ?? n.theme?.name ?? null,
-      updatedAt: n.updatedAt,
-      href: `/notes/${n.id}`,
-    })),
-  ]
-    .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
-    .slice(0, 5);
-
-  // Compte des entreprises liées par thème en une seule requête. L'ancienne
-  // version faisait deux allers-retours SQL supplémentaires par thème.
-  const themeIdByNodeId = new Map<string, string>();
-  for (const theme of activeThemes) {
-    for (const node of theme.graphNodes) themeIdByNodeId.set(node.id, theme.id);
-  }
-  const themeNodeIds = [...themeIdByNodeId.keys()];
-  const themeRelations = themeNodeIds.length
-    ? await prisma.relation.findMany({
+    const [
+      recentResearch,
+      recentThemes,
+      recentNotes,
+      activeThemes,
+      followedResearch,
+      allResearch,
+      companySources,
+      companyNoteCounts,
+      companyRiskCounts,
+      companyDecisionCounts,
+      companyGraphNodes,
+      activeThemeCount,
+      noteCount,
+      sourceCount,
+      relationCount,
+      openRiskCount,
+      sourceInbox,
+      riskSignals,
+      questionThemes,
+    ] = await Promise.all([
+      prisma.userCompany.findMany({
+        where: { userId },
+        orderBy: { updatedAt: "desc" },
+        take: 5,
+        include: { company: true },
+      }),
+      prisma.theme.findMany({ where: { userId }, orderBy: { updatedAt: "desc" }, take: 5 }),
+      prisma.note.findMany({
+        where: { userId },
+        orderBy: { updatedAt: "desc" },
+        take: 5,
+        include: { company: true, theme: true },
+      }),
+      prisma.theme.findMany({
+        where: { userId, status: { in: ["ACTIF", "EN_RECHERCHE"] } },
+        orderBy: { updatedAt: "desc" },
+        take: 6,
+        include: {
+          _count: { select: { notes: true } },
+          graphNodes: { where: { userId }, select: { id: true } },
+        },
+      }),
+      prisma.userCompany.findMany({
         where: {
           userId,
-          OR: [{ sourceNodeId: { in: themeNodeIds } }, { targetNodeId: { in: themeNodeIds } }],
+          status: { in: ["EN_RECHERCHE", "A_SURVEILLER", "THESE_COMPLETE", "EN_PORTEFEUILLE"] },
         },
+        orderBy: { updatedAt: "desc" },
+        take: 8,
+        include: { company: true },
+      }),
+      prisma.userCompany.findMany({
+        where: { userId },
+        include: { company: true },
+      }),
+      prisma.source.findMany({
+        where: { userId, companyId: { not: null } },
         select: {
-          sourceNodeId: true,
-          targetNodeId: true,
-          sourceNode: { select: { companyId: true } },
-          targetNode: { select: { companyId: true } },
+          companyId: true,
+          type: true,
+          publishedAt: true,
+          accessedAt: true,
         },
-      })
-    : [];
-  const companyIdsByThemeId = new Map(activeThemes.map((theme) => [theme.id, new Set<string>()]));
-  for (const relation of themeRelations) {
-    const sourceThemeId = themeIdByNodeId.get(relation.sourceNodeId);
-    if (sourceThemeId && relation.targetNode.companyId) {
-      companyIdsByThemeId.get(sourceThemeId)?.add(relation.targetNode.companyId);
-    }
-    const targetThemeId = themeIdByNodeId.get(relation.targetNodeId);
-    if (targetThemeId && relation.sourceNode.companyId) {
-      companyIdsByThemeId.get(targetThemeId)?.add(relation.sourceNode.companyId);
-    }
-  }
-  const themesWithCompanyCounts = activeThemes.map(({ graphNodes, ...theme }) => {
-    void graphNodes;
-    return {
-      ...theme,
-      companyCount: companyIdsByThemeId.get(theme.id)?.size ?? 0,
+      }),
+      prisma.note.groupBy({
+        by: ["companyId"],
+        where: { userId, companyId: { not: null } },
+        _count: { _all: true },
+      }),
+      prisma.risk.groupBy({
+        by: ["companyId"],
+        where: { userId, status: "ACTIF" },
+        _count: { _all: true },
+      }),
+      prisma.decisionEntry.groupBy({
+        by: ["companyId"],
+        where: { userId },
+        _count: { _all: true },
+      }),
+      prisma.graphNode.findMany({
+        where: { userId, companyId: { not: null } },
+        select: {
+          companyId: true,
+          _count: { select: { outgoing: true, incoming: true } },
+        },
+      }),
+      prisma.theme.count({ where: { userId, status: { in: ["ACTIF", "EN_RECHERCHE"] } } }),
+      prisma.note.count({ where: { userId } }),
+      prisma.source.count({ where: { userId } }),
+      prisma.relation.count({ where: { userId } }),
+      prisma.risk.count({ where: { userId, status: "ACTIF" } }),
+      prisma.source.findMany({
+        where: {
+          userId,
+          OR: [{ url: null }, { comment: null }, { publishedAt: null }],
+        },
+        orderBy: { accessedAt: "desc" },
+        take: 5,
+        include: {
+          company: { select: { id: true, name: true } },
+          theme: { select: { id: true, name: true } },
+          note: { select: { id: true, title: true } },
+        },
+      }),
+      prisma.risk.findMany({
+        where: { userId, status: "ACTIF" },
+        orderBy: [{ impact: "desc" }, { probability: "desc" }, { updatedAt: "desc" }],
+        take: 5,
+        include: { company: { select: { id: true, name: true } } },
+      }),
+      prisma.theme.findMany({
+        where: { userId, openQuestions: { not: null } },
+        select: { id: true, name: true, openQuestions: true, updatedAt: true },
+        orderBy: { updatedAt: "desc" },
+        take: 8,
+      }),
+    ]);
+    const recentCompanies = recentResearch.map((r) => mergeCompanyView(r.company, r));
+    const followedCompanies = followedResearch.map((r) => mergeCompanyView(r.company, r));
+
+    // Éléments récents fusionnés (entreprise / thème / note)
+    type RecentItem = {
+      id: string;
+      kind: "company" | "theme" | "note";
+      name: string;
+      description?: string | null;
+      updatedAt: Date;
+      href: string;
     };
-  });
+    const recent: RecentItem[] = [
+      ...recentCompanies.map((c) => ({
+        id: c.id,
+        kind: "company" as const,
+        name: c.name,
+        description: c.description,
+        updatedAt: c.updatedAt,
+        href: `/companies/${c.id}`,
+      })),
+      ...recentThemes.map((t) => ({
+        id: t.id,
+        kind: "theme" as const,
+        name: t.name,
+        description: t.description,
+        updatedAt: t.updatedAt,
+        href: `/themes/${t.id}`,
+      })),
+      ...recentNotes.map((n) => ({
+        id: n.id,
+        kind: "note" as const,
+        name: n.title,
+        description: n.company?.name ?? n.theme?.name ?? null,
+        updatedAt: n.updatedAt,
+        href: `/notes/${n.id}`,
+      })),
+    ]
+      .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
+      .slice(0, 5);
 
-  const sourceCountByCompany = new Map(
-    companySourceCounts.flatMap((row) =>
-      row.companyId ? ([[row.companyId, row._count._all]] as const) : []
-    )
-  );
-  const noteCountByCompany = new Map(
-    companyNoteCounts.flatMap((row) =>
-      row.companyId ? ([[row.companyId, row._count._all]] as const) : []
-    )
-  );
-  const riskCountByCompany = new Map(
-    companyRiskCounts.map((row) => [row.companyId, row._count._all] as const)
-  );
-  const relationCountByCompany = new Map<string, number>();
-  for (const node of companyGraphNodes) {
-    if (!node.companyId) continue;
-    relationCountByCompany.set(
-      node.companyId,
-      (relationCountByCompany.get(node.companyId) ?? 0) +
-        node._count.outgoing +
-        node._count.incoming
-    );
-  }
-
-  const researchQueue = allResearch
-    .filter((research) => research.status !== "REJETEE")
-    .map((research) => {
-      const company = mergeCompanyView(research.company, research);
-      const sources = sourceCountByCompany.get(company.id) ?? 0;
-      const notes = noteCountByCompany.get(company.id) ?? 0;
-      const risks = riskCountByCompany.get(company.id) ?? 0;
-      const relations = relationCountByCompany.get(company.id) ?? 0;
-      const checks = [
-        { done: !!company.businessOverview, action: "activity" as const },
-        { done: !!company.productsAndServices, action: "activity" as const },
-        { done: !!company.mainCustomers, action: "network" as const },
-        { done: !!company.mainSuppliers, action: "network" as const },
-        { done: !!company.competitors, action: "network" as const },
-        { done: !!company.competitiveAdvantage, action: "thesis" as const },
-        { done: !!company.reasonsToFollow, action: "thesis" as const },
-        { done: !!company.investmentThesis, action: "thesis" as const },
-        { done: !!company.openQuestions, action: "questions" as const },
-        { done: sources > 0, action: "sources" as const },
-        { done: relations > 0, action: "network" as const },
-        { done: risks > 0, action: "risks" as const },
-      ];
-      const completed = checks.filter((check) => check.done).length;
-      const missing = checks.find((check) => !check.done)?.action;
-      const nextAction =
-        missing ?? (company.status === "A_DECOUVRIR" ? ("status" as const) : ("review" as const));
+    // Compte des entreprises liées par thème en une seule requête. L'ancienne
+    // version faisait deux allers-retours SQL supplémentaires par thème.
+    const themeIdByNodeId = new Map<string, string>();
+    for (const theme of activeThemes) {
+      for (const node of theme.graphNodes) themeIdByNodeId.set(node.id, theme.id);
+    }
+    const themeNodeIds = [...themeIdByNodeId.keys()];
+    const themeRelations = themeNodeIds.length
+      ? await prisma.relation.findMany({
+          where: {
+            userId,
+            OR: [{ sourceNodeId: { in: themeNodeIds } }, { targetNodeId: { in: themeNodeIds } }],
+          },
+          select: {
+            sourceNodeId: true,
+            targetNodeId: true,
+            sourceNode: { select: { companyId: true } },
+            targetNode: { select: { companyId: true } },
+          },
+        })
+      : [];
+    const companyIdsByThemeId = new Map(activeThemes.map((theme) => [theme.id, new Set<string>()]));
+    for (const relation of themeRelations) {
+      const sourceThemeId = themeIdByNodeId.get(relation.sourceNodeId);
+      if (sourceThemeId && relation.targetNode.companyId) {
+        companyIdsByThemeId.get(sourceThemeId)?.add(relation.targetNode.companyId);
+      }
+      const targetThemeId = themeIdByNodeId.get(relation.targetNodeId);
+      if (targetThemeId && relation.sourceNode.companyId) {
+        companyIdsByThemeId.get(targetThemeId)?.add(relation.sourceNode.companyId);
+      }
+    }
+    const themesWithCompanyCounts = activeThemes.map(({ graphNodes, ...theme }) => {
+      void graphNodes;
       return {
-        id: company.id,
-        name: company.name,
-        ticker: company.ticker,
-        status: company.status,
-        conviction: company.conviction,
-        updatedAt: company.updatedAt,
-        score: Math.round((completed / checks.length) * 100),
-        nextAction,
-        counts: { sources, notes, risks, relations },
+        ...theme,
+        companyCount: companyIdsByThemeId.get(theme.id)?.size ?? 0,
       };
-    })
-    .sort((a, b) => a.score - b.score || a.updatedAt.getTime() - b.updatedAt.getTime())
-    .slice(0, 6);
+    });
 
-  const openQuestions = [
-    ...allResearch.flatMap((research) =>
-      extractMarkdownItems(research.openQuestions).map((question) => ({
-        id: `${research.companyId}-${question}`,
-        question,
-        entity: research.customName ?? research.company.name,
-        href: `/companies/${research.companyId}`,
-        updatedAt: research.updatedAt,
-      }))
-    ),
-    ...questionThemes.flatMap((theme) =>
-      extractMarkdownItems(theme.openQuestions).map((question) => ({
-        id: `${theme.id}-${question}`,
-        question,
-        entity: theme.name,
-        href: `/themes/${theme.id}`,
-        updatedAt: theme.updatedAt,
-      }))
-    ),
-  ]
-    .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
-    .slice(0, 6);
+    const sourcesByCompany = new Map<string, typeof companySources>();
+    for (const source of companySources) {
+      if (!source.companyId) continue;
+      const current = sourcesByCompany.get(source.companyId) ?? [];
+      current.push(source);
+      sourcesByCompany.set(source.companyId, current);
+    }
+    const noteCountByCompany = new Map(
+      companyNoteCounts.flatMap((row) =>
+        row.companyId ? ([[row.companyId, row._count._all]] as const) : []
+      )
+    );
+    const riskCountByCompany = new Map(
+      companyRiskCounts.map((row) => [row.companyId, row._count._all] as const)
+    );
+    const decisionCountByCompany = new Map(
+      companyDecisionCounts.map((row) => [row.companyId, row._count._all] as const)
+    );
+    const relationCountByCompany = new Map<string, number>();
+    for (const node of companyGraphNodes) {
+      if (!node.companyId) continue;
+      relationCountByCompany.set(
+        node.companyId,
+        (relationCountByCompany.get(node.companyId) ?? 0) +
+          node._count.outgoing +
+          node._count.incoming
+      );
+    }
 
-  const averageCoverage = researchQueue.length
-    ? Math.round(researchQueue.reduce((sum, item) => sum + item.score, 0) / researchQueue.length)
-    : 0;
+    const primarySourceTypes = new Set([
+      "RAPPORT_ANNUEL",
+      "PRESENTATION_INVESTISSEURS",
+      "PUBLICATION_FINANCIERE",
+    ]);
+    const freshCutoff = Date.now() - 548 * 24 * 60 * 60 * 1000;
 
-  return {
-    recent,
-    activeThemes: themesWithCompanyCounts,
-    followedCompanies,
-    recentNotes,
-    researchQueue,
-    openQuestions,
-    sourceInbox: sourceInbox.map((source) => ({
-      ...source,
-      reason: !source.comment
-        ? ("no-analysis" as const)
-        : !source.publishedAt
-          ? ("no-date" as const)
-          : ("confidence" as const),
-    })),
-    riskSignals,
-    stats: {
-      companies: allResearch.length,
-      activeThemes: activeThemeCount,
-      notes: noteCount,
-      sources: sourceCount,
-      relations: relationCount,
-      openRisks: openRiskCount,
-      averageCoverage,
-    },
-  };
+    const researchItems = allResearch
+      .filter((research) => research.status !== "REJETEE")
+      .map((research) => {
+        const company = mergeCompanyView(research.company, research);
+        const companySourceRows = sourcesByCompany.get(company.id) ?? [];
+        const sources = companySourceRows.length;
+        const notes = noteCountByCompany.get(company.id) ?? 0;
+        const risks = riskCountByCompany.get(company.id) ?? 0;
+        const relations = relationCountByCompany.get(company.id) ?? 0;
+        const decisions = decisionCountByCompany.get(company.id) ?? 0;
+        const primarySources = companySourceRows.filter((source) =>
+          primarySourceTypes.has(source.type)
+        ).length;
+        const freshSources = companySourceRows.filter((source) => {
+          const referenceDate = source.publishedAt ?? source.accessedAt;
+          return referenceDate.getTime() >= freshCutoff;
+        }).length;
+        const checks = [
+          { done: !!company.investmentThesis?.trim(), weight: 20, action: "thesis" as const },
+          {
+            done: !!company.competitiveAdvantage?.trim() && !!company.reasonsToFollow?.trim(),
+            weight: 10,
+            action: "thesis" as const,
+          },
+          { done: !!company.openQuestions?.trim(), weight: 10, action: "questions" as const },
+          { done: primarySources > 0, weight: 15, action: "sources" as const },
+          { done: freshSources > 0, weight: 10, action: "sources" as const },
+          { done: risks > 0, weight: 15, action: "risks" as const },
+          { done: relations >= 2, weight: 10, action: "network" as const },
+          { done: decisions > 0, weight: 10, action: "decision" as const },
+        ];
+        const missing = checks.find((check) => !check.done)?.action;
+        const nextAction =
+          missing ?? (company.status === "A_DECOUVRIR" ? ("status" as const) : ("review" as const));
+        return {
+          id: company.id,
+          name: company.name,
+          ticker: company.ticker,
+          status: company.status,
+          conviction: company.conviction,
+          updatedAt: company.updatedAt,
+          score: checks.reduce((score, check) => score + (check.done ? check.weight : 0), 0),
+          nextAction,
+          counts: { sources, notes, risks, relations, decisions },
+        };
+      });
+    const researchQueue = researchItems
+      .sort((a, b) => a.score - b.score || a.updatedAt.getTime() - b.updatedAt.getTime())
+      .slice(0, 6);
+
+    const openQuestions = [
+      ...allResearch.flatMap((research) =>
+        extractMarkdownItems(research.openQuestions).map((question) => ({
+          id: `${research.companyId}-${question}`,
+          question,
+          entity: research.customName ?? research.company.name,
+          href: `/companies/${research.companyId}`,
+          updatedAt: research.updatedAt,
+        }))
+      ),
+      ...questionThemes.flatMap((theme) =>
+        extractMarkdownItems(theme.openQuestions).map((question) => ({
+          id: `${theme.id}-${question}`,
+          question,
+          entity: theme.name,
+          href: `/themes/${theme.id}`,
+          updatedAt: theme.updatedAt,
+        }))
+      ),
+    ]
+      .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
+      .slice(0, 6);
+
+    const averageReadiness = researchItems.length
+      ? Math.round(researchItems.reduce((sum, item) => sum + item.score, 0) / researchItems.length)
+      : 0;
+
+    return {
+      recent,
+      activeThemes: themesWithCompanyCounts,
+      followedCompanies,
+      recentNotes,
+      researchQueue,
+      openQuestions,
+      sourceInbox: sourceInbox.map((source) => ({
+        ...source,
+        reason: !source.url
+          ? ("no-link" as const)
+          : !source.comment
+            ? ("no-analysis" as const)
+            : ("no-date" as const),
+      })),
+      riskSignals,
+      stats: {
+        companies: allResearch.length,
+        activeThemes: activeThemeCount,
+        notes: noteCount,
+        sources: sourceCount,
+        relations: relationCount,
+        openRisks: openRiskCount,
+        averageReadiness,
+      },
+    };
   }
 );
 
@@ -353,32 +384,33 @@ export const listCompanies = cachedQuery(
   "listCompanies",
   [TAG.companies],
   async (userId, filters: CompanyFilters = {}): Promise<CompanyView[]> => {
-  const research = await prisma.userCompany.findMany({
-    where: { userId },
-    include: { company: true },
-  });
-  let companies = research.map((r) => mergeCompanyView(r.company, r));
+    const research = await prisma.userCompany.findMany({
+      where: { userId },
+      include: { company: true },
+    });
+    let companies = research.map((r) => mergeCompanyView(r.company, r));
 
-  if (filters.q) {
-    const q = filters.q.toLowerCase();
-    companies = companies.filter(
-      (c) =>
-        c.name.toLowerCase().includes(q) ||
-        (c.ticker ?? "").toLowerCase().includes(q) ||
-        (c.sector ?? "").toLowerCase().includes(q)
-    );
-  }
-  if (filters.sector) companies = companies.filter((c) => c.sector === filters.sector);
-  if (filters.status) companies = companies.filter((c) => c.status === filters.status);
-  if (filters.conviction) companies = companies.filter((c) => c.conviction === filters.conviction);
+    if (filters.q) {
+      const q = filters.q.toLowerCase();
+      companies = companies.filter(
+        (c) =>
+          c.name.toLowerCase().includes(q) ||
+          (c.ticker ?? "").toLowerCase().includes(q) ||
+          (c.sector ?? "").toLowerCase().includes(q)
+      );
+    }
+    if (filters.sector) companies = companies.filter((c) => c.sector === filters.sector);
+    if (filters.status) companies = companies.filter((c) => c.status === filters.status);
+    if (filters.conviction)
+      companies = companies.filter((c) => c.conviction === filters.conviction);
 
-  const convictionOrder = { FORTE: 3, MOYENNE: 2, FAIBLE: 1, NON_DEFINIE: 0 };
-  return companies.sort((a, b) => {
-    if (filters.sort === "name") return a.name.localeCompare(b.name, "fr");
-    if (filters.sort === "conviction")
-      return convictionOrder[b.conviction] - convictionOrder[a.conviction];
-    return b.updatedAt.getTime() - a.updatedAt.getTime();
-  });
+    const convictionOrder = { FORTE: 3, MOYENNE: 2, FAIBLE: 1, NON_DEFINIE: 0 };
+    return companies.sort((a, b) => {
+      if (filters.sort === "name") return a.name.localeCompare(b.name, "fr");
+      if (filters.sort === "conviction")
+        return convictionOrder[b.conviction] - convictionOrder[a.conviction];
+      return b.updatedAt.getTime() - a.updatedAt.getTime();
+    });
   }
 );
 
@@ -396,35 +428,50 @@ export async function getSectors(): Promise<string[]> {
  */
 export const getCompany = cachedQuery(
   "getCompany",
-  [TAG.companies, TAG.notes, TAG.sources, TAG.risks, TAG.graph, TAG.portfolio, TAG.watchlist],
+  [
+    TAG.companies,
+    TAG.notes,
+    TAG.sources,
+    TAG.risks,
+    TAG.graph,
+    TAG.portfolio,
+    TAG.watchlist,
+    TAG.decisions,
+  ],
   async (userId, id: string) => {
-  const [company, research] = await Promise.all([
-    prisma.company.findFirst({
-      where: { id, OR: [{ userId: null }, { userId }] },
-      include: {
-        notes: { where: { userId }, orderBy: { updatedAt: "desc" } },
-        sources: { where: { userId }, orderBy: { updatedAt: "desc" } },
-        risks: { where: { userId }, orderBy: { updatedAt: "desc" } },
-        graphNodes: { where: { userId } },
-        positions: { where: { userId }, orderBy: { createdAt: "asc" } },
-        watchlistItems: { where: { userId } },
-      },
-    }),
-    prisma.userCompany.findUnique({
-      where: { userId_companyId: { userId, companyId: id } },
-    }),
-  ]);
-  if (!company) return null;
-  const { notes, sources, risks, graphNodes, positions, watchlistItems, ...catalog } = company;
-  return {
-    ...mergeCompanyView(catalog, research),
-    notes,
-    sources,
-    risks,
-    graphNodes,
-    positions,
-    watchlistItems,
-  };
+    const [company, research] = await Promise.all([
+      prisma.company.findFirst({
+        where: { id, OR: [{ userId: null }, { userId }] },
+        include: {
+          notes: { where: { userId }, orderBy: { updatedAt: "desc" } },
+          sources: { where: { userId }, orderBy: { updatedAt: "desc" } },
+          risks: { where: { userId }, orderBy: { updatedAt: "desc" } },
+          graphNodes: { where: { userId } },
+          positions: { where: { userId }, orderBy: { createdAt: "asc" } },
+          watchlistItems: { where: { userId } },
+          decisions: {
+            where: { userId },
+            orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+          },
+        },
+      }),
+      prisma.userCompany.findUnique({
+        where: { userId_companyId: { userId, companyId: id } },
+      }),
+    ]);
+    if (!company) return null;
+    const { notes, sources, risks, graphNodes, positions, watchlistItems, decisions, ...catalog } =
+      company;
+    return {
+      ...mergeCompanyView(catalog, research),
+      notes,
+      sources,
+      risks,
+      graphNodes,
+      positions,
+      watchlistItems,
+      decisions,
+    };
   }
 );
 
@@ -435,15 +482,15 @@ export const getPortfolio = cachedQuery("getPortfolio", [TAG.portfolio, TAG.comp
   prisma.portfolioPosition.findMany({
     where: { userId },
     orderBy: [{ name: "asc" }, { createdAt: "asc" }],
-    include: { company: { select: { id: true, name: true } } },
+    include: { company: { select: { id: true, name: true, website: true } } },
   })
 );
 
 export const getWatchlist = cachedQuery("getWatchlist", [TAG.watchlist, TAG.companies], (userId) =>
   prisma.watchlistItem.findMany({
     where: { userId },
-    orderBy: { name: "asc" },
-    include: { company: { select: { id: true, name: true } } },
+    orderBy: [{ priority: "desc" }, { reviewAt: { sort: "asc", nulls: "last" } }, { name: "asc" }],
+    include: { company: { select: { id: true, name: true, website: true } } },
   })
 );
 
@@ -747,41 +794,41 @@ export const getGraphData = cachedQuery(
   "getGraphData",
   [TAG.graph, TAG.companies],
   async (userId, graphId?: string) => {
-  const graph =
-    (graphId ? await prisma.researchGraph.findFirst({ where: { id: graphId, userId } }) : null) ??
-    (await prisma.researchGraph.findFirst({
-      where: { userId },
-      orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }],
-    }));
+    const graph =
+      (graphId ? await prisma.researchGraph.findFirst({ where: { id: graphId, userId } }) : null) ??
+      (await prisma.researchGraph.findFirst({
+        where: { userId },
+        orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }],
+      }));
 
-  if (!graph) return { graph: null, nodes: [], relations: [] };
+    if (!graph) return { graph: null, nodes: [], relations: [] };
 
-  const memberships = await prisma.researchGraphNode.findMany({
-    where: { graphId: graph.id },
-    include: {
-      node: {
-        include: {
-          company: { select: { country: true, peaEligible: true } },
+    const memberships = await prisma.researchGraphNode.findMany({
+      where: { graphId: graph.id },
+      include: {
+        node: {
+          include: {
+            company: { select: { country: true, peaEligible: true } },
+          },
         },
       },
-    },
-  });
-  const nodeIds = memberships.map((membership) => membership.nodeId);
-  const relations = nodeIds.length
-    ? await prisma.relation.findMany({
-        where: {
-          userId,
-          sourceNodeId: { in: nodeIds },
-          targetNodeId: { in: nodeIds },
-        },
-      })
-    : [];
-  const nodes = memberships.map((membership) => ({
-    ...membership.node,
-    positionX: membership.positionX,
-    positionY: membership.positionY,
-  }));
-  return { graph, nodes, relations };
+    });
+    const nodeIds = memberships.map((membership) => membership.nodeId);
+    const relations = nodeIds.length
+      ? await prisma.relation.findMany({
+          where: {
+            userId,
+            sourceNodeId: { in: nodeIds },
+            targetNodeId: { in: nodeIds },
+          },
+        })
+      : [];
+    const nodes = memberships.map((membership) => ({
+      ...membership.node,
+      positionX: membership.positionX,
+      positionY: membership.positionY,
+    }));
+    return { graph, nodes, relations };
   }
 );
 
@@ -1110,48 +1157,77 @@ export async function exportAllData() {
     companyResearch,
     themes,
     notes,
+    noteFolders,
+    attachments,
     tags,
     sources,
     risks,
     graphNodes,
     researchGraphs,
     researchGraphNodes,
+    graphPublications,
     relations,
     portfolioPositions,
     watchlistItems,
+    decisions,
   ] = await Promise.all([
     prisma.userCompany.findMany({ where: { userId }, include: { company: true } }),
     prisma.theme.findMany({ where: { userId } }),
     prisma.note.findMany({ where: { userId }, include: { tags: true } }),
+    prisma.noteFolder.findMany({ where: { userId } }),
+    prisma.attachment.findMany({
+      where: { userId },
+      select: {
+        id: true,
+        key: true,
+        filename: true,
+        mimeType: true,
+        size: true,
+        noteId: true,
+        companyId: true,
+        themeId: true,
+        userId: true,
+        createdAt: true,
+      },
+    }),
     prisma.tag.findMany({ where: { userId } }),
     prisma.source.findMany({ where: { userId } }),
     prisma.risk.findMany({ where: { userId } }),
     prisma.graphNode.findMany({ where: { userId } }),
     prisma.researchGraph.findMany({ where: { userId } }),
     prisma.researchGraphNode.findMany({ where: { graph: { userId } } }),
+    prisma.graphPublication.findMany({ where: { userId } }),
     prisma.relation.findMany({ where: { userId } }),
     prisma.portfolioPosition.findMany({ where: { userId } }),
     prisma.watchlistItem.findMany({ where: { userId } }),
+    prisma.decisionEntry.findMany({
+      where: { userId },
+      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+    }),
   ]);
   // Vue fusionnée (catalogue + recherche personnelle) : lisible et restaurable.
   const companies = companyResearch.map((r) => mergeCompanyView(r.company, r));
   return {
     exportedAt: new Date().toISOString(),
     app: "gootm",
-    version: 4,
+    version: 5,
     data: {
       companies,
       themes,
       notes,
+      noteFolders,
+      attachments,
       tags,
       sources,
       risks,
       graphNodes,
       researchGraphs,
       researchGraphNodes,
+      graphPublications,
       relations,
       portfolioPositions,
       watchlistItems,
+      decisions,
     },
   };
 }

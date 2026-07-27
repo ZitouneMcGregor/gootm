@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { CalendarClock, Eye, Pencil, Plus, RefreshCw, ShieldX, Trash2, Zap } from "lucide-react";
 import type { WatchlistItem } from "@prisma/client";
 import { deleteWatchlistItem } from "@/app/actions/watchlist";
 import { Card } from "@/components/ui/Card";
@@ -11,7 +11,8 @@ import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { useToast } from "@/components/ui/Toast";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
-import { EntityMark } from "@/components/shared/EntityMark";
+import { NetworkMark } from "@/components/shared/NetworkMark";
+import { MarketDataStatus } from "@/components/shared/MarketDataStatus";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { useQuotes } from "@/components/shared/useQuotes";
 import { changeClass } from "@/components/portfolio/PortfolioView";
@@ -20,10 +21,9 @@ import { WatchlistForm } from "./WatchlistForm";
 import { formatMoney, formatPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
-import { formatRelativeDate } from "@/components/i18n/LocalizedText";
 
 export type WatchlistRow = WatchlistItem & {
-  company: { id: string; name: string } | null;
+  company: { id: string; name: string; website: string | null } | null;
 };
 
 function TargetRange({
@@ -35,6 +35,7 @@ function TargetRange({
   priceLabel,
   targetLabel,
   addedLabel,
+  unavailableLabel,
 }: {
   price: number | null;
   target: number | null;
@@ -44,11 +45,17 @@ function TargetRange({
   priceLabel: string;
   targetLabel: string;
   addedLabel: string;
+  unavailableLabel: string;
 }) {
   if (price === null || target === null) {
     return (
-      <div className="text-right tabular-nums text-text-muted">
-        {target === null ? "—" : formatMoney(target, currency)}
+      <div className="space-y-1 text-right text-xs tabular-nums text-text-muted">
+        <div>
+          {priceLabel}: {price === null ? unavailableLabel : formatMoney(price, currency)}
+        </div>
+        <div>
+          {targetLabel}: {target === null ? "—" : formatMoney(target, currency)}
+        </div>
       </div>
     );
   }
@@ -130,6 +137,11 @@ export function WatchlistView({
       target: "Objectif",
       potential: "Potentiel",
       note: "Note",
+      entryZone: "Zone d’entrée",
+      catalyst: "Catalyseur",
+      invalidation: "Invalidation",
+      review: "Prochaine revue",
+      priority: "Priorité",
       edit: "Modifier",
       remove: "Retirer",
       follow: "Suivre une valeur",
@@ -139,6 +151,7 @@ export function WatchlistView({
         "La valeur sera retirée de la liste de suivi. La fiche entreprise n'est pas modifiée.",
       removeConfirm: "Retirer",
       removed: "Valeur retirée du suivi.",
+      unavailable: "Indisponible",
     },
     en: {
       updating: "Updating prices…",
@@ -155,6 +168,11 @@ export function WatchlistView({
       target: "Target",
       potential: "Potential",
       note: "Note",
+      entryZone: "Entry zone",
+      catalyst: "Catalyst",
+      invalidation: "Invalidation",
+      review: "Next review",
+      priority: "Priority",
       edit: "Edit",
       remove: "Remove",
       follow: "Follow a security",
@@ -164,6 +182,7 @@ export function WatchlistView({
         "The security will be removed from the watchlist. The company record will not change.",
       removeConfirm: "Remove",
       removed: "Security removed from watchlist.",
+      unavailable: "Unavailable",
     },
     de: {
       updating: "Kurse werden aktualisiert…",
@@ -180,6 +199,11 @@ export function WatchlistView({
       target: "Ziel",
       potential: "Potenzial",
       note: "Notiz",
+      entryZone: "Einstiegszone",
+      catalyst: "Katalysator",
+      invalidation: "Widerlegung",
+      review: "Nächste Prüfung",
+      priority: "Priorität",
       edit: "Bearbeiten",
       remove: "Entfernen",
       follow: "Wert beobachten",
@@ -189,10 +213,25 @@ export function WatchlistView({
         "Der Wert wird von der Beobachtungsliste entfernt. Der Unternehmenseintrag bleibt unverändert.",
       removeConfirm: "Entfernen",
       removed: "Wert von der Beobachtungsliste entfernt.",
+      unavailable: "Nicht verfügbar",
     },
   }[locale];
+  const numberLocale = locale === "fr" ? "fr-FR" : locale === "de" ? "de-DE" : "en-GB";
+  const formatReviewDate = (value: Date) =>
+    new Intl.DateTimeFormat(numberLocale, {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    }).format(new Date(value));
+  const isReviewOverdue = (value: Date) => {
+    const reviewDay = new Date(value);
+    reviewDay.setHours(0, 0, 0, 0);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return reviewDay.getTime() < today.getTime();
+  };
   const symbols = React.useMemo(() => items.map((i) => i.symbol), [items]);
-  const { quotes, loading, updatedAt, refresh } = useQuotes(symbols);
+  const { quotes, loading, updatedAt, error, refresh } = useQuotes(symbols);
 
   const [addOpen, setAddOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<WatchlistRow | null>(null);
@@ -201,14 +240,8 @@ export function WatchlistView({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-xs text-text-faint">
-          {loading
-            ? copy.updating
-            : updatedAt
-              ? `${copy.updated} ${formatRelativeDate(updatedAt, locale)} · Yahoo Finance`
-              : ""}
-        </div>
-        <div className="flex items-center gap-2">
+        <MarketDataStatus loading={loading} error={error} updatedAt={updatedAt} />
+        <div className="ml-auto flex items-center gap-2">
           <Button size="sm" variant="ghost" onClick={refresh} disabled={loading}>
             <RefreshCw size={14} className={loading ? "animate-spin" : undefined} /> {copy.refresh}
           </Button>
@@ -244,11 +277,22 @@ export function WatchlistView({
                 price !== null && item.targetPrice
                   ? ((item.targetPrice - price) / price) * 100
                   : null;
+              const entryZone =
+                item.entryPriceLow !== null || item.entryPriceHigh !== null
+                  ? `${formatMoney(item.entryPriceLow, currency)} – ${formatMoney(
+                      item.entryPriceHigh,
+                      currency
+                    )}`
+                  : null;
 
               return (
                 <Card key={item.id} className="p-4">
                   <div className="flex items-start gap-3">
-                    <EntityMark name={item.name} ticker={item.symbol} />
+                    <NetworkMark
+                      name={item.name}
+                      ticker={item.symbol}
+                      url={item.company?.website}
+                    />
                     <div className="min-w-0 flex-1">
                       {item.company ? (
                         <Link
@@ -263,10 +307,19 @@ export function WatchlistView({
                       <span className="mt-0.5 block text-xs font-medium uppercase tracking-wide text-text-faint">
                         {item.symbol}
                       </span>
+                      {item.priority > 0 && (
+                        <span className="mt-1 inline-flex rounded-full border border-accent/25 bg-accent-soft px-2 py-0.5 text-[10px] font-medium text-accent">
+                          {copy.priority} {item.priority}
+                        </span>
+                      )}
                     </div>
                     <div className="flex-shrink-0 text-right">
                       <div className="font-semibold tabular-nums text-text">
-                        {formatMoney(price, currency)}
+                        {price !== null
+                          ? formatMoney(price, currency)
+                          : loading
+                            ? "…"
+                            : copy.unavailable}
                       </div>
                       <div
                         className={cn(
@@ -304,8 +357,63 @@ export function WatchlistView({
                       priceLabel={copy.price}
                       targetLabel={copy.target}
                       addedLabel={copy.sinceAdd}
+                      unavailableLabel={copy.unavailable}
                     />
                   </div>
+
+                  {(entryZone || item.reviewAt || item.catalyst || item.invalidation) && (
+                    <div className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
+                      {entryZone && (
+                        <div className="rounded-lg border border-border bg-surface-2/30 px-3 py-2">
+                          <span className="text-text-faint">{copy.entryZone}</span>
+                          <p className="mt-0.5 font-medium tabular-nums text-text">{entryZone}</p>
+                        </div>
+                      )}
+                      {item.reviewAt && (
+                        <div
+                          className={cn(
+                            "rounded-lg border px-3 py-2",
+                            isReviewOverdue(item.reviewAt)
+                              ? "border-negative/30 bg-negative-soft"
+                              : "border-border bg-surface-2/30"
+                          )}
+                        >
+                          <span className="flex items-center gap-1 text-text-faint">
+                            <CalendarClock size={12} aria-hidden="true" /> {copy.review}
+                          </span>
+                          <p
+                            className={cn(
+                              "mt-0.5 font-medium",
+                              isReviewOverdue(item.reviewAt) ? "text-negative" : "text-text"
+                            )}
+                          >
+                            {formatReviewDate(item.reviewAt)}
+                          </p>
+                        </div>
+                      )}
+                      {item.catalyst && (
+                        <div className="rounded-lg border border-border bg-surface-2/30 px-3 py-2 sm:col-span-2">
+                          <span className="flex items-center gap-1 font-medium text-text-muted">
+                            <Zap size={12} className="text-accent" aria-hidden="true" />{" "}
+                            {copy.catalyst}
+                          </span>
+                          <p className="mt-1 line-clamp-2 leading-relaxed text-text-muted">
+                            {item.catalyst}
+                          </p>
+                        </div>
+                      )}
+                      {item.invalidation && (
+                        <div className="rounded-lg border border-negative/25 bg-negative-soft px-3 py-2 sm:col-span-2">
+                          <span className="flex items-center gap-1 font-medium text-negative">
+                            <ShieldX size={12} aria-hidden="true" /> {copy.invalidation}
+                          </span>
+                          <p className="mt-1 line-clamp-2 leading-relaxed text-text-muted">
+                            {item.invalidation}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   {item.note && (
                     <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-text-muted">
@@ -335,13 +443,13 @@ export function WatchlistView({
             <table className="w-full table-fixed text-sm">
               <thead className="sticky top-0 z-10 bg-surface">
                 <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-text-faint">
-                  <th className="w-[25%] px-5 py-3 font-medium">{copy.security}</th>
+                  <th className="w-[23%] px-5 py-3 font-medium">{copy.security}</th>
                   <th className="w-[14%] px-4 py-3 text-right font-medium">{copy.price}</th>
                   <th className="w-[13%] px-4 py-3 text-right font-medium">{copy.sinceAdd}</th>
-                  <th className="w-[27%] px-4 py-3 font-medium">
+                  <th className="w-[24%] px-4 py-3 font-medium">
                     {copy.price} / {copy.target}
                   </th>
-                  <th className="w-[17%] px-4 py-3 font-medium">{copy.note}</th>
+                  <th className="w-[22%] px-4 py-3 font-medium">{copy.review}</th>
                   <th className="w-[4%] px-3 py-3" />
                 </tr>
               </thead>
@@ -358,6 +466,17 @@ export function WatchlistView({
                     price !== null && item.targetPrice
                       ? ((item.targetPrice - price) / price) * 100
                       : null;
+                  const entryZone =
+                    item.entryPriceLow !== null && item.entryPriceHigh !== null
+                      ? `${formatMoney(item.entryPriceLow, currency)} – ${formatMoney(
+                          item.entryPriceHigh,
+                          currency
+                        )}`
+                      : item.entryPriceLow !== null
+                        ? `≥ ${formatMoney(item.entryPriceLow, currency)}`
+                        : item.entryPriceHigh !== null
+                          ? `≤ ${formatMoney(item.entryPriceHigh, currency)}`
+                          : null;
 
                   return (
                     <tr
@@ -366,7 +485,12 @@ export function WatchlistView({
                     >
                       <td className="px-5 py-3.5">
                         <div className="flex min-w-0 items-center gap-3">
-                          <EntityMark name={item.name} ticker={item.symbol} size="sm" />
+                          <NetworkMark
+                            name={item.name}
+                            ticker={item.symbol}
+                            url={item.company?.website}
+                            size="sm"
+                          />
                           <div className="min-w-0">
                             {item.company ? (
                               <Link
@@ -383,11 +507,22 @@ export function WatchlistView({
                             <span className="mt-0.5 block text-xs font-medium uppercase tracking-wide text-text-faint">
                               {item.symbol}
                             </span>
+                            {item.priority > 0 && (
+                              <span className="mt-1 inline-flex rounded-full border border-accent/25 bg-accent-soft px-2 py-0.5 text-[10px] font-medium text-accent">
+                                {copy.priority} {item.priority}
+                              </span>
+                            )}
                           </div>
                         </div>
                       </td>
                       <td className="px-4 py-3.5 text-right tabular-nums">
-                        <div className="font-medium text-text">{formatMoney(price, currency)}</div>
+                        <div className="font-medium text-text">
+                          {price !== null
+                            ? formatMoney(price, currency)
+                            : loading
+                              ? "…"
+                              : copy.unavailable}
+                        </div>
                         <div className={cn("mt-0.5 text-xs", changeClass(quote?.changePercent))}>
                           {formatPercent(quote?.changePercent)}
                         </div>
@@ -410,13 +545,54 @@ export function WatchlistView({
                           priceLabel={copy.price}
                           targetLabel={copy.target}
                           addedLabel={copy.sinceAdd}
+                          unavailableLabel={copy.unavailable}
                         />
                       </td>
-                      <td
-                        className="truncate px-4 py-3.5 text-text-muted"
-                        title={item.note ?? undefined}
-                      >
-                        {item.note ?? "—"}
+                      <td className="px-4 py-3.5">
+                        <div className="space-y-1.5 text-xs">
+                          {item.reviewAt && (
+                            <p
+                              className={cn(
+                                "flex items-center gap-1 font-medium",
+                                isReviewOverdue(item.reviewAt) ? "text-negative" : "text-text-muted"
+                              )}
+                            >
+                              <CalendarClock size={12} aria-hidden="true" />
+                              {formatReviewDate(item.reviewAt)}
+                            </p>
+                          )}
+                          {entryZone && (
+                            <p className="truncate tabular-nums text-text-muted" title={entryZone}>
+                              {copy.entryZone}: {entryZone}
+                            </p>
+                          )}
+                          {item.catalyst && (
+                            <p className="flex min-w-0 items-center gap-1 text-text-faint">
+                              <Zap size={12} className="shrink-0 text-accent" aria-hidden="true" />
+                              <span className="truncate" title={item.catalyst}>
+                                {item.catalyst}
+                              </span>
+                            </p>
+                          )}
+                          {item.invalidation && (
+                            <p className="flex min-w-0 items-center gap-1 text-negative">
+                              <ShieldX size={12} className="shrink-0" aria-hidden="true" />
+                              <span className="truncate" title={item.invalidation}>
+                                {item.invalidation}
+                              </span>
+                            </p>
+                          )}
+                          {item.note && (
+                            <p className="truncate text-text-faint" title={item.note}>
+                              {item.note}
+                            </p>
+                          )}
+                          {!item.reviewAt &&
+                            !entryZone &&
+                            !item.catalyst &&
+                            !item.invalidation &&
+                            !item.note && <span className="text-text-faint">—</span>}
+                        </div>
                       </td>
                       <td className="px-3 py-3.5">
                         <div className="flex justify-end gap-1 opacity-40 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">

@@ -92,6 +92,7 @@ export function ThemeDetail({
             title="Hypothèse principale"
             value={theme.mainHypothesis}
             entityId={theme.id}
+            attachmentTarget={{ themeId: theme.id }}
             field="mainHypothesis"
             action={updateThemeField}
           />
@@ -99,6 +100,7 @@ export function ThemeDetail({
             title="Pourquoi c'est important"
             value={theme.whyItMatters}
             entityId={theme.id}
+            attachmentTarget={{ themeId: theme.id }}
             field="whyItMatters"
             action={updateThemeField}
           />
@@ -106,6 +108,7 @@ export function ThemeDetail({
             title="Entreprises bénéficiaires"
             value={theme.beneficiaries}
             entityId={theme.id}
+            attachmentTarget={{ themeId: theme.id }}
             field="beneficiaries"
             action={updateThemeField}
           />
@@ -113,6 +116,7 @@ export function ThemeDetail({
             title="Entreprises pénalisées"
             value={theme.losers}
             entityId={theme.id}
+            attachmentTarget={{ themeId: theme.id }}
             field="losers"
             action={updateThemeField}
           />
@@ -120,6 +124,7 @@ export function ThemeDetail({
             title="Goulots d'étranglement"
             value={theme.bottlenecks}
             entityId={theme.id}
+            attachmentTarget={{ themeId: theme.id }}
             field="bottlenecks"
             action={updateThemeField}
           />
@@ -127,6 +132,7 @@ export function ThemeDetail({
             title="Arguments favorables"
             value={theme.bullArguments}
             entityId={theme.id}
+            attachmentTarget={{ themeId: theme.id }}
             field="bullArguments"
             action={updateThemeField}
           />
@@ -134,6 +140,7 @@ export function ThemeDetail({
             title="Arguments défavorables"
             value={theme.bearArguments}
             entityId={theme.id}
+            attachmentTarget={{ themeId: theme.id }}
             field="bearArguments"
             action={updateThemeField}
           />
@@ -141,6 +148,7 @@ export function ThemeDetail({
             title="Questions ouvertes"
             value={theme.openQuestions}
             entityId={theme.id}
+            attachmentTarget={{ themeId: theme.id }}
             field="openQuestions"
             action={updateThemeField}
           />

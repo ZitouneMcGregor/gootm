@@ -25,6 +25,7 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { LocalizedDate } from "@/components/i18n/LocalizedText";
+import { NetworkMark } from "@/components/shared/NetworkMark";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { confidenceLabels, labelFor, sourceTypeLabels } from "@/components/i18n/domainLabels";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
@@ -481,6 +482,11 @@ export function SourceLibrary({
                   )}
                 >
                   <div className="flex items-start gap-3">
+                    <NetworkMark
+                      name={source.author ?? host ?? source.title}
+                      ticker={host}
+                      url={source.url}
+                    />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge tone="accent">

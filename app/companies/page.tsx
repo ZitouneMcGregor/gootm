@@ -3,7 +3,7 @@ import { Building2 } from "lucide-react";
 import { listCompanies, getSectors, type CompanyFilters } from "@/lib/queries";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { EmptyState } from "@/components/shared/EmptyState";
-import { EntityMark } from "@/components/shared/EntityMark";
+import { NetworkMark } from "@/components/shared/NetworkMark";
 import { Card } from "@/components/ui/Card";
 import { CompanyStatusBadge, ConvictionBadge } from "@/components/shared/Badges";
 import { CompaniesFilters } from "@/components/companies/CompaniesFilters";
@@ -98,7 +98,7 @@ export default async function CompaniesPage({
               <Link key={c.id} href={`/companies/${c.id}`} className="group">
                 <Card className="p-4 transition-colors group-hover:border-border-strong group-hover:bg-surface-2/35">
                   <div className="flex items-start gap-3">
-                    <EntityMark name={c.name} ticker={c.ticker} />
+                    <NetworkMark name={c.name} ticker={c.ticker} url={c.website} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -153,7 +153,7 @@ export default async function CompaniesPage({
                   <tr key={c.id} className="group transition-colors hover:bg-surface-2/70">
                     <td className="px-5 py-3.5">
                       <div className="flex min-w-0 items-center gap-3">
-                        <EntityMark name={c.name} ticker={c.ticker} size="sm" />
+                        <NetworkMark name={c.name} ticker={c.ticker} url={c.website} size="sm" />
                         <div className="min-w-0">
                           <Link
                             href={`/companies/${c.id}`}

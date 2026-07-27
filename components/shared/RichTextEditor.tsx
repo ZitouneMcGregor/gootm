@@ -53,6 +53,9 @@ export interface RichTextEditorProps {
   className?: string;
   /** Note à laquelle rattacher les images téléversées (quota + nettoyage). */
   noteId?: string;
+  /** Entreprise ou thème auquel rattacher les images d'une section Markdown. */
+  companyId?: string;
+  themeId?: string;
 }
 
 /**
@@ -72,6 +75,8 @@ export function RichTextEditor({
   compact = false,
   className,
   noteId,
+  companyId,
+  themeId,
 }: RichTextEditorProps) {
   const { locale } = useLanguage();
   const { toast } = useToast();
@@ -207,11 +212,14 @@ export function RichTextEditor({
           const data = new FormData();
           data.append("file", file);
           if (noteId) data.append("noteId", noteId);
+          if (companyId) data.append("companyId", companyId);
+          if (themeId) data.append("themeId", themeId);
           try {
             const response = await fetch("/api/uploads", { method: "POST", body: data });
-            const json = (await response.json().catch(() => null)) as
-              | { url?: string; error?: string }
-              | null;
+            const json = (await response.json().catch(() => null)) as {
+              url?: string;
+              error?: string;
+            } | null;
             if (!response.ok || !json?.url) {
               toast(json?.error ?? copy.uploadFailed, "error");
               continue;
@@ -229,7 +237,7 @@ export function RichTextEditor({
         setUploading(false);
       }
     },
-    [noteId, toast, copy.uploadFailed]
+    [companyId, noteId, themeId, toast, copy.uploadFailed]
   );
   // Les gestionnaires de collage / drop sont capturés une seule fois par
   // TipTap : on passe par une ref pour toujours appeler la version à jour.
@@ -486,11 +494,7 @@ export function RichTextEditor({
               disabled={uploading}
               onClick={() => fileInputRef.current?.click()}
             >
-              {uploading ? (
-                <Loader2 size={15} className="animate-spin" />
-              ) : (
-                <ImagePlus size={15} />
-              )}
+              {uploading ? <Loader2 size={15} className="animate-spin" /> : <ImagePlus size={15} />}
             </ToolbarButton>
             {!compact && (
               <>

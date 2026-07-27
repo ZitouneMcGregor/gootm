@@ -7,6 +7,7 @@ import { MarkdownPreview } from "./MarkdownPreview";
 import { RichTextEditor } from "./RichTextEditor";
 import { useToast } from "@/components/ui/Toast";
 import type { ActionResult } from "@/lib/action-result";
+import { cn } from "@/lib/utils";
 
 export function MarkdownSection({
   title,
@@ -17,6 +18,11 @@ export function MarkdownSection({
   emptyLabel = "Non renseigné.",
   placeholder = "Écris naturellement…",
   minRows = 6,
+  starterTemplate,
+  starterLabel = "Démarrer avec le modèle",
+  className,
+  featured = false,
+  attachmentTarget,
 }: {
   title: string;
   value: string | null | undefined;
@@ -26,6 +32,11 @@ export function MarkdownSection({
   emptyLabel?: string;
   placeholder?: string;
   minRows?: number;
+  starterTemplate?: string;
+  starterLabel?: string;
+  className?: string;
+  featured?: boolean;
+  attachmentTarget?: { companyId?: string; themeId?: string };
 }) {
   const { toast } = useToast();
   const [editing, setEditing] = React.useState(false);
@@ -40,8 +51,8 @@ export function MarkdownSection({
     }
   }, [editing, value]);
 
-  function start() {
-    setDraft(displayValue);
+  function start(initialValue = displayValue) {
+    setDraft(initialValue);
     setEditing(true);
   }
 
@@ -62,11 +73,22 @@ export function MarkdownSection({
   }
 
   return (
-    <section className="rounded-lg border border-border bg-surface">
-      <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
-        <h3 className="text-sm font-semibold text-text">{title}</h3>
+    <section
+      className={cn(
+        "rounded-lg border border-border bg-surface",
+        featured && "border-border-strong",
+        className
+      )}
+    >
+      <div
+        className={cn(
+          "flex items-center justify-between border-b border-border px-4 py-2.5",
+          featured && "bg-surface-2/45"
+        )}
+      >
+        <h3 className={cn("text-sm font-semibold text-text", featured && "text-base")}>{title}</h3>
         {!editing && (
-          <Button size="sm" variant="ghost" onClick={start}>
+          <Button size="sm" variant="ghost" onClick={() => start()}>
             <Pencil size={13} /> Éditer
           </Button>
         )}
@@ -82,6 +104,8 @@ export function MarkdownSection({
               minHeight={Math.max(180, minRows * 26)}
               compact={minRows < 10}
               autoFocus
+              companyId={attachmentTarget?.companyId}
+              themeId={attachmentTarget?.themeId}
             />
             <div className="flex justify-end gap-2">
               <Button
@@ -97,8 +121,20 @@ export function MarkdownSection({
               </Button>
             </div>
           </div>
-        ) : (
+        ) : displayValue.trim() || !starterTemplate ? (
           <MarkdownPreview content={displayValue} emptyLabel={emptyLabel} />
+        ) : (
+          <div className="flex flex-col items-start gap-3 py-1 sm:flex-row sm:items-center sm:justify-between">
+            <p className="max-w-xl text-sm text-text-muted">{emptyLabel}</p>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => start(starterTemplate)}
+              className="shrink-0"
+            >
+              {starterLabel}
+            </Button>
+          </div>
         )}
       </div>
     </section>

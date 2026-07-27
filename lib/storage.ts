@@ -1,6 +1,11 @@
 import { promises as fs } from "fs";
 import path from "path";
-import { S3Client, PutObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
+import {
+  S3Client,
+  PutObjectCommand,
+  DeleteObjectCommand,
+  GetObjectCommand,
+} from "@aws-sdk/client-s3";
 
 // ---------------------------------------------------------------------------
 // Stockage de fichiers (images des notes)
@@ -107,6 +112,26 @@ export async function readLocalObject(key: string): Promise<Buffer | null> {
   assertSafeKey(key);
   try {
     return await fs.readFile(path.join(LOCAL_DIR, key));
+  } catch {
+    return null;
+  }
+}
+
+/** Lit un objet quel que soit le driver, notamment pour la sauvegarde complète. */
+export async function readObject(key: string): Promise<Buffer | null> {
+  assertSafeKey(key);
+  const config = s3Config();
+  if (!config) return readLocalObject(key);
+
+  try {
+    const response = await getS3(config).send(
+      new GetObjectCommand({
+        Bucket: config.bucket,
+        Key: key,
+      })
+    );
+    if (!response.Body) return null;
+    return Buffer.from(await response.Body.transformToByteArray());
   } catch {
     return null;
   }

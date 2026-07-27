@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ExternalLink, Trash2, Pencil, Plus, Link2, FileText } from "lucide-react";
+import { ExternalLink, Trash2, Pencil, Plus, Link2 } from "lucide-react";
 import type { Source } from "@prisma/client";
 import { deleteSource } from "@/app/actions/source";
 import { Badge } from "@/components/ui/Badge";
@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { LocalizedDate } from "@/components/i18n/LocalizedText";
 import { confidenceLabels, labelFor, sourceTypeLabels } from "@/components/i18n/domainLabels";
+import { NetworkMark } from "@/components/shared/NetworkMark";
 
 export function SourcesList({
   sources,
@@ -104,9 +105,7 @@ export function SourcesList({
           {sources.map((s) => (
             <li key={s.id} className="group px-4 py-3 transition-colors hover:bg-surface-2">
               <div className="flex items-start gap-3">
-                <span className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-lg border border-border bg-surface-2 text-text-faint">
-                  <FileText size={14} aria-hidden="true" />
-                </span>
+                <NetworkMark name={s.author ?? s.title} url={s.url} size="sm" />
                 <div className="min-w-0 flex-1">
                   <div className="min-w-0">
                     {s.url ? (

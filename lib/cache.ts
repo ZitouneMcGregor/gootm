@@ -22,6 +22,7 @@ export const TAG = {
   graph: "graph",
   portfolio: "portfolio",
   watchlist: "watchlist",
+  decisions: "decisions",
   storage: "storage",
 } as const;
 

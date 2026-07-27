@@ -46,6 +46,9 @@ export function PositionForm({
       quantity: "Quantité",
       averagePrice: "PRU",
       averagePriceHint: "Prix de revient unitaire, dans la devise de cotation.",
+      buyFxRate: "Taux FX à l'achat vers EUR",
+      buyFxRateHint:
+        "Valeur d'une unité de devise en euros. Capturé automatiquement si le champ reste vide.",
       buyDate: "Date d'achat",
       linkedCompany: "Fiche entreprise liée",
       linkedHint: "Liée automatiquement si le ticker correspond.",
@@ -65,6 +68,8 @@ export function PositionForm({
       quantity: "Quantity",
       averagePrice: "Average price",
       averagePriceHint: "Unit cost in the quoted currency.",
+      buyFxRate: "Purchase FX rate to EUR",
+      buyFxRateHint: "Euro value of one currency unit. Captured automatically when left empty.",
       buyDate: "Purchase date",
       linkedCompany: "Linked company record",
       linkedHint: "Linked automatically when the ticker matches.",
@@ -84,6 +89,9 @@ export function PositionForm({
       quantity: "Anzahl",
       averagePrice: "Einstandskurs",
       averagePriceHint: "Stückpreis in der Handelswährung.",
+      buyFxRate: "FX-Kurs beim Kauf zu EUR",
+      buyFxRateHint:
+        "Eurowert einer Währungseinheit. Wird automatisch erfasst, wenn das Feld leer bleibt.",
       buyDate: "Kaufdatum",
       linkedCompany: "Verknüpftes Unternehmen",
       linkedHint: "Wird bei passendem Ticker automatisch verknüpft.",
@@ -183,6 +191,24 @@ export function PositionForm({
             inputMode="decimal"
             defaultValue={position ? String(position.buyPrice) : ""}
             placeholder="142,50"
+          />
+        </Field>
+        <Field
+          label={copy.buyFxRate}
+          htmlFor="pos-fx-rate"
+          error={fe?.buyFxRateToEur}
+          hint={copy.buyFxRateHint}
+        >
+          <Input
+            id="pos-fx-rate"
+            name="buyFxRateToEur"
+            inputMode="decimal"
+            defaultValue={
+              position?.buyFxRateToEur !== null && position?.buyFxRateToEur !== undefined
+                ? String(position.buyFxRateToEur)
+                : ""
+            }
+            placeholder="0,92"
           />
         </Field>
         <Field label={copy.buyDate} htmlFor="pos-date" error={fe?.buyDate}>

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { positionSchema } from "@/lib/validations";
 import { ok, fail, zodFieldErrors, type ActionResult } from "@/lib/action-result";
-import { getQuote } from "@/lib/quotes";
+import { getFxRatesToEur, getQuote } from "@/lib/quotes";
 import { symbolsMatch } from "@/lib/symbols";
 import { getCurrentUserId } from "@/lib/auth";
 import { invalidate, TAG } from "@/lib/cache";
@@ -53,6 +53,11 @@ export async function createPosition(
     }
     // Devise mémorisée à l'ajout (le cours reste récupéré en direct par la suite).
     const quote = await getQuote(data.symbol);
+    let buyFxRateToEur = data.buyFxRateToEur;
+    if (buyFxRateToEur === undefined && quote?.currency) {
+      const rates = await getFxRatesToEur([quote.currency]);
+      buyFxRateToEur = rates[quote.currency];
+    }
 
     const position = await prisma.portfolioPosition.create({
       data: {
@@ -60,6 +65,7 @@ export async function createPosition(
         name: data.name,
         quantity: data.quantity,
         buyPrice: data.buyPrice,
+        buyFxRateToEur: buyFxRateToEur ?? null,
         buyDate: data.buyDate,
         note: data.note,
         currency: quote?.currency ?? null,
@@ -68,13 +74,13 @@ export async function createPosition(
       },
     });
 
-    // Une entreprise dont on détient des titres passe « En portefeuille »
-    // (dans MA fiche de recherche — suivie automatiquement si besoin).
+    // Une position suit automatiquement l'entreprise, sans écraser un workflow
+    // de recherche déjà choisi par l'utilisateur.
     if (companyId) {
       await prisma.userCompany.upsert({
         where: { userId_companyId: { userId, companyId } },
         create: { userId, companyId, status: "EN_PORTEFEUILLE" },
-        update: { status: "EN_PORTEFEUILLE" },
+        update: {},
       });
       revalidatePath("/companies");
     }
@@ -101,7 +107,7 @@ export async function updatePosition(
     const userId = await getCurrentUserId();
     const owned = await prisma.portfolioPosition.findFirst({
       where: { id, userId },
-      select: { id: true },
+      select: { id: true, companyId: true, buyFxRateToEur: true },
     });
     if (!owned) return fail("Position introuvable.");
     if (data.companyId && !(await getVisibleCompany(userId, data.companyId))) {
@@ -115,12 +121,36 @@ export async function updatePosition(
         name: data.name,
         quantity: data.quantity,
         buyPrice: data.buyPrice,
+        buyFxRateToEur: data.buyFxRateToEur ?? owned.buyFxRateToEur,
         buyDate: data.buyDate ?? null,
         note: data.note ?? null,
         currency: quote?.currency ?? undefined,
         companyId: data.companyId ?? null,
       },
     });
+    if (position.companyId) {
+      await prisma.userCompany.upsert({
+        where: { userId_companyId: { userId, companyId: position.companyId } },
+        create: { userId, companyId: position.companyId, status: "EN_PORTEFEUILLE" },
+        update: {},
+      });
+    }
+    if (owned.companyId && owned.companyId !== position.companyId) {
+      const remainingPositions = await prisma.portfolioPosition.count({
+        where: { userId, companyId: owned.companyId },
+      });
+      if (remainingPositions === 0) {
+        await prisma.userCompany.updateMany({
+          where: {
+            userId,
+            companyId: owned.companyId,
+            status: "EN_PORTEFEUILLE",
+          },
+          data: { status: "A_SURVEILLER" },
+        });
+      }
+      revalidatePortfolio(owned.companyId);
+    }
     revalidatePortfolio(position.companyId);
     return ok({ id: position.id });
   } catch {
@@ -134,6 +164,21 @@ export async function deletePosition(id: string): Promise<ActionResult<null>> {
     const position = await prisma.portfolioPosition.findFirst({ where: { id, userId } });
     if (!position) return fail("Position introuvable.");
     await prisma.portfolioPosition.delete({ where: { id } });
+    if (position.companyId) {
+      const remainingPositions = await prisma.portfolioPosition.count({
+        where: { userId, companyId: position.companyId },
+      });
+      if (remainingPositions === 0) {
+        await prisma.userCompany.updateMany({
+          where: {
+            userId,
+            companyId: position.companyId,
+            status: "EN_PORTEFEUILLE",
+          },
+          data: { status: "A_SURVEILLER" },
+        });
+      }
+    }
     revalidatePortfolio(position.companyId);
     return ok(null);
   } catch {

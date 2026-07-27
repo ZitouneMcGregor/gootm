@@ -26,6 +26,26 @@ const languageOptions = [
 
 export function SettingsContent({ database, stats, storage }: SettingsContentProps) {
   const { locale, setLocale, t } = useLanguage();
+  const exportCopy = {
+    fr: {
+      complete: "Sauvegarde complète (.zip)",
+      json: "Données seules (.json)",
+      detail:
+        "L’archive complète contient les données, dossiers, décisions, publications et fichiers téléversés.",
+    },
+    en: {
+      complete: "Complete backup (.zip)",
+      json: "Data only (.json)",
+      detail:
+        "The complete archive contains data, folders, decisions, publications, and uploaded files.",
+    },
+    de: {
+      complete: "Vollständige Sicherung (.zip)",
+      json: "Nur Daten (.json)",
+      detail:
+        "Das vollständige Archiv enthält Daten, Ordner, Entscheidungen, Veröffentlichungen und hochgeladene Dateien.",
+    },
+  }[locale];
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 p-6">
@@ -57,12 +77,21 @@ export function SettingsContent({ database, stats, storage }: SettingsContentPro
         </CardHeader>
         <CardBody className="space-y-3">
           <p className="text-sm text-text-muted">{t("exportDescription")}</p>
-          <a
-            href="/api/export"
-            className="inline-flex h-9 items-center gap-2 rounded-md border border-accent/60 bg-accent/90 px-3.5 text-sm font-medium text-white transition-colors hover:bg-accent"
-          >
-            <Download size={15} aria-hidden="true" /> {t("downloadExport")}
-          </a>
+          <p className="text-xs text-text-faint">{exportCopy.detail}</p>
+          <div className="flex flex-wrap gap-2">
+            <a
+              href="/api/export/archive"
+              className="inline-flex h-9 items-center gap-2 rounded-md border border-accent/60 bg-accent/90 px-3.5 text-sm font-medium text-white transition-colors hover:bg-accent"
+            >
+              <HardDriveDownload size={15} aria-hidden="true" /> {exportCopy.complete}
+            </a>
+            <a
+              href="/api/export"
+              className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-surface-2 px-3.5 text-sm font-medium text-text transition-colors hover:border-border-strong"
+            >
+              <Download size={15} aria-hidden="true" /> {exportCopy.json}
+            </a>
+          </div>
         </CardBody>
       </Card>
 

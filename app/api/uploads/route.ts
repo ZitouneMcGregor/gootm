@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth";
 import { invalidate, TAG } from "@/lib/cache";
+import { getVisibleCompany, isThemeOwnedByUser } from "@/lib/ownership";
 import {
   ALLOWED_IMAGE_TYPES,
   MAX_FILE_BYTES,
@@ -13,7 +14,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-/** Téléverse une image de note et la comptabilise dans le quota utilisateur. */
+/** Téléverse une image de recherche et la comptabilise dans le quota utilisateur. */
 export async function POST(request: Request) {
   let form: FormData;
   try {
@@ -24,6 +25,8 @@ export async function POST(request: Request) {
 
   const file = form.get("file");
   const noteId = form.get("noteId");
+  const companyId = form.get("companyId");
+  const themeId = form.get("themeId");
   if (!(file instanceof File)) {
     return NextResponse.json({ error: "Aucun fichier reçu." }, { status: 400 });
   }
@@ -43,6 +46,15 @@ export async function POST(request: Request) {
   }
 
   const userId = await getCurrentUserId();
+  const targetIds = [noteId, companyId, themeId].filter(
+    (value): value is string => typeof value === "string" && value.length > 0
+  );
+  if (targetIds.length > 1) {
+    return NextResponse.json(
+      { error: "Une image ne peut être rattachée qu'à un seul élément." },
+      { status: 400 }
+    );
+  }
 
   const { _sum } = await prisma.attachment.aggregate({
     where: { userId },
@@ -52,14 +64,27 @@ export async function POST(request: Request) {
   if (used + file.size > STORAGE_QUOTA_BYTES) {
     const quotaMb = Math.round(STORAGE_QUOTA_BYTES / 1024 / 1024);
     return NextResponse.json(
-      { error: `Quota de stockage atteint (${quotaMb} Mo). Supprime des images pour libérer de l'espace.` },
+      {
+        error: `Quota de stockage atteint (${quotaMb} Mo). Supprime des images pour libérer de l'espace.`,
+      },
       { status: 413 }
     );
   }
 
   if (typeof noteId === "string" && noteId) {
-    const note = await prisma.note.findFirst({ where: { id: noteId, userId }, select: { id: true } });
+    const note = await prisma.note.findFirst({
+      where: { id: noteId, userId },
+      select: { id: true },
+    });
     if (!note) return NextResponse.json({ error: "Note introuvable." }, { status: 404 });
+  }
+  if (typeof companyId === "string" && companyId) {
+    const company = await getVisibleCompany(userId, companyId);
+    if (!company) return NextResponse.json({ error: "Entreprise introuvable." }, { status: 404 });
+  }
+  if (typeof themeId === "string" && themeId) {
+    const owned = await isThemeOwnedByUser(userId, themeId);
+    if (!owned) return NextResponse.json({ error: "Thème introuvable." }, { status: 404 });
   }
 
   const key = `${userId}/${randomUUID()}.${extension}`;
@@ -76,6 +101,8 @@ export async function POST(request: Request) {
       mimeType: file.type,
       size: file.size,
       noteId: typeof noteId === "string" && noteId ? noteId : null,
+      companyId: typeof companyId === "string" && companyId ? companyId : null,
+      themeId: typeof themeId === "string" && themeId ? themeId : null,
       userId,
     },
   });

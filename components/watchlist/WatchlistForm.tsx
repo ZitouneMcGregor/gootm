@@ -40,6 +40,16 @@ export function WatchlistForm({
       name: "Nom",
       target: "Objectif de cours",
       targetHint: "Optionnel, dans la devise de cotation.",
+      entryLow: "Zone d'entrée basse",
+      entryHigh: "Zone d'entrée haute",
+      entryHint: "Bornes optionnelles dans la devise de cotation.",
+      catalyst: "Catalyseur",
+      catalystPlaceholder: "Événement susceptible de débloquer la thèse…",
+      invalidation: "Invalidation",
+      invalidationPlaceholder: "Fait observable qui retire la valeur de la liste…",
+      reviewAt: "Prochaine revue",
+      priority: "Priorité",
+      priorityHint: "0 = standard, valeur supérieure = plus prioritaire.",
       linkedCompany: "Fiche entreprise liée",
       linkedHint: "Liée automatiquement si le ticker correspond.",
       none: "Aucune",
@@ -57,6 +67,16 @@ export function WatchlistForm({
       name: "Name",
       target: "Target price",
       targetHint: "Optional, in the quoted currency.",
+      entryLow: "Entry zone low",
+      entryHigh: "Entry zone high",
+      entryHint: "Optional bounds in the quoted currency.",
+      catalyst: "Catalyst",
+      catalystPlaceholder: "Event that could unlock the thesis…",
+      invalidation: "Invalidation",
+      invalidationPlaceholder: "Observable fact that would remove it from the list…",
+      reviewAt: "Next review",
+      priority: "Priority",
+      priorityHint: "0 = standard, higher values = higher priority.",
       linkedCompany: "Linked company record",
       linkedHint: "Linked automatically when the ticker matches.",
       none: "None",
@@ -74,6 +94,16 @@ export function WatchlistForm({
       name: "Name",
       target: "Kursziel",
       targetHint: "Optional, in der Handelswährung.",
+      entryLow: "Einstiegszone unten",
+      entryHigh: "Einstiegszone oben",
+      entryHint: "Optionale Grenzen in der Handelswährung.",
+      catalyst: "Katalysator",
+      catalystPlaceholder: "Ereignis, das die These auslösen könnte…",
+      invalidation: "Widerlegung",
+      invalidationPlaceholder: "Beobachtbarer Fakt, der den Wert von der Liste nimmt…",
+      reviewAt: "Nächste Prüfung",
+      priority: "Priorität",
+      priorityHint: "0 = Standard, höhere Werte = höhere Priorität.",
       linkedCompany: "Verknüpftes Unternehmen",
       linkedHint: "Wird bei passendem Ticker automatisch verknüpft.",
       none: "Keine",
@@ -162,6 +192,58 @@ export function WatchlistForm({
             placeholder="150"
           />
         </Field>
+        <Field
+          label={copy.entryLow}
+          htmlFor="wl-entry-low"
+          error={fe?.entryPriceLow}
+          hint={copy.entryHint}
+        >
+          <Input
+            id="wl-entry-low"
+            name="entryPriceLow"
+            inputMode="decimal"
+            defaultValue={item?.entryPriceLow != null ? String(item.entryPriceLow) : ""}
+            placeholder="120"
+          />
+        </Field>
+        <Field
+          label={copy.entryHigh}
+          htmlFor="wl-entry-high"
+          error={fe?.entryPriceHigh}
+          hint={copy.entryHint}
+        >
+          <Input
+            id="wl-entry-high"
+            name="entryPriceHigh"
+            inputMode="decimal"
+            defaultValue={item?.entryPriceHigh != null ? String(item.entryPriceHigh) : ""}
+            placeholder="130"
+          />
+        </Field>
+        <Field label={copy.reviewAt} htmlFor="wl-review" error={fe?.reviewAt}>
+          <Input
+            id="wl-review"
+            name="reviewAt"
+            type="date"
+            defaultValue={item?.reviewAt ? new Date(item.reviewAt).toISOString().slice(0, 10) : ""}
+          />
+        </Field>
+        <Field
+          label={copy.priority}
+          htmlFor="wl-priority"
+          error={fe?.priority}
+          hint={copy.priorityHint}
+        >
+          <Input
+            id="wl-priority"
+            name="priority"
+            type="number"
+            min={0}
+            max={100}
+            step={1}
+            defaultValue={item?.priority ?? 0}
+          />
+        </Field>
         <Field label={copy.linkedCompany} htmlFor="wl-company" hint={copy.linkedHint}>
           <Select
             id="wl-company"
@@ -173,6 +255,24 @@ export function WatchlistForm({
           />
         </Field>
       </div>
+      <Field label={copy.catalyst} htmlFor="wl-catalyst" error={fe?.catalyst}>
+        <Textarea
+          id="wl-catalyst"
+          name="catalyst"
+          defaultValue={item?.catalyst ?? ""}
+          rows={2}
+          placeholder={copy.catalystPlaceholder}
+        />
+      </Field>
+      <Field label={copy.invalidation} htmlFor="wl-invalidation" error={fe?.invalidation}>
+        <Textarea
+          id="wl-invalidation"
+          name="invalidation"
+          defaultValue={item?.invalidation ?? ""}
+          rows={2}
+          placeholder={copy.invalidationPlaceholder}
+        />
+      </Field>
       <Field label={copy.note} htmlFor="wl-note" error={fe?.note}>
         <Textarea
           id="wl-note"

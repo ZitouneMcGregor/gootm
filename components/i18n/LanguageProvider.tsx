@@ -42,7 +42,7 @@ const fr = {
   languageHelp: "Le choix est enregistré automatiquement sur cet appareil.",
   exportTitle: "Exporter les données",
   exportDescription:
-    "Télécharge l’intégralité de tes données (entreprises, thèmes, notes, sources, risques, graphe) dans un fichier JSON unique.",
+    "Télécharge une sauvegarde complète avec les fichiers, ou uniquement les données structurées au format JSON.",
   downloadExport: "Télécharger l’export JSON",
   databaseTitle: "Base de données Postgres (Neon)",
   host: "Hôte",
@@ -56,7 +56,7 @@ const fr = {
   backupDescription:
     "La base est hébergée sur Neon, qui assure des sauvegardes automatiques et la restauration à un instant donné (point-in-time restore) depuis son tableau de bord.",
   localBackup:
-    "Pour une copie locale complète, utilise le bouton « Télécharger l’export JSON » ci-dessus, ou pg_dump avec la chaîne de connexion du projet.",
+    "Pour une copie locale complète, utilise « Sauvegarde complète (.zip) » ci-dessus. Le JSON reste disponible pour réutiliser seulement les données structurées.",
 } as const;
 
 export type TranslationKey = keyof typeof fr;
@@ -99,7 +99,7 @@ const en: Record<TranslationKey, string> = {
   languageHelp: "Your choice is saved automatically on this device.",
   exportTitle: "Export data",
   exportDescription:
-    "Download all your data (companies, themes, notes, sources, risks, and graph) in a single JSON file.",
+    "Download a complete backup with uploaded files, or only the structured data as JSON.",
   downloadExport: "Download JSON export",
   databaseTitle: "Postgres database (Neon)",
   host: "Host",
@@ -113,7 +113,7 @@ const en: Record<TranslationKey, string> = {
   backupDescription:
     "The database is hosted on Neon, which provides automatic backups and point-in-time restore from its dashboard.",
   localBackup:
-    "For a complete local copy, use the “Download JSON export” button above, or pg_dump with the project connection string.",
+    "For a complete local copy, use “Complete backup (.zip)” above. The JSON export remains available when you only need structured data.",
 };
 
 const de: Record<TranslationKey, string> = {
@@ -154,7 +154,7 @@ const de: Record<TranslationKey, string> = {
   languageHelp: "Die Auswahl wird automatisch auf diesem Gerät gespeichert.",
   exportTitle: "Daten exportieren",
   exportDescription:
-    "Lade alle Daten (Unternehmen, Themen, Notizen, Quellen, Risiken und Graph) in einer einzigen JSON-Datei herunter.",
+    "Lade eine vollständige Sicherung mit Dateien oder nur die strukturierten Daten als JSON herunter.",
   downloadExport: "JSON-Export herunterladen",
   databaseTitle: "Postgres-Datenbank (Neon)",
   host: "Host",
@@ -168,7 +168,7 @@ const de: Record<TranslationKey, string> = {
   backupDescription:
     "Die Datenbank wird bei Neon gehostet. Dort stehen automatische Sicherungen und eine zeitpunktgenaue Wiederherstellung im Dashboard zur Verfügung.",
   localBackup:
-    "Für eine vollständige lokale Kopie nutze oben „JSON-Export herunterladen“ oder pg_dump mit der Verbindungszeichenfolge des Projekts.",
+    "Für eine vollständige lokale Kopie nutze oben „Vollständige Sicherung (.zip)“. Der JSON-Export bleibt für strukturierte Daten verfügbar.",
 };
 
 const dictionaries: Record<Locale, Record<TranslationKey, string>> = { fr, en, de };

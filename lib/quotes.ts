@@ -36,6 +36,19 @@ export interface TickerResult {
 
 export type HistoryRange = "1mo" | "6mo" | "1y" | "5y" | "max";
 
+const MARKET_SYMBOL_PATTERN = /^[A-Z0-9^=._-]{1,32}$/i;
+const MAX_SEARCH_LENGTH = 100;
+
+export function normalizeMarketSymbol(value: string): string | null {
+  const symbol = value.trim();
+  return MARKET_SYMBOL_PATTERN.test(symbol) ? symbol : null;
+}
+
+export function normalizeTickerQuery(value: string): string | null {
+  const query = value.trim().replace(/\s+/g, " ");
+  return query.length > 0 && query.length <= MAX_SEARCH_LENGTH ? query : null;
+}
+
 const HISTORY_INTERVALS: Record<HistoryRange, string> = {
   "1mo": "1d",
   "6mo": "1d",
@@ -48,6 +61,8 @@ const HISTORY_INTERVALS: Record<HistoryRange, string> = {
 const QUOTE_TTL = 60_000;
 const HISTORY_TTL = 10 * 60_000;
 const SEARCH_TTL = 60 * 60_000;
+const YAHOO_TIMEOUT_MS = 8_000;
+const MAX_YAHOO_RESPONSE_BYTES = 5 * 1024 * 1024;
 const ERROR_TTL = 30_000; // cache court des échecs pour ne pas réessayer en boucle
 
 const cache = new Map<string, { expires: number; value: unknown }>();
@@ -79,13 +94,43 @@ const YAHOO_HEADERS = {
 };
 
 async function yahooJson(url: string): Promise<unknown> {
-  const res = await fetch(url, { headers: YAHOO_HEADERS, cache: "no-store" });
-  if (!res.ok) throw new Error(`Yahoo ${res.status}`);
-  return res.json();
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), YAHOO_TIMEOUT_MS);
+
+  try {
+    const res = await fetch(url, {
+      headers: YAHOO_HEADERS,
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    if (!res.ok) throw new Error(`Yahoo ${res.status}`);
+
+    const contentType = res.headers.get("content-type") ?? "";
+    if (!contentType.toLowerCase().includes("json")) {
+      throw new Error("Réponse Yahoo inattendue");
+    }
+    const contentLength = Number(res.headers.get("content-length") ?? 0);
+    if (Number.isFinite(contentLength) && contentLength > MAX_YAHOO_RESPONSE_BYTES) {
+      throw new Error("Réponse Yahoo trop volumineuse");
+    }
+
+    return await res.json();
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 function num(v: unknown): number | null {
   return typeof v === "number" && Number.isFinite(v) ? v : null;
+}
+
+function positiveNum(v: unknown): number | null {
+  const value = num(v);
+  return value !== null && value >= 0 ? value : null;
+}
+
+function shortString(v: unknown, maxLength = 160): string | null {
+  return typeof v === "string" && v.length <= maxLength ? v : null;
 }
 
 // Les places de Londres / Johannesburg cotent en sous-unités (pence, cents).
@@ -102,8 +147,11 @@ interface ChartResult {
 }
 
 async function fetchChart(symbol: string, range: string, interval: string): Promise<ChartResult> {
+  const safeSymbol = normalizeMarketSymbol(symbol);
+  if (!safeSymbol) throw new Error("Symbole invalide");
+
   const url =
-    `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}` +
+    `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(safeSymbol)}` +
     `?range=${range}&interval=${interval}`;
   const json = (await yahooJson(url)) as {
     chart?: { result?: ChartResult[]; error?: { description?: string } | null };
@@ -115,34 +163,39 @@ async function fetchChart(symbol: string, range: string, interval: string): Prom
 
 // --- Cours instantané ------------------------------------------------------------
 export async function getQuote(symbol: string): Promise<Quote | null> {
-  const key = `q:${symbol}`;
+  const safeSymbol = normalizeMarketSymbol(symbol);
+  if (!safeSymbol) return null;
+
+  const key = `q:${safeSymbol}`;
   const cached = cacheGet<Quote | null>(key);
   if (cached !== undefined) return cached;
 
   try {
-    const result = await fetchChart(symbol, "1d", "1h");
+    const result = await fetchChart(safeSymbol, "1d", "1h");
     const meta = result.meta ?? {};
-    const { divisor, currency } = subunitDivisor((meta.currency as string | null) ?? null);
+    const { divisor, currency } = subunitDivisor(shortString(meta.currency, 8));
     const scale = (v: number | null) => (v === null ? null : v / divisor);
 
-    const price = scale(num(meta.regularMarketPrice));
-    const previousClose = scale(num(meta.previousClose) ?? num(meta.chartPreviousClose));
+    const price = scale(positiveNum(meta.regularMarketPrice));
+    const previousClose = scale(
+      positiveNum(meta.previousClose) ?? positiveNum(meta.chartPreviousClose)
+    );
     const change = price !== null && previousClose !== null ? price - previousClose : null;
-    const changePercent =
-      change !== null && previousClose ? (change / previousClose) * 100 : null;
+    const changePercent = change !== null && previousClose ? (change / previousClose) * 100 : null;
 
     const quote: Quote = {
-      symbol: (meta.symbol as string) ?? symbol,
-      name: (meta.longName as string) ?? (meta.shortName as string) ?? null,
+      symbol: shortString(meta.symbol, 32) ?? safeSymbol,
+      name: shortString(meta.longName) ?? shortString(meta.shortName) ?? null,
       currency,
-      exchange: (meta.fullExchangeName as string) ?? (meta.exchangeName as string) ?? null,
+      exchange:
+        shortString(meta.fullExchangeName, 80) ?? shortString(meta.exchangeName, 80) ?? null,
       price,
       previousClose,
       change,
       changePercent,
-      fiftyTwoWeekLow: scale(num(meta.fiftyTwoWeekLow)),
-      fiftyTwoWeekHigh: scale(num(meta.fiftyTwoWeekHigh)),
-      marketTime: num(meta.regularMarketTime),
+      fiftyTwoWeekLow: scale(positiveNum(meta.fiftyTwoWeekLow)),
+      fiftyTwoWeekHigh: scale(positiveNum(meta.fiftyTwoWeekHigh)),
+      marketTime: positiveNum(meta.regularMarketTime),
     };
     cacheSet(key, quote, QUOTE_TTL);
     return quote;
@@ -153,10 +206,12 @@ export async function getQuote(symbol: string): Promise<Quote | null> {
 }
 
 export async function getQuotes(symbols: string[]): Promise<Record<string, Quote | null>> {
-  const unique = [...new Set(symbols.map((s) => s.trim()).filter(Boolean))].slice(0, 60);
-  const entries = await Promise.all(
-    unique.map(async (s) => [s, await getQuote(s)] as const)
-  );
+  const unique = [
+    ...new Set(
+      symbols.map(normalizeMarketSymbol).filter((symbol): symbol is string => symbol !== null)
+    ),
+  ].slice(0, 60);
+  const entries = await Promise.all(unique.map(async (s) => [s, await getQuote(s)] as const));
   return Object.fromEntries(entries);
 }
 
@@ -165,7 +220,13 @@ export async function getQuotes(symbols: string[]): Promise<Record<string, Quote
  * Retourne { USD: 0.92, EUR: 1, … } ; une devise absente = taux indisponible.
  */
 export async function getFxRatesToEur(currencies: string[]): Promise<Record<string, number>> {
-  const unique = [...new Set(currencies.filter((c) => c && c !== "EUR"))];
+  const unique = [
+    ...new Set(
+      currencies
+        .map((currency) => currency.trim().toUpperCase())
+        .filter((currency) => /^[A-Z]{3}$/.test(currency) && currency !== "EUR")
+    ),
+  ];
   const rates: Record<string, number> = { EUR: 1 };
   await Promise.all(
     unique.map(async (cur) => {
@@ -178,24 +239,29 @@ export async function getFxRatesToEur(currencies: string[]): Promise<Record<stri
 
 // --- Historique (pour les graphiques) -------------------------------------------
 export async function getHistory(symbol: string, range: HistoryRange): Promise<History | null> {
-  const key = `h:${symbol}:${range}`;
+  const safeSymbol = normalizeMarketSymbol(symbol);
+  if (!safeSymbol) return null;
+
+  const key = `h:${safeSymbol}:${range}`;
   const cached = cacheGet<History | null>(key);
   if (cached !== undefined) return cached;
 
   try {
-    const result = await fetchChart(symbol, range, HISTORY_INTERVALS[range]);
+    const result = await fetchChart(safeSymbol, range, HISTORY_INTERVALS[range]);
     const meta = result.meta ?? {};
-    const { divisor, currency } = subunitDivisor((meta.currency as string | null) ?? null);
-    const timestamps = result.timestamp ?? [];
-    const closes = result.indicators?.quote?.[0]?.close ?? [];
+    const { divisor, currency } = subunitDivisor(shortString(meta.currency, 8));
+    const timestamps = (result.timestamp ?? []).slice(0, 20_000);
+    const closes = (result.indicators?.quote?.[0]?.close ?? []).slice(0, 20_000);
     const points: HistoryPoint[] = [];
     for (let i = 0; i < timestamps.length; i++) {
+      const timestamp = positiveNum(timestamps[i]);
       const c = closes[i];
-      if (typeof c === "number" && Number.isFinite(c)) {
-        points.push({ t: timestamps[i], c: c / divisor });
+      if (timestamp !== null && typeof c === "number" && Number.isFinite(c) && c >= 0) {
+        points.push({ t: timestamp, c: c / divisor });
       }
     }
-    const history: History = { symbol, currency, points };
+    if (points.length === 0) throw new Error("Historique vide");
+    const history: History = { symbol: safeSymbol, currency, points };
     cacheSet(key, history, HISTORY_TTL);
     return history;
   } catch {
@@ -206,8 +272,8 @@ export async function getHistory(symbol: string, range: HistoryRange): Promise<H
 
 // --- Recherche de symboles --------------------------------------------------------
 export async function searchTickers(query: string): Promise<TickerResult[]> {
-  const q = query.trim();
-  if (q.length < 1) return [];
+  const q = normalizeTickerQuery(query);
+  if (!q) return [];
   const key = `s:${q.toLowerCase()}`;
   const cached = cacheGet<TickerResult[]>(key);
   if (cached !== undefined) return cached;
@@ -226,14 +292,21 @@ export async function searchTickers(query: string): Promise<TickerResult[]> {
         quoteType?: string;
       }[];
     };
-    const results: TickerResult[] = (json.quotes ?? [])
-      .filter((r) => r.symbol && (r.shortname || r.longname))
-      .map((r) => ({
-        symbol: r.symbol!,
-        name: r.longname ?? r.shortname ?? r.symbol!,
-        exchange: r.exchDisp ?? null,
-        type: r.typeDisp ?? r.quoteType ?? null,
-      }));
+    const results: TickerResult[] = (Array.isArray(json.quotes) ? json.quotes : [])
+      .flatMap((result) => {
+        const symbol = normalizeMarketSymbol(result.symbol ?? "");
+        const name = shortString(result.longname) ?? shortString(result.shortname);
+        if (!symbol || !name) return [];
+        return [
+          {
+            symbol,
+            name,
+            exchange: shortString(result.exchDisp, 80),
+            type: shortString(result.typeDisp, 80) ?? shortString(result.quoteType, 80),
+          },
+        ];
+      })
+      .slice(0, 8);
     cacheSet(key, results, SEARCH_TTL);
     return results;
   } catch {

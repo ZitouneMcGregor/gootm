@@ -30,6 +30,13 @@ enum Conviction {
   FORTE
 }
 
+enum DecisionAction {
+  BUY
+  HOLD
+  SELL
+  REJECT
+}
+
 enum ThemeStatus {
   IDEE
   EN_RECHERCHE
@@ -134,6 +141,7 @@ model User {
   relations         Relation[]
   positions         PortfolioPosition[]
   watchlistItems    WatchlistItem[]
+  decisions         DecisionEntry[]
 }
 
 // Catalogue d'entreprises. Les infos générales (nom, ticker, secteur…) sont
@@ -165,6 +173,8 @@ model Company {
   graphNodes     GraphNode[]
   positions      PortfolioPosition[]
   watchlistItems WatchlistItem[]
+  decisions      DecisionEntry[]
+  attachments    Attachment[]
 
   @@index([userId])
   @@index([name])
@@ -213,17 +223,46 @@ model UserCompany {
   @@index([companyId])
 }
 
+// Entrée datée dans l'historique de décision d'une entreprise. Les champs de
+// valorisation et de thèse capturent le contexte connu à la date indiquée.
+model DecisionEntry {
+  id             String         @id @default(cuid())
+  action         DecisionAction
+  date           DateTime       @default(now())
+  price          Float?
+  conviction     Conviction     @default(NON_DEFINIE)
+  fairValueLow   Float?
+  fairValueHigh  Float?
+  rationale      String
+  invalidants    String?
+  thesisSnapshot String?
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([companyId])
+  @@index([userId, companyId, date])
+}
+
 // Position en portefeuille (une ligne = un lot ; plusieurs lots possibles par titre).
 // `symbol` est le symbole Yahoo Finance (ex. "AIR.PA", "NVDA").
 model PortfolioPosition {
-  id       String    @id @default(cuid())
-  symbol   String
-  name     String
-  quantity Float
-  buyPrice Float // PRU, dans la devise de cotation du titre
-  buyDate  DateTime?
-  currency String? // devise de cotation, mémorisée à l'ajout
-  note     String?
+  id             String    @id @default(cuid())
+  symbol         String
+  name           String
+  quantity       Float
+  buyPrice       Float // PRU, dans la devise de cotation du titre
+  buyFxRateToEur Float? // taux de conversion historique vers EUR au moment de l'achat
+  buyDate        DateTime?
+  currency       String? // devise de cotation, mémorisée à l'ajout
+  note           String?
 
   companyId String?
   company   Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
@@ -241,13 +280,19 @@ model PortfolioPosition {
 
 // Valeur suivie dans la liste de suivi (un seul élément par symbole).
 model WatchlistItem {
-  id          String  @id @default(cuid())
-  symbol      String
-  name        String
-  targetPrice Float? // objectif de cours, dans la devise de cotation
-  addedPrice  Float? // cours au moment de l'ajout (pour la variation depuis l'ajout)
-  currency    String?
-  note        String?
+  id             String    @id @default(cuid())
+  symbol         String
+  name           String
+  targetPrice    Float? // objectif de cours, dans la devise de cotation
+  addedPrice     Float? // cours au moment de l'ajout (pour la variation depuis l'ajout)
+  entryPriceLow  Float?
+  entryPriceHigh Float?
+  catalyst       String?
+  invalidation   String?
+  reviewAt       DateTime?
+  priority       Int       @default(0)
+  currency       String?
+  note           String?
 
   companyId String?
   company   Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
@@ -286,9 +331,10 @@ model Theme {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  notes      Note[]
-  sources    Source[]
-  graphNodes GraphNode[]
+  notes       Note[]
+  sources     Source[]
+  graphNodes  GraphNode[]
+  attachments Attachment[]
 
   @@unique([userId, slug])
   @@index([userId])
@@ -364,6 +410,12 @@ model Attachment {
   noteId String?
   note   Note?   @relation(fields: [noteId], references: [id], onDelete: SetNull)
 
+  companyId String?
+  company   Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+
+  themeId String?
+  theme   Theme?  @relation(fields: [themeId], references: [id], onDelete: SetNull)
+
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -371,6 +423,8 @@ model Attachment {
 
   @@index([userId])
   @@index([noteId])
+  @@index([companyId])
+  @@index([themeId])
 }
 
 model Tag {

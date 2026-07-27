@@ -9,6 +9,7 @@ import { slugify } from "@/lib/utils";
 import { addNodeToDefaultGraph, nextNodePosition } from "@/lib/graph-helpers";
 import { getCurrentUserId } from "@/lib/auth";
 import { invalidate, TAG } from "@/lib/cache";
+import { deleteObject } from "@/lib/storage";
 
 function invalidateThemes() {
   invalidate(TAG.themes, TAG.notes, TAG.graph);
@@ -127,8 +128,19 @@ export async function updateThemeField(
 export async function deleteTheme(id: string): Promise<ActionResult<null>> {
   try {
     const userId = await getCurrentUserId();
+    const attachments = await prisma.attachment.findMany({
+      where: { themeId: id, userId },
+      select: { id: true, key: true },
+    });
     const deleted = await prisma.theme.deleteMany({ where: { id, userId } });
     if (deleted.count === 0) return fail("Thème introuvable.");
+    if (attachments.length) {
+      await prisma.attachment.deleteMany({
+        where: { userId, id: { in: attachments.map((attachment) => attachment.id) } },
+      });
+      await Promise.allSettled(attachments.map((attachment) => deleteObject(attachment.key)));
+      invalidate(TAG.storage);
+    }
     invalidateThemes();
     revalidatePath("/themes");
     revalidatePath("/graph");

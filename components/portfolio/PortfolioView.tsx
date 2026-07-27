@@ -11,17 +11,17 @@ import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { useToast } from "@/components/ui/Toast";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
-import { EntityMark } from "@/components/shared/EntityMark";
+import { NetworkMark } from "@/components/shared/NetworkMark";
+import { MarketDataStatus } from "@/components/shared/MarketDataStatus";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { useQuotes } from "@/components/shared/useQuotes";
 import { PositionForm, type CompanyOption } from "./PositionForm";
 import { formatMoney, formatPercent, formatQuantity, formatSignedMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
-import { formatRelativeDate } from "@/components/i18n/LocalizedText";
 
 export type PositionRow = PortfolioPosition & {
-  company: { id: string; name: string } | null;
+  company: { id: string; name: string; website: string | null } | null;
 };
 
 export function changeClass(v: number | null | undefined): string {
@@ -58,7 +58,9 @@ export function PortfolioView({
       unrealized: "Plus/moins-value latente",
       dayChange: "Variation du jour",
       positions: "Lignes",
-      noQuote: "sans cours",
+      noQuote: "ligne(s) non valorisée(s)",
+      partial: "Partiel",
+      unavailable: "Indisponible",
       updating: "Mise à jour des cours…",
       updated: "Cours mis à jour",
       refresh: "Actualiser",
@@ -89,7 +91,9 @@ export function PortfolioView({
       unrealized: "Unrealized gain/loss",
       dayChange: "Today's change",
       positions: "Positions",
-      noQuote: "without a quote",
+      noQuote: "position(s) not valued",
+      partial: "Partial",
+      unavailable: "Unavailable",
       updating: "Updating prices…",
       updated: "Prices updated",
       refresh: "Refresh",
@@ -119,7 +123,9 @@ export function PortfolioView({
       unrealized: "Nicht realisierter Gewinn/Verlust",
       dayChange: "Tagesveränderung",
       positions: "Positionen",
-      noQuote: "ohne Kurs",
+      noQuote: "Position(en) nicht bewertet",
+      partial: "Teilweise",
+      unavailable: "Nicht verfügbar",
       updating: "Kurse werden aktualisiert…",
       updated: "Kurse aktualisiert",
       refresh: "Aktualisieren",
@@ -150,7 +156,9 @@ export function PortfolioView({
   const formatWeight = (value: number | null) =>
     value === null ? "—" : `${value.toLocaleString(numberLocale, { maximumFractionDigits: 1 })} %`;
   const symbols = React.useMemo(() => positions.map((p) => p.symbol), [positions]);
-  const { quotes, fx, loading, updatedAt, refresh } = useQuotes(symbols, { convert: true });
+  const { quotes, fx, loading, updatedAt, error, refresh } = useQuotes(symbols, {
+    convert: true,
+  });
 
   const [addOpen, setAddOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<PositionRow | null>(null);
@@ -163,18 +171,24 @@ export function PortfolioView({
     const currency = quote?.currency ?? p.currency ?? null;
     const rate = currency ? (fx[currency] ?? null) : null;
     const valueEur = price !== null && rate !== null ? p.quantity * price * rate : null;
-    const costEur = rate !== null ? p.quantity * p.buyPrice * rate : null;
-    const plPct = price !== null && p.buyPrice ? ((price - p.buyPrice) / p.buyPrice) * 100 : null;
+    const purchaseRate = p.buyFxRateToEur ?? rate;
+    const costEur = purchaseRate !== null ? p.quantity * p.buyPrice * purchaseRate : null;
+    const plPct =
+      valueEur !== null && costEur !== null && costEur > 0
+        ? ((valueEur - costEur) / costEur) * 100
+        : null;
     const dayEur = quote?.change != null && rate !== null ? p.quantity * quote.change * rate : null;
     return { position: p, quote, price, currency, valueEur, costEur, plPct, dayEur };
   });
 
-  const totalValue = rows.reduce((s, r) => s + (r.valueEur ?? 0), 0);
-  const totalCost = rows.reduce((s, r) => s + (r.costEur ?? 0), 0);
-  const totalDay = rows.reduce((s, r) => s + (r.dayEur ?? 0), 0);
+  const calculableRows = rows.filter((row) => row.valueEur !== null && row.costEur !== null);
+  const totalValue = calculableRows.reduce((sum, row) => sum + row.valueEur!, 0);
+  const totalCost = calculableRows.reduce((sum, row) => sum + row.costEur!, 0);
+  const totalDay = calculableRows.reduce((sum, row) => sum + (row.dayEur ?? 0), 0);
   const totalPl = totalValue - totalCost;
-  const missingCount = rows.filter((r) => r.valueEur === null).length;
-  const hasData = rows.some((r) => r.valueEur !== null);
+  const missingCount = rows.length - calculableRows.length;
+  const hasData = calculableRows.length > 0;
+  const isPartial = hasData && missingCount > 0;
 
   return (
     <div className="space-y-5">
@@ -182,9 +196,16 @@ export function PortfolioView({
       {positions.length > 0 && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Card className="px-4 py-3">
-            <div className="text-xs text-text-faint">{copy.totalValue}</div>
+            <div className="flex items-center justify-between gap-2 text-xs text-text-faint">
+              <span>{copy.totalValue}</span>
+              {isPartial && (
+                <span className="rounded border border-border px-1.5 py-0.5 font-medium text-text-muted">
+                  {copy.partial}
+                </span>
+              )}
+            </div>
             <div className="mt-1 text-xl font-semibold text-text">
-              {hasData ? formatMoney(totalValue, "EUR") : "—"}
+              {hasData ? formatMoney(totalValue, "EUR") : loading ? "…" : copy.unavailable}
             </div>
           </Card>
           <Card className="px-4 py-3">
@@ -192,7 +213,7 @@ export function PortfolioView({
             <div
               className={cn("mt-1 text-xl font-semibold", changeClass(hasData ? totalPl : null))}
             >
-              {hasData ? formatSignedMoney(totalPl, "EUR") : "—"}
+              {hasData ? formatSignedMoney(totalPl, "EUR") : loading ? "…" : copy.unavailable}
             </div>
             {hasData && totalCost > 0 && (
               <div className={cn("text-xs", changeClass(totalPl))}>
@@ -205,7 +226,7 @@ export function PortfolioView({
             <div
               className={cn("mt-1 text-xl font-semibold", changeClass(hasData ? totalDay : null))}
             >
-              {hasData ? formatSignedMoney(totalDay, "EUR") : "—"}
+              {hasData ? formatSignedMoney(totalDay, "EUR") : loading ? "…" : copy.unavailable}
             </div>
             {hasData && totalValue - totalDay > 0 && (
               <div className={cn("text-xs", changeClass(totalDay))}>
@@ -227,14 +248,8 @@ export function PortfolioView({
 
       {/* Barre d'actions */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-xs text-text-faint">
-          {loading
-            ? copy.updating
-            : updatedAt
-              ? `${copy.updated} ${formatRelativeDate(updatedAt, locale)} · Yahoo Finance`
-              : ""}
-        </div>
-        <div className="flex items-center gap-2">
+        <MarketDataStatus loading={loading} error={error} updatedAt={updatedAt} />
+        <div className="ml-auto flex items-center gap-2">
           <Button size="sm" variant="ghost" onClick={refresh} disabled={loading}>
             <RefreshCw size={14} className={loading ? "animate-spin" : undefined} /> {copy.refresh}
           </Button>
@@ -267,7 +282,7 @@ export function PortfolioView({
               return (
                 <Card key={p.id} className="p-4">
                   <div className="flex items-start gap-3">
-                    <EntityMark name={p.name} ticker={p.symbol} />
+                    <NetworkMark name={p.name} ticker={p.symbol} url={p.company?.website} />
                     <div className="min-w-0 flex-1">
                       {p.company ? (
                         <Link
@@ -285,7 +300,11 @@ export function PortfolioView({
                     </div>
                     <div className="flex-shrink-0 text-right">
                       <div className="font-semibold tabular-nums text-text">
-                        {formatMoney(price, currency)}
+                        {price !== null
+                          ? formatMoney(price, currency)
+                          : loading
+                            ? "…"
+                            : copy.unavailable}
                       </div>
                       <div
                         className={cn(
@@ -383,7 +402,12 @@ export function PortfolioView({
                     >
                       <td className="px-5 py-3.5">
                         <div className="flex min-w-0 items-center gap-3">
-                          <EntityMark name={p.name} ticker={p.symbol} size="sm" />
+                          <NetworkMark
+                            name={p.name}
+                            ticker={p.symbol}
+                            url={p.company?.website}
+                            size="sm"
+                          />
                           <div className="min-w-0">
                             {p.company ? (
                               <Link
@@ -404,7 +428,13 @@ export function PortfolioView({
                         </div>
                       </td>
                       <td className="px-4 py-3.5 text-right tabular-nums">
-                        <div className="font-medium text-text">{formatMoney(price, currency)}</div>
+                        <div className="font-medium text-text">
+                          {price !== null
+                            ? formatMoney(price, currency)
+                            : loading
+                              ? "…"
+                              : copy.unavailable}
+                        </div>
                         <div className={cn("mt-0.5 text-xs", changeClass(quote?.changePercent))}>
                           {formatPercent(quote?.changePercent)}
                         </div>
